@@ -11,7 +11,7 @@
 
 ## 0. Fondasi (wajib, pengecualian urutan)
 
-**Status:** 🟨 FE (0F.1–0F.7 selesai; 0B dan validasi backend belum)
+**Status:** 🟪 Validasi (0F.1–0F.7 + 0B.1–0B.8 selesai; menunggu CI PR)
 **Depends on:** —
 **Plan:** [Task 0.1–0.9](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md#fase-0--fondasi)
 
@@ -29,20 +29,20 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ### BE — Fondasi server
 
-- [ ] 0B.1 `supabase init`, config lokal, env contoh, `.gitignore` aman.
-- [ ] 0B.2 Migrasi `20261209000100_init.sql`: semua tabel MVP + index + trigger `updated_at`.
-- [ ] 0B.3 Seed kategori global **di migrasi** (bukan hanya `seed.sql`).
-- [ ] 0B.4 Migrasi RLS + `handle_new_user` + `seed_user_defaults` + `consume_quota` + trigger kepemilikan.
-- [ ] 0B.5 Parser TypeScript + test fixture yang sama dengan Dart.
-- [ ] 0B.6 `_shared/llm.ts`, prompt, schema Zod, retry/timeout, logging metadata.
-- [ ] 0B.7 CI GitHub Actions: Flutter, Deno, Supabase reset + pgTAP.
-- [ ] 0B.8 `supabase db reset`, `supabase test db`, `deno test` hijau.
+- [x] 0B.1 `supabase init`, config lokal, env contoh, `.gitignore` aman.
+- [x] 0B.2 Migrasi `20261209000100_init.sql`: semua tabel MVP + index + trigger `updated_at`.
+- [x] 0B.3 Seed kategori global **di migrasi** (bukan hanya `seed.sql`).
+- [x] 0B.4 Migrasi RLS + `handle_new_user` + `seed_user_defaults` + `consume_quota` + trigger kepemilikan.
+- [x] 0B.5 Parser TypeScript + test fixture yang sama dengan Dart.
+- [x] 0B.6 `_shared/llm.ts`, prompt, schema Zod, retry/timeout, logging metadata.
+- [x] 0B.7 CI GitHub Actions: Flutter, Deno, Supabase reset + pgTAP.
+- [x] 0B.8 `supabase db reset`, `supabase test db`, `deno test` hijau.
 
 ### Validasi — Fondasi
 
 - [x] 0V.1 `flutter analyze`, `flutter test`, `dart run build_runner build --delete-conflicting-outputs`.
-- [ ] 0V.2 `deno fmt --check`, `deno lint`, `deno test`.
-- [ ] 0V.3 `supabase db reset` + `supabase test db`; RLS dua akun dasar lulus.
+- [x] 0V.2 `deno fmt --check`, `deno lint`, `deno test`.
+- [x] 0V.3 `supabase db reset` + `supabase test db`; RLS dua akun dasar lulus.
 - [x] 0V.4 Build APK debug berhasil; tidak ada secret di repo/APK.
 - [x] 0V.5 Catat versi Flutter/Deno/Supabase di `docs/test-reports/foundation.md`.
 
@@ -58,6 +58,9 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - `flutter test` — 46 tests passed.
 - `dart run build_runner build` — 110 outputs, sukses.
 - `flutter build apk --debug --flavor dev --dart-define-from-file=env/dev.json` — sukses; `app/build/app/outputs/flutter-apk/app-dev-debug.apk` (179.505.758 bytes).
+- `deno fmt --check`, `deno lint`, `deno test` — 27 tests passed.
+- `supabase db reset`, `supabase test db` — 3 files / 32 tests passed.
+- `supabase db lint` — No schema errors found.
 - Detail: `docs/test-reports/foundation.md`.
 
 ---

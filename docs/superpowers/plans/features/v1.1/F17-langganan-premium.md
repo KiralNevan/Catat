@@ -75,7 +75,7 @@ git commit -m "feat: add RevenueCat premium service and paywall"
 - Create: `supabase/functions/billing-webhook/index.ts`
 - Create: `supabase/functions/billing-webhook/index_test.ts`
 - Create: `supabase/functions/_shared/premium.ts`
-- Modify: `supabase/config.toml`
+- Modify: `supabase/config.jsonc`
 
 **Interfaces:**
 - Produces `POST /functions/v1/billing-webhook`; `isPremium(userId): Promise<boolean>`.
@@ -130,7 +130,7 @@ Uji sandbox Google Play + RevenueCat: beli, batal, kedaluwarsa (gunakan sandbox 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add supabase/functions/billing-webhook supabase/functions/_shared/premium.ts supabase/config.toml
+git add supabase/functions/billing-webhook supabase/functions/_shared/premium.ts supabase/config.jsonc
 git commit -m "feat: add idempotent RevenueCat webhook and premium checks"
 ```
 

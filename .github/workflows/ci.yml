@@ -1,0 +1,57 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  flutter:
+    name: Flutter
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Dependencies
+        run: cd app && flutter pub get
+      - name: Generate Drift code
+        run: cd app && dart run build_runner build --delete-conflicting-outputs
+      - name: Analyze
+        run: cd app && flutter analyze
+      - name: Test
+        run: cd app && flutter test
+
+  functions:
+    name: Deno
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Format check
+        run: deno fmt --check supabase/functions
+      - name: Lint
+        run: deno lint supabase/functions
+      - name: Test
+        run: deno test --allow-read --allow-env --allow-net supabase/functions
+
+  database:
+    name: Database
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start Supabase
+        run: supabase start
+      - name: Reset database
+        run: supabase db reset
+      - name: pgTAP tests
+        run: supabase test db

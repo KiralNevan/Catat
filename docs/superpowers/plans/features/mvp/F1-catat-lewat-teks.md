@@ -68,7 +68,7 @@ git commit -m "feat: add text capture UI with optimistic cards"
 - Create: `supabase/functions/parse-transaction/index.ts`
 - Create: `supabase/functions/parse-transaction/index_test.ts`
 - Create: `supabase/functions/_shared/{auth.ts,errors.ts,quota.ts,reconcile.ts,transactions.ts}`
-- Modify: `supabase/config.toml`
+- Modify: `supabase/config.jsonc`
 
 **Interfaces:**
 - Produces endpoint `POST /functions/v1/parse-transaction`.
@@ -186,7 +186,7 @@ Uji manual dengan `curl` memakai JWT test.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add supabase/functions/parse-transaction supabase/functions/_shared supabase/config.toml
+git add supabase/functions/parse-transaction supabase/functions/_shared supabase/config.jsonc
 git commit -m "feat: add idempotent parse-transaction edge function"
 ```
 

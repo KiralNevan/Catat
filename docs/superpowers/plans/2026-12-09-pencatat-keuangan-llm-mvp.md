@@ -33,7 +33,7 @@
 - Create: `app/lib/core/config/env.dart`
 - Create: `app/lib/core/config/branding.dart`
 - Create: `app/pubspec.yaml`
-- Create: `supabase/config.toml`
+- Create: `supabase/config.jsonc`
 - Create: `.gitignore`
 - Modify: `app/android/app/build.gradle.kts`
 

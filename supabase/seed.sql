@@ -1,0 +1,3 @@
+-- Seed lokal untuk `supabase db reset`.
+-- Kategori global sengaja ada di migrasi agar produksi ikut terisi.
+-- Tambahkan data uji lokal di sini hanya jika benar-benar diperlukan.

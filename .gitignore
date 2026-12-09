@@ -15,4 +15,5 @@ app/android/app/*.jks
 
 # Env / secrets
 .env
+supabase/.env
 *.local

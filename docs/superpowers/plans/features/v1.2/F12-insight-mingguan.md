@@ -24,7 +24,7 @@
 - Create: `supabase/functions/weekly-insight/index.ts`
 - Create: `supabase/functions/weekly-insight/index_test.ts`
 - Create: `shared/llm_fixtures/insight_ok.json`
-- Modify: `supabase/config.toml`
+- Modify: `supabase/config.jsonc`
 
 **Interfaces:**
 - Request: `{ week_start?: "YYYY-MM-DD" }` (default Senin minggu ini).
@@ -82,7 +82,7 @@ deno test --allow-env --allow-net supabase/functions/weekly-insight
 - [ ] **Step 6: Commit**
 
 ```bash
-git add supabase/functions/weekly-insight supabase/config.toml shared/llm_fixtures
+git add supabase/functions/weekly-insight supabase/config.jsonc shared/llm_fixtures
 git commit -m "feat: add weekly insight edge function with numeric validation"
 ```
 
