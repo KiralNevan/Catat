@@ -48,6 +48,7 @@ class SyncEngine {
           clientId: capture.clientId,
           text: capture.content,
           now: _clock(),
+          source: capture.source,
         );
         await db.transactionDao.replacePendingWithItems(
           capture.clientId,

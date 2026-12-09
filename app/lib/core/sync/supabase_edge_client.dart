@@ -16,6 +16,7 @@ class SupabaseEdgeClient implements EdgeClient {
     required String clientId,
     required String text,
     required DateTime now,
+    String source = 'text',
   }) async {
     try {
       final response = await _client.functions.invoke(
@@ -24,6 +25,7 @@ class SupabaseEdgeClient implements EdgeClient {
           'client_id': clientId,
           'text': text,
           'now': now.toUtc().toIso8601String(),
+          'source': source,
         },
       );
       final data = _asMap(response.data);

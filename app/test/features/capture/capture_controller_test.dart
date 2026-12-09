@@ -77,6 +77,37 @@ void main() {
     expect(await db.pendingCaptureDao.all(), isEmpty);
   });
 
+  test('source voice diteruskan ke edge dan baris lokal', () async {
+    edge.parseResult = ParseResult(
+      items: [
+        RemoteTransaction(
+          id: 't-voice',
+          clientId: 'voice-client',
+          itemIndex: 0,
+          kind: 'expense',
+          amount: 18000,
+          note: 'ojol',
+          occurredAt: now,
+          status: 'confirmed',
+          source: 'voice',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      ],
+    );
+    final container = makeContainer();
+    addTearDown(container.dispose);
+
+    final ok = await container
+        .read(captureControllerProvider.notifier)
+        .submit('ojol 18rb', source: 'voice');
+
+    expect(ok, isTrue);
+    expect(edge.lastSource, 'voice');
+    final rows = await db.transactionDao.recent();
+    expect(rows.single.source, 'voice');
+  });
+
   test('saat offline catatan tetap tersimpan lokal', () async {
     connectivity.online = false;
     final container = makeContainer();

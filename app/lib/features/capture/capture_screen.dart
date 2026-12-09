@@ -12,6 +12,7 @@ import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/transaction_card.dart';
 import '../onboarding/upgrade_account_sheet.dart';
 import 'capture_controller.dart';
+import 'widgets/voice_sheet.dart';
 
 class CaptureScreen extends ConsumerStatefulWidget {
   const CaptureScreen({super.key});
@@ -23,6 +24,7 @@ class CaptureScreen extends ConsumerStatefulWidget {
 class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   final _input = TextEditingController();
   final _scroll = ScrollController();
+  String _inputSource = 'text';
 
   @override
   void dispose() {
@@ -34,10 +36,12 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   Future<void> _submit() async {
     final ok = await ref.read(captureControllerProvider.notifier).submit(
           _input.text,
+          source: _inputSource,
         );
     if (!ok || !mounted) return;
 
     _input.clear();
+    _inputSource = 'text';
     await _scrollToLatest();
     final count = await ref.read(databaseProvider).transactionDao.count();
     if (!mounted) return;
@@ -45,6 +49,16 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
       context,
       ref,
       transactionCount: count,
+    );
+  }
+
+  Future<void> _openVoice() async {
+    final text = await showVoiceSheet(context);
+    if (!mounted || text == null || text.trim().isEmpty) return;
+    _inputSource = 'voice';
+    _input.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
     );
   }
 
@@ -80,6 +94,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
               input: _input,
               sending: captureState.sending,
               onSubmit: _submit,
+              onVoice: _openVoice,
             ),
           ),
           if (captureState.error != null)
@@ -197,11 +212,13 @@ class _Composer extends StatelessWidget {
     required this.input,
     required this.sending,
     required this.onSubmit,
+    required this.onVoice,
   });
 
   final TextEditingController input;
   final bool sending;
   final VoidCallback onSubmit;
+  final VoidCallback onVoice;
 
   @override
   Widget build(BuildContext context) {
@@ -234,9 +251,9 @@ class _Composer extends StatelessWidget {
             Row(
               children: [
                 IconButton(
-                  onPressed: null,
-                  icon: const Icon(Icons.mic_none),
-                  tooltip: 'Catat suara (F2)',
+                  onPressed: sending ? null : onVoice,
+                  icon: const Icon(Icons.mic),
+                  tooltip: 'Catat suara',
                 ),
                 IconButton(
                   onPressed: null,

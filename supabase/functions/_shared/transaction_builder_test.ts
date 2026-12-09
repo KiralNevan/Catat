@@ -129,6 +129,22 @@ Deno.test("buildItems tidak mengubah nominal dari prompt injection", () => {
   assertEquals(result.items[0].amount, 25000);
 });
 
+Deno.test("buildItems meneruskan source voice", () => {
+  const result = buildItems({
+    text: "ojol 18rb",
+    segments: ["ojol 18rb"],
+    amounts: [{ value: 18000, start: 0, end: 8, raw: "18rb" }],
+    llm: llm([item({ note: "ojol", category_id: null, wallet_id: null })]),
+    categories,
+    wallets,
+    now,
+    source: "voice",
+  });
+
+  assertEquals(result.items[0].source, "voice");
+  assertEquals(result.items[0].amount, 18000);
+});
+
 Deno.test("buildItems mengganti tanggal masa depan lebih dari 1 hari", () => {
   const result = buildItems({
     text: "makan 25rb",

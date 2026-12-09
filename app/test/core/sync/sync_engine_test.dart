@@ -136,6 +136,7 @@ class FakeEdgeClient implements EdgeClient {
     required String clientId,
     required String text,
     required DateTime now,
+    String source = 'text',
   }) async {
     parseCalls++;
     if (parseError != null) throw parseError!;

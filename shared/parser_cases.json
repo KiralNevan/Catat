@@ -16,6 +16,7 @@
   { "input": "25000", "amounts": [25000], "segments": 1 },
   { "input": "tiga puluh ribu", "amounts": [30000], "segments": 1 },
   { "input": "lima belas ribu", "amounts": [15000], "segments": 1 },
+  { "input": "ojol delapan belas ribu", "amounts": [18000], "segments": 1 },
   { "input": "seratus lima puluh ribu", "amounts": [150000], "segments": 1 },
   { "input": "dua juta tiga ratus ribu", "amounts": [2300000], "segments": 1 },
   { "input": "makan 25rb ojol 18rb", "amounts": [25000, 18000], "segments": 2 },

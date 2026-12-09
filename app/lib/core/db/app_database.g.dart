@@ -2336,6 +2336,16 @@ class $PendingCapturesTable extends PendingCaptures
     requiredDuringInsert: false,
     defaultValue: const Constant('pending'),
   );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('text'),
+  );
   static const VerificationMeta _lastErrorMeta = const VerificationMeta(
     'lastError',
   );
@@ -2355,6 +2365,7 @@ class $PendingCapturesTable extends PendingCaptures
     attempts,
     nextAttemptAt,
     status,
+    source,
     lastError,
   ];
   @override
@@ -2416,6 +2427,12 @@ class $PendingCapturesTable extends PendingCaptures
         status.isAcceptableOrUnknown(data['status']!, _statusMeta),
       );
     }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
     if (data.containsKey('last_error')) {
       context.handle(
         _lastErrorMeta,
@@ -2455,6 +2472,10 @@ class $PendingCapturesTable extends PendingCaptures
         DriftSqlType.string,
         data['${effectivePrefix}status'],
       )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
       lastError: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}last_error'],
@@ -2475,6 +2496,7 @@ class PendingCapture extends DataClass implements Insertable<PendingCapture> {
   final int attempts;
   final DateTime nextAttemptAt;
   final String status;
+  final String source;
   final String? lastError;
   const PendingCapture({
     required this.clientId,
@@ -2483,6 +2505,7 @@ class PendingCapture extends DataClass implements Insertable<PendingCapture> {
     required this.attempts,
     required this.nextAttemptAt,
     required this.status,
+    required this.source,
     this.lastError,
   });
   @override
@@ -2494,6 +2517,7 @@ class PendingCapture extends DataClass implements Insertable<PendingCapture> {
     map['attempts'] = Variable<int>(attempts);
     map['next_attempt_at'] = Variable<DateTime>(nextAttemptAt);
     map['status'] = Variable<String>(status);
+    map['source'] = Variable<String>(source);
     if (!nullToAbsent || lastError != null) {
       map['last_error'] = Variable<String>(lastError);
     }
@@ -2508,6 +2532,7 @@ class PendingCapture extends DataClass implements Insertable<PendingCapture> {
       attempts: Value(attempts),
       nextAttemptAt: Value(nextAttemptAt),
       status: Value(status),
+      source: Value(source),
       lastError: lastError == null && nullToAbsent
           ? const Value.absent()
           : Value(lastError),
@@ -2526,6 +2551,7 @@ class PendingCapture extends DataClass implements Insertable<PendingCapture> {
       attempts: serializer.fromJson<int>(json['attempts']),
       nextAttemptAt: serializer.fromJson<DateTime>(json['nextAttemptAt']),
       status: serializer.fromJson<String>(json['status']),
+      source: serializer.fromJson<String>(json['source']),
       lastError: serializer.fromJson<String?>(json['lastError']),
     );
   }
@@ -2539,6 +2565,7 @@ class PendingCapture extends DataClass implements Insertable<PendingCapture> {
       'attempts': serializer.toJson<int>(attempts),
       'nextAttemptAt': serializer.toJson<DateTime>(nextAttemptAt),
       'status': serializer.toJson<String>(status),
+      'source': serializer.toJson<String>(source),
       'lastError': serializer.toJson<String?>(lastError),
     };
   }
@@ -2550,6 +2577,7 @@ class PendingCapture extends DataClass implements Insertable<PendingCapture> {
     int? attempts,
     DateTime? nextAttemptAt,
     String? status,
+    String? source,
     Value<String?> lastError = const Value.absent(),
   }) => PendingCapture(
     clientId: clientId ?? this.clientId,
@@ -2558,6 +2586,7 @@ class PendingCapture extends DataClass implements Insertable<PendingCapture> {
     attempts: attempts ?? this.attempts,
     nextAttemptAt: nextAttemptAt ?? this.nextAttemptAt,
     status: status ?? this.status,
+    source: source ?? this.source,
     lastError: lastError.present ? lastError.value : this.lastError,
   );
   PendingCapture copyWithCompanion(PendingCapturesCompanion data) {
@@ -2570,6 +2599,7 @@ class PendingCapture extends DataClass implements Insertable<PendingCapture> {
           ? data.nextAttemptAt.value
           : this.nextAttemptAt,
       status: data.status.present ? data.status.value : this.status,
+      source: data.source.present ? data.source.value : this.source,
       lastError: data.lastError.present ? data.lastError.value : this.lastError,
     );
   }
@@ -2583,6 +2613,7 @@ class PendingCapture extends DataClass implements Insertable<PendingCapture> {
           ..write('attempts: $attempts, ')
           ..write('nextAttemptAt: $nextAttemptAt, ')
           ..write('status: $status, ')
+          ..write('source: $source, ')
           ..write('lastError: $lastError')
           ..write(')'))
         .toString();
@@ -2596,6 +2627,7 @@ class PendingCapture extends DataClass implements Insertable<PendingCapture> {
     attempts,
     nextAttemptAt,
     status,
+    source,
     lastError,
   );
   @override
@@ -2608,6 +2640,7 @@ class PendingCapture extends DataClass implements Insertable<PendingCapture> {
           other.attempts == this.attempts &&
           other.nextAttemptAt == this.nextAttemptAt &&
           other.status == this.status &&
+          other.source == this.source &&
           other.lastError == this.lastError);
 }
 
@@ -2618,6 +2651,7 @@ class PendingCapturesCompanion extends UpdateCompanion<PendingCapture> {
   final Value<int> attempts;
   final Value<DateTime> nextAttemptAt;
   final Value<String> status;
+  final Value<String> source;
   final Value<String?> lastError;
   final Value<int> rowid;
   const PendingCapturesCompanion({
@@ -2627,6 +2661,7 @@ class PendingCapturesCompanion extends UpdateCompanion<PendingCapture> {
     this.attempts = const Value.absent(),
     this.nextAttemptAt = const Value.absent(),
     this.status = const Value.absent(),
+    this.source = const Value.absent(),
     this.lastError = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -2637,6 +2672,7 @@ class PendingCapturesCompanion extends UpdateCompanion<PendingCapture> {
     this.attempts = const Value.absent(),
     required DateTime nextAttemptAt,
     this.status = const Value.absent(),
+    this.source = const Value.absent(),
     this.lastError = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : clientId = Value(clientId),
@@ -2650,6 +2686,7 @@ class PendingCapturesCompanion extends UpdateCompanion<PendingCapture> {
     Expression<int>? attempts,
     Expression<DateTime>? nextAttemptAt,
     Expression<String>? status,
+    Expression<String>? source,
     Expression<String>? lastError,
     Expression<int>? rowid,
   }) {
@@ -2660,6 +2697,7 @@ class PendingCapturesCompanion extends UpdateCompanion<PendingCapture> {
       if (attempts != null) 'attempts': attempts,
       if (nextAttemptAt != null) 'next_attempt_at': nextAttemptAt,
       if (status != null) 'status': status,
+      if (source != null) 'source': source,
       if (lastError != null) 'last_error': lastError,
       if (rowid != null) 'rowid': rowid,
     });
@@ -2672,6 +2710,7 @@ class PendingCapturesCompanion extends UpdateCompanion<PendingCapture> {
     Value<int>? attempts,
     Value<DateTime>? nextAttemptAt,
     Value<String>? status,
+    Value<String>? source,
     Value<String?>? lastError,
     Value<int>? rowid,
   }) {
@@ -2682,6 +2721,7 @@ class PendingCapturesCompanion extends UpdateCompanion<PendingCapture> {
       attempts: attempts ?? this.attempts,
       nextAttemptAt: nextAttemptAt ?? this.nextAttemptAt,
       status: status ?? this.status,
+      source: source ?? this.source,
       lastError: lastError ?? this.lastError,
       rowid: rowid ?? this.rowid,
     );
@@ -2708,6 +2748,9 @@ class PendingCapturesCompanion extends UpdateCompanion<PendingCapture> {
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
     if (lastError.present) {
       map['last_error'] = Variable<String>(lastError.value);
     }
@@ -2726,6 +2769,7 @@ class PendingCapturesCompanion extends UpdateCompanion<PendingCapture> {
           ..write('attempts: $attempts, ')
           ..write('nextAttemptAt: $nextAttemptAt, ')
           ..write('status: $status, ')
+          ..write('source: $source, ')
           ..write('lastError: $lastError, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -4635,6 +4679,7 @@ typedef $$PendingCapturesTableCreateCompanionBuilder =
       Value<int> attempts,
       required DateTime nextAttemptAt,
       Value<String> status,
+      Value<String> source,
       Value<String?> lastError,
       Value<int> rowid,
     });
@@ -4646,6 +4691,7 @@ typedef $$PendingCapturesTableUpdateCompanionBuilder =
       Value<int> attempts,
       Value<DateTime> nextAttemptAt,
       Value<String> status,
+      Value<String> source,
       Value<String?> lastError,
       Value<int> rowid,
     });
@@ -4686,6 +4732,11 @@ class $$PendingCapturesTableFilterComposer
 
   ColumnFilters<String> get status => $composableBuilder(
     column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4734,6 +4785,11 @@ class $$PendingCapturesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get lastError => $composableBuilder(
     column: $table.lastError,
     builder: (column) => ColumnOrderings(column),
@@ -4768,6 +4824,9 @@ class $$PendingCapturesTableAnnotationComposer
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
 
   GeneratedColumn<String> get lastError =>
       $composableBuilder(column: $table.lastError, builder: (column) => column);
@@ -4816,6 +4875,7 @@ class $$PendingCapturesTableTableManager
                 Value<int> attempts = const Value.absent(),
                 Value<DateTime> nextAttemptAt = const Value.absent(),
                 Value<String> status = const Value.absent(),
+                Value<String> source = const Value.absent(),
                 Value<String?> lastError = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PendingCapturesCompanion(
@@ -4825,6 +4885,7 @@ class $$PendingCapturesTableTableManager
                 attempts: attempts,
                 nextAttemptAt: nextAttemptAt,
                 status: status,
+                source: source,
                 lastError: lastError,
                 rowid: rowid,
               ),
@@ -4836,6 +4897,7 @@ class $$PendingCapturesTableTableManager
                 Value<int> attempts = const Value.absent(),
                 required DateTime nextAttemptAt,
                 Value<String> status = const Value.absent(),
+                Value<String> source = const Value.absent(),
                 Value<String?> lastError = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PendingCapturesCompanion.insert(
@@ -4845,6 +4907,7 @@ class $$PendingCapturesTableTableManager
                 attempts: attempts,
                 nextAttemptAt: nextAttemptAt,
                 status: status,
+                source: source,
                 lastError: lastError,
                 rowid: rowid,
               ),

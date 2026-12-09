@@ -1,6 +1,7 @@
 import 'package:catat/core/db/app_database.dart';
 import 'package:catat/core/sync/sync_providers.dart';
 import 'package:catat/features/capture/capture_screen.dart';
+import 'package:catat/features/capture/speech_service.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,6 +39,44 @@ void main() {
 
     expect(find.text('-Rp25.000'), findsWidgets);
     expect(find.text('Perlu dicek'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 10));
+  });
+
+  testWidgets('mic mengisi input dengan transkrip, tidak langsung kirim', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+    final speech = FakeSpeechService(initialText: 'ojol 18 ribu');
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(database),
+          connectivityProvider.overrideWithValue(FakeConnectivity()),
+          speechServiceProvider.overrideWithValue(speech),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(body: CaptureScreen()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Catat suara'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mendengarkan…'), findsOneWidget);
+    expect(find.text('ojol 18 ribu'), findsWidgets);
+
+    await tester.tap(find.text('Gunakan teks'));
+    await tester.pumpAndSettle();
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller?.text, 'ojol 18 ribu');
+    expect(find.text('Belum ada catatan hari ini'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 10));

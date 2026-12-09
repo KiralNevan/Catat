@@ -23,7 +23,7 @@ class CaptureController extends Notifier<CaptureViewState> {
   @override
   CaptureViewState build() => const CaptureViewState();
 
-  Future<bool> submit(String rawText) async {
+  Future<bool> submit(String rawText, {String source = 'text'}) async {
     final text = rawText.trim();
     if (text.isEmpty) {
       state = state.copyWith(error: 'Tulis dulu catatannya.');
@@ -61,6 +61,7 @@ class CaptureController extends Notifier<CaptureViewState> {
           content: text,
           createdAt: now,
           nextAttemptAt: now,
+          source: Value(source),
         ),
       );
 
@@ -81,7 +82,7 @@ class CaptureController extends Notifier<CaptureViewState> {
             rawText: Value(text),
             occurredAt: now,
             status: const Value('pending'),
-            source: const Value('text'),
+            source: Value(source),
             createdAt: now,
             updatedAt: now,
             syncStatus: const Value('pending'),

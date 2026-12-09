@@ -16,6 +16,7 @@ abstract class EdgeClient {
     required String clientId,
     required String text,
     required DateTime now,
+    String source = 'text',
   });
 
   Future<List<RemoteTransaction>> pullTransactions(DateTime since);

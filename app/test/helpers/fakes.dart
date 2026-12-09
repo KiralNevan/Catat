@@ -6,6 +6,7 @@ import 'package:catat/core/security/secure_store.dart';
 import 'package:catat/core/sync/connectivity_service.dart';
 import 'package:catat/core/sync/edge_client.dart';
 import 'package:catat/core/sync/sync_models.dart';
+import 'package:catat/features/capture/speech_service.dart';
 
 class InMemorySecureStore implements SecureStore {
   bool _onboardingDone = false;
@@ -147,14 +148,17 @@ class TestEdgeClient implements EdgeClient {
   Object? parseError;
   List<RemoteTransaction> pullRows = [];
   int parseCalls = 0;
+  String? lastSource;
 
   @override
   Future<ParseResult> parseTransaction({
     required String clientId,
     required String text,
     required DateTime now,
+    String source = 'text',
   }) async {
     parseCalls++;
+    lastSource = source;
     if (parseError != null) throw parseError!;
     return parseResult ?? const ParseResult(items: []);
   }
@@ -175,6 +179,53 @@ class FakeConnectivity implements ConnectivityService {
 
   @override
   Stream<bool> get onOnlineChanged => const Stream<bool>.empty();
+}
+
+class FakeSpeechService implements SpeechService {
+  FakeSpeechService({this.permissionGranted = true, this.initialText = ''});
+
+  bool permissionGranted;
+  String initialText;
+  String currentText = '';
+  int startCalls = 0;
+  int stopCalls = 0;
+  bool cancelled = false;
+  void Function(String partial)? _onPartial;
+
+  @override
+  Future<bool> initialize() async => permissionGranted;
+
+  @override
+  Future<void> start({
+    required void Function(String partial) onPartial,
+    void Function(String message)? onError,
+    void Function(double level)? onLevel,
+  }) async {
+    startCalls++;
+    if (!permissionGranted) throw const SpeechPermissionDenied();
+    _onPartial = onPartial;
+    currentText = initialText;
+    if (initialText.isNotEmpty) onPartial(initialText);
+    onLevel?.call(2);
+  }
+
+  void emit(String text) {
+    currentText = text;
+    _onPartial?.call(text);
+  }
+
+  @override
+  Future<String> stop() async {
+    stopCalls++;
+    return currentText;
+  }
+
+  @override
+  Future<void> cancel() async {
+    cancelled = true;
+    currentText = '';
+    _onPartial = null;
+  }
 }
 
 class RecordingAnalytics implements Analytics {

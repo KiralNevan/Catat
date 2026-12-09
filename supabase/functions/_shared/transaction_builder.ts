@@ -1,6 +1,8 @@
 import type { LlmParseResult } from "./schema.ts";
 import type { ParsedAmount } from "./parser.ts";
 
+export type TransactionSource = "text" | "voice";
+
 export type CategoryRow = { id: string; name: string; kind: string };
 export type WalletRow = { id: string; name: string };
 
@@ -13,7 +15,7 @@ export type NewTransaction = {
   note: string;
   occurred_at: string;
   status: "confirmed" | "needs_review";
-  source: "text";
+  source: TransactionSource;
 };
 
 export type BuildInput = {
@@ -24,6 +26,7 @@ export type BuildInput = {
   categories: CategoryRow[];
   wallets: WalletRow[];
   now: string;
+  source?: TransactionSource;
 };
 
 export type BuildResult = {
@@ -87,7 +90,7 @@ export function buildItems(input: BuildInput): BuildResult {
       note,
       occurred_at: occurredAt,
       status,
-      source: "text",
+      source: input.source ?? "text",
     });
   }
 

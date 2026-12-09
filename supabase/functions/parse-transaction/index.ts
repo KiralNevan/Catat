@@ -22,6 +22,7 @@ const BodySchema = z.object({
   client_id: z.string().uuid(),
   text: z.string().trim().min(1).max(500),
   now: z.string().datetime({ offset: true }),
+  source: z.enum(["text", "voice"]).default("text"),
 });
 
 Deno.serve(async (req) => {
@@ -114,6 +115,7 @@ Deno.serve(async (req) => {
       categories: categoryRows,
       wallets: walletRows,
       now: body.now,
+      source: body.source,
     });
 
     const rows = built.items.map((item) => ({

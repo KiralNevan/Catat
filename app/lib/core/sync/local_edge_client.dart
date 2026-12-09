@@ -19,6 +19,7 @@ class LocalEdgeClient implements EdgeClient {
     required String clientId,
     required String text,
     required DateTime now,
+    String source = 'text',
   }) async {
     final amounts = extractAmounts(text);
     if (amounts.isEmpty) {
@@ -48,7 +49,7 @@ class LocalEdgeClient implements EdgeClient {
           rawText: text,
           occurredAt: now,
           status: 'needs_review',
-          source: 'text',
+          source: source,
           createdAt: stamp,
           updatedAt: stamp,
         ),
