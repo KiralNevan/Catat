@@ -84,6 +84,7 @@ Deno.serve(async (req) => {
         now: body.now,
         categories: categoryRows,
         wallets: walletRows,
+        sessionId: body.client_id,
       });
       llm = invocation.result;
     } catch (error) {
