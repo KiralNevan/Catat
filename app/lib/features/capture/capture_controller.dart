@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/app_database.dart';
 import '../../core/parser/amount_parser.dart';
+import '../../core/parser/category_matcher.dart';
 import '../../core/sync/sync_providers.dart';
 
 class CaptureViewState {
@@ -53,6 +54,8 @@ class CaptureController extends Notifier<CaptureViewState> {
     final now = ref.read(clockProvider)();
     final clientId = uuid.v4();
     final segments = splitCaptureSegments(text);
+    final categories = await database.categoryDao.all();
+    final rules = await database.merchantRuleDao.all();
 
     try {
       await database.pendingCaptureDao.insertCapture(
@@ -71,13 +74,15 @@ class CaptureController extends Notifier<CaptureViewState> {
             ? segments[index]
             : text;
         final note = segment.length > 120 ? segment.substring(0, 120) : segment;
+        final match = matchCategoryDetailed(segment, rules, categories);
         rows.add(
           TransactionsCompanion.insert(
             id: uuid.v4(),
             clientId: clientId,
             itemIndex: Value(index),
             amount: amounts[index].value,
-            kind: const Value('expense'),
+            kind: Value(match?.kind ?? 'expense'),
+            categoryId: Value(match?.categoryId),
             note: Value(note),
             rawText: Value(text),
             occurredAt: now,

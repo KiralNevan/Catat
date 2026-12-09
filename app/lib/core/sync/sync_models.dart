@@ -1,3 +1,39 @@
+import 'dart:convert';
+
+class CategoryCandidate {
+  const CategoryCandidate({required this.id, required this.name});
+
+  final String id;
+  final String name;
+
+  factory CategoryCandidate.fromMap(Map<String, dynamic> map) {
+    return CategoryCandidate(
+      id: map['id'] as String,
+      name: map['name'] as String? ?? 'Tanpa kategori',
+    );
+  }
+
+  Map<String, dynamic> toMap() => {'id': id, 'name': name};
+}
+
+List<CategoryCandidate> decodeCategoryCandidates(String? raw) {
+  if (raw == null || raw.isEmpty) return const [];
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return const [];
+    return decoded
+        .whereType<Map>()
+        .map(
+          (item) => CategoryCandidate.fromMap(Map<String, dynamic>.from(item)),
+        )
+        .where((item) => item.id.isNotEmpty)
+        .take(3)
+        .toList();
+  } catch (_) {
+    return const [];
+  }
+}
+
 class RemoteTransaction {
   const RemoteTransaction({
     required this.id,
@@ -15,6 +51,7 @@ class RemoteTransaction {
     this.status = 'confirmed',
     this.source = 'text',
     this.deletedAt,
+    this.categoryCandidates = const [],
   });
 
   final String id;
@@ -32,8 +69,22 @@ class RemoteTransaction {
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
+  final List<CategoryCandidate> categoryCandidates;
 
   factory RemoteTransaction.fromMap(Map<String, dynamic> map) {
+    final rawCandidates = map['category_candidates'];
+    final candidates = rawCandidates is List
+        ? rawCandidates
+              .whereType<Map>()
+              .map(
+                (item) =>
+                    CategoryCandidate.fromMap(Map<String, dynamic>.from(item)),
+              )
+              .where((item) => item.id.isNotEmpty)
+              .take(3)
+              .toList()
+        : <CategoryCandidate>[];
+
     return RemoteTransaction(
       id: map['id'] as String,
       clientId: map['client_id'] as String,
@@ -52,6 +103,7 @@ class RemoteTransaction {
       deletedAt: map['deleted_at'] == null
           ? null
           : DateTime.parse(map['deleted_at'] as String),
+      categoryCandidates: candidates,
     );
   }
 }
@@ -139,4 +191,30 @@ class ReferenceData {
 
   final List<RemoteCategory> categories;
   final List<RemoteWallet> wallets;
+}
+
+class RemoteCategoryEdit {
+  const RemoteCategoryEdit({
+    required this.id,
+    required this.name,
+    this.deletedAt,
+  });
+
+  final String id;
+  final String name;
+  final DateTime? deletedAt;
+}
+
+class RemoteMerchantRule {
+  const RemoteMerchantRule({required this.pattern, required this.categoryId});
+
+  final String pattern;
+  final String categoryId;
+
+  factory RemoteMerchantRule.fromMap(Map<String, dynamic> map) {
+    return RemoteMerchantRule(
+      pattern: map['pattern'] as String,
+      categoryId: map['category_id'] as String,
+    );
+  }
 }

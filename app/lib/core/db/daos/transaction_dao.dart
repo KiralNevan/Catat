@@ -159,6 +159,17 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
     )..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
+  Future<void> updateCategory(String id, String categoryId, DateTime now) {
+    return (update(transactions)..where((t) => t.id.equals(id))).write(
+      TransactionsCompanion(
+        categoryId: Value(categoryId),
+        status: const Value('confirmed'),
+        updatedAt: Value(now),
+        syncStatus: const Value('pending'),
+      ),
+    );
+  }
+
   Future<void> saveEdit({
     required String id,
     required int amount,

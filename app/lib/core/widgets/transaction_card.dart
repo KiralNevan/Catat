@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../models/finance.dart';
+import '../sync/sync_models.dart';
 import '../theme/colors.dart';
 import '../theme/spacing.dart';
 import 'money_text.dart';
@@ -17,6 +18,8 @@ class TransactionCard extends StatelessWidget {
     this.categoryName,
     this.kind = TransactionKind.expense,
     this.onTap,
+    this.categoryCandidates = const [],
+    this.onCandidateSelected,
   });
 
   final int amount;
@@ -26,6 +29,8 @@ class TransactionCard extends StatelessWidget {
   final TransactionStatus status;
   final TransactionKind kind;
   final VoidCallback? onTap;
+  final List<CategoryCandidate> categoryCandidates;
+  final ValueChanged<String>? onCandidateSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -50,58 +55,82 @@ class TransactionCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: isExpense
-                    ? AppColors.coral.withValues(alpha: 0.14)
-                    : AppColors.success.withValues(alpha: 0.14),
-                child: Text(
-                  initial,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: isExpense ? AppColors.coral : AppColors.success,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      note,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${categoryName ?? 'Tanpa kategori'} • $time',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 22,
+                    backgroundColor: isExpense
+                        ? AppColors.coral.withValues(alpha: 0.14)
+                        : AppColors.success.withValues(alpha: 0.14),
+                    child: Text(
+                      initial,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: isExpense ? AppColors.coral : AppColors.success,
                       ),
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  MoneyText(
-                    isExpense ? -amount : amount,
-                    showSign: true,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: isExpense ? scheme.onSurface : AppColors.success,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          note,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${categoryName ?? 'Tanpa kategori'} • $time',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  StatusChip(status: status),
+                  const SizedBox(width: AppSpacing.sm),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      MoneyText(
+                        isExpense ? -amount : amount,
+                        showSign: true,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: isExpense
+                              ? scheme.onSurface
+                              : AppColors.success,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      StatusChip(status: status),
+                    ],
+                  ),
                 ],
               ),
+              if (status == TransactionStatus.needsReview &&
+                  categoryCandidates.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.md),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    for (final candidate in categoryCandidates)
+                      ActionChip(
+                        label: Text(candidate.name),
+                        onPressed: onCandidateSelected == null
+                            ? null
+                            : () => onCandidateSelected!(candidate.id),
+                      ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),

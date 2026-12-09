@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
@@ -34,8 +35,11 @@ class SyncEngine {
     try {
       await pushPending();
       await pushEdits();
+      await pushMerchantRules();
+      await pushCategoryEdits();
       await pullChanges();
       await pullReferenceData();
+      await pullMerchantRules();
     } catch (error) {
       if (kDebugMode) debugPrint('sync failed: $error');
       _emit(SyncStatus.error);
@@ -148,7 +152,7 @@ class SyncEngine {
     try {
       final data = await api.pullReferenceData();
       if (data.categories.isNotEmpty) {
-        await db.categoryDao.upsertAll(
+        await db.categoryDao.applyServerRows(
           data.categories
               .map(
                 (item) => CategoriesCompanion.insert(
@@ -191,6 +195,87 @@ class SyncEngine {
     }
   }
 
+  Future<void> pushMerchantRules() async {
+    if (!await _isOnline()) return;
+
+    _emit(SyncStatus.syncing);
+    try {
+      final rules = await db.merchantRuleDao.pending();
+      if (rules.isNotEmpty) {
+        await api.pushMerchantRules(
+          rules
+              .map(
+                (rule) => RemoteMerchantRule(
+                  pattern: rule.pattern,
+                  categoryId: rule.categoryId,
+                ),
+              )
+              .toList(),
+        );
+        await db.merchantRuleDao.markSynced(
+          rules.map((rule) => rule.pattern).toList(),
+        );
+      }
+      _emit(SyncStatus.idle);
+    } catch (error) {
+      if (kDebugMode) debugPrint('pushMerchantRules failed: $error');
+      _emit(SyncStatus.error);
+    }
+  }
+
+  Future<void> pullMerchantRules() async {
+    if (!await _isOnline()) return;
+
+    try {
+      final rules = await api.pullMerchantRules();
+      if (rules.isEmpty) return;
+      final now = _clock();
+      await db.merchantRuleDao.applyServerRules(
+        rules
+            .map(
+              (rule) => MerchantRulesCompanion.insert(
+                pattern: rule.pattern,
+                categoryId: rule.categoryId,
+                createdAt: now,
+                updatedAt: now,
+                syncStatus: const Value('synced'),
+              ),
+            )
+            .toList(),
+      );
+    } catch (error) {
+      if (kDebugMode) debugPrint('pullMerchantRules failed: $error');
+      _emit(SyncStatus.error);
+    }
+  }
+
+  Future<void> pushCategoryEdits() async {
+    if (!await _isOnline()) return;
+
+    _emit(SyncStatus.syncing);
+    try {
+      final rows = await db.categoryDao.pending();
+      if (rows.isNotEmpty) {
+        await api.pushCategoryEdits(
+          rows
+              .map(
+                (row) => RemoteCategoryEdit(
+                  id: row.id,
+                  name: row.name,
+                  deletedAt: row.deletedAt,
+                ),
+              )
+              .toList(),
+        );
+        await db.categoryDao.markSynced(rows.map((row) => row.id).toList());
+      }
+      _emit(SyncStatus.idle);
+    } catch (error) {
+      if (kDebugMode) debugPrint('pushCategoryEdits failed: $error');
+      _emit(SyncStatus.error);
+    }
+  }
+
   Future<bool> _isOnline() async {
     try {
       final online = await connectivity.isOnline();
@@ -218,7 +303,26 @@ class SyncEngine {
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       deletedAt: row.deletedAt,
+      categoryCandidates: _parseCandidates(row.categoryCandidates),
     );
+  }
+
+  List<CategoryCandidate> _parseCandidates(String? raw) {
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const [];
+      return decoded
+          .whereType<Map>()
+          .map(
+            (item) =>
+                CategoryCandidate.fromMap(Map<String, dynamic>.from(item)),
+          )
+          .where((item) => item.id.isNotEmpty)
+          .toList();
+    } catch (_) {
+      return const [];
+    }
   }
 
   TransactionsCompanion _toCompanion(RemoteTransaction row) {
@@ -238,6 +342,13 @@ class SyncEngine {
       createdAt: Value(row.createdAt),
       updatedAt: Value(row.updatedAt),
       deletedAt: Value(row.deletedAt),
+      categoryCandidates: row.categoryCandidates.isEmpty
+          ? const Value.absent()
+          : Value(
+              jsonEncode(
+                row.categoryCandidates.map((item) => item.toMap()).toList(),
+              ),
+            ),
       syncStatus: const Value('synced'),
     );
   }

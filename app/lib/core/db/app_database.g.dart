@@ -142,6 +142,17 @@ class $TransactionsTable extends Transactions
     requiredDuringInsert: false,
     defaultValue: const Constant('text'),
   );
+  static const VerificationMeta _categoryCandidatesMeta =
+      const VerificationMeta('categoryCandidates');
+  @override
+  late final GeneratedColumn<String> categoryCandidates =
+      GeneratedColumn<String>(
+        'category_candidates',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -245,6 +256,7 @@ class $TransactionsTable extends Transactions
     occurredAt,
     status,
     source,
+    categoryCandidates,
     createdAt,
     updatedAt,
     deletedAt,
@@ -347,6 +359,15 @@ class $TransactionsTable extends Transactions
       context.handle(
         _sourceMeta,
         source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
+    if (data.containsKey('category_candidates')) {
+      context.handle(
+        _categoryCandidatesMeta,
+        categoryCandidates.isAcceptableOrUnknown(
+          data['category_candidates']!,
+          _categoryCandidatesMeta,
+        ),
       );
     }
     if (data.containsKey('created_at')) {
@@ -472,6 +493,10 @@ class $TransactionsTable extends Transactions
         DriftSqlType.string,
         data['${effectivePrefix}source'],
       )!,
+      categoryCandidates: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_candidates'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -527,6 +552,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   final DateTime occurredAt;
   final String status;
   final String source;
+  final String? categoryCandidates;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -549,6 +575,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     required this.occurredAt,
     required this.status,
     required this.source,
+    this.categoryCandidates,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -584,6 +611,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     map['occurred_at'] = Variable<DateTime>(occurredAt);
     map['status'] = Variable<String>(status);
     map['source'] = Variable<String>(source);
+    if (!nullToAbsent || categoryCandidates != null) {
+      map['category_candidates'] = Variable<String>(categoryCandidates);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -628,6 +658,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       occurredAt: Value(occurredAt),
       status: Value(status),
       source: Value(source),
+      categoryCandidates: categoryCandidates == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryCandidates),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -668,6 +701,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
       status: serializer.fromJson<String>(json['status']),
       source: serializer.fromJson<String>(json['source']),
+      categoryCandidates: serializer.fromJson<String?>(
+        json['categoryCandidates'],
+      ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -697,6 +733,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       'occurredAt': serializer.toJson<DateTime>(occurredAt),
       'status': serializer.toJson<String>(status),
       'source': serializer.toJson<String>(source),
+      'categoryCandidates': serializer.toJson<String?>(categoryCandidates),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -722,6 +759,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     DateTime? occurredAt,
     String? status,
     String? source,
+    Value<String?> categoryCandidates = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
@@ -744,6 +782,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     occurredAt: occurredAt ?? this.occurredAt,
     status: status ?? this.status,
     source: source ?? this.source,
+    categoryCandidates: categoryCandidates.present
+        ? categoryCandidates.value
+        : this.categoryCandidates,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -776,6 +817,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           : this.occurredAt,
       status: data.status.present ? data.status.value : this.status,
       source: data.source.present ? data.source.value : this.source,
+      categoryCandidates: data.categoryCandidates.present
+          ? data.categoryCandidates.value
+          : this.categoryCandidates,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -809,6 +853,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           ..write('occurredAt: $occurredAt, ')
           ..write('status: $status, ')
           ..write('source: $source, ')
+          ..write('categoryCandidates: $categoryCandidates, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -836,6 +881,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     occurredAt,
     status,
     source,
+    categoryCandidates,
     createdAt,
     updatedAt,
     deletedAt,
@@ -862,6 +908,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           other.occurredAt == this.occurredAt &&
           other.status == this.status &&
           other.source == this.source &&
+          other.categoryCandidates == this.categoryCandidates &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
@@ -886,6 +933,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   final Value<DateTime> occurredAt;
   final Value<String> status;
   final Value<String> source;
+  final Value<String?> categoryCandidates;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
@@ -909,6 +957,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.occurredAt = const Value.absent(),
     this.status = const Value.absent(),
     this.source = const Value.absent(),
+    this.categoryCandidates = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -933,6 +982,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     required DateTime occurredAt,
     this.status = const Value.absent(),
     this.source = const Value.absent(),
+    this.categoryCandidates = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.deletedAt = const Value.absent(),
@@ -962,6 +1012,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Expression<DateTime>? occurredAt,
     Expression<String>? status,
     Expression<String>? source,
+    Expression<String>? categoryCandidates,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
@@ -986,6 +1037,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       if (occurredAt != null) 'occurred_at': occurredAt,
       if (status != null) 'status': status,
       if (source != null) 'source': source,
+      if (categoryCandidates != null) 'category_candidates': categoryCandidates,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -1012,6 +1064,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Value<DateTime>? occurredAt,
     Value<String>? status,
     Value<String>? source,
+    Value<String?>? categoryCandidates,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
@@ -1036,6 +1089,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       occurredAt: occurredAt ?? this.occurredAt,
       status: status ?? this.status,
       source: source ?? this.source,
+      categoryCandidates: categoryCandidates ?? this.categoryCandidates,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -1090,6 +1144,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     if (source.present) {
       map['source'] = Variable<String>(source.value);
     }
+    if (categoryCandidates.present) {
+      map['category_candidates'] = Variable<String>(categoryCandidates.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1136,6 +1193,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
           ..write('occurredAt: $occurredAt, ')
           ..write('status: $status, ')
           ..write('source: $source, ')
+          ..write('categoryCandidates: $categoryCandidates, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -2257,6 +2315,376 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MerchantRulesTable extends MerchantRules
+    with TableInfo<$MerchantRulesTable, MerchantRule> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MerchantRulesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _patternMeta = const VerificationMeta(
+    'pattern',
+  );
+  @override
+  late final GeneratedColumn<String> pattern = GeneratedColumn<String>(
+    'pattern',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    pattern,
+    categoryId,
+    syncStatus,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'merchant_rules';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MerchantRule> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('pattern')) {
+      context.handle(
+        _patternMeta,
+        pattern.isAcceptableOrUnknown(data['pattern']!, _patternMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_patternMeta);
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryIdMeta);
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {pattern};
+  @override
+  MerchantRule map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MerchantRule(
+      pattern: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pattern'],
+      )!,
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $MerchantRulesTable createAlias(String alias) {
+    return $MerchantRulesTable(attachedDatabase, alias);
+  }
+}
+
+class MerchantRule extends DataClass implements Insertable<MerchantRule> {
+  final String pattern;
+  final String categoryId;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const MerchantRule({
+    required this.pattern,
+    required this.categoryId,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['pattern'] = Variable<String>(pattern);
+    map['category_id'] = Variable<String>(categoryId);
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  MerchantRulesCompanion toCompanion(bool nullToAbsent) {
+    return MerchantRulesCompanion(
+      pattern: Value(pattern),
+      categoryId: Value(categoryId),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory MerchantRule.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MerchantRule(
+      pattern: serializer.fromJson<String>(json['pattern']),
+      categoryId: serializer.fromJson<String>(json['categoryId']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'pattern': serializer.toJson<String>(pattern),
+      'categoryId': serializer.toJson<String>(categoryId),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  MerchantRule copyWith({
+    String? pattern,
+    String? categoryId,
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => MerchantRule(
+    pattern: pattern ?? this.pattern,
+    categoryId: categoryId ?? this.categoryId,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  MerchantRule copyWithCompanion(MerchantRulesCompanion data) {
+    return MerchantRule(
+      pattern: data.pattern.present ? data.pattern.value : this.pattern,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MerchantRule(')
+          ..write('pattern: $pattern, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(pattern, categoryId, syncStatus, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MerchantRule &&
+          other.pattern == this.pattern &&
+          other.categoryId == this.categoryId &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class MerchantRulesCompanion extends UpdateCompanion<MerchantRule> {
+  final Value<String> pattern;
+  final Value<String> categoryId;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const MerchantRulesCompanion({
+    this.pattern = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MerchantRulesCompanion.insert({
+    required String pattern,
+    required String categoryId,
+    this.syncStatus = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : pattern = Value(pattern),
+       categoryId = Value(categoryId),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<MerchantRule> custom({
+    Expression<String>? pattern,
+    Expression<String>? categoryId,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (pattern != null) 'pattern': pattern,
+      if (categoryId != null) 'category_id': categoryId,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MerchantRulesCompanion copyWith({
+    Value<String>? pattern,
+    Value<String>? categoryId,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return MerchantRulesCompanion(
+      pattern: pattern ?? this.pattern,
+      categoryId: categoryId ?? this.categoryId,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (pattern.present) {
+      map['pattern'] = Variable<String>(pattern.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MerchantRulesCompanion(')
+          ..write('pattern: $pattern, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3555,6 +3983,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TransactionsTable transactions = $TransactionsTable(this);
   late final $WalletsTable wallets = $WalletsTable(this);
   late final $CategoriesTable categories = $CategoriesTable(this);
+  late final $MerchantRulesTable merchantRules = $MerchantRulesTable(this);
   late final $PendingCapturesTable pendingCaptures = $PendingCapturesTable(
     this,
   );
@@ -3565,6 +3994,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final WalletDao walletDao = WalletDao(this as AppDatabase);
   late final CategoryDao categoryDao = CategoryDao(this as AppDatabase);
+  late final MerchantRuleDao merchantRuleDao = MerchantRuleDao(
+    this as AppDatabase,
+  );
   late final PendingCaptureDao pendingCaptureDao = PendingCaptureDao(
     this as AppDatabase,
   );
@@ -3578,6 +4010,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     transactions,
     wallets,
     categories,
+    merchantRules,
     pendingCaptures,
     syncMeta,
     syncOutbox,
@@ -3599,6 +4032,7 @@ typedef $$TransactionsTableCreateCompanionBuilder =
       required DateTime occurredAt,
       Value<String> status,
       Value<String> source,
+      Value<String?> categoryCandidates,
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<DateTime?> deletedAt,
@@ -3624,6 +4058,7 @@ typedef $$TransactionsTableUpdateCompanionBuilder =
       Value<DateTime> occurredAt,
       Value<String> status,
       Value<String> source,
+      Value<String?> categoryCandidates,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -3706,6 +4141,11 @@ class $$TransactionsTableFilterComposer
 
   ColumnFilters<String> get source => $composableBuilder(
     column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryCandidates => $composableBuilder(
+    column: $table.categoryCandidates,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3824,6 +4264,11 @@ class $$TransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get categoryCandidates => $composableBuilder(
+    column: $table.categoryCandidates,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -3917,6 +4362,11 @@ class $$TransactionsTableAnnotationComposer
   GeneratedColumn<String> get source =>
       $composableBuilder(column: $table.source, builder: (column) => column);
 
+  GeneratedColumn<String> get categoryCandidates => $composableBuilder(
+    column: $table.categoryCandidates,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -3992,6 +4442,7 @@ class $$TransactionsTableTableManager
                 Value<DateTime> occurredAt = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String> source = const Value.absent(),
+                Value<String?> categoryCandidates = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -4015,6 +4466,7 @@ class $$TransactionsTableTableManager
                 occurredAt: occurredAt,
                 status: status,
                 source: source,
+                categoryCandidates: categoryCandidates,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -4040,6 +4492,7 @@ class $$TransactionsTableTableManager
                 required DateTime occurredAt,
                 Value<String> status = const Value.absent(),
                 Value<String> source = const Value.absent(),
+                Value<String?> categoryCandidates = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -4063,6 +4516,7 @@ class $$TransactionsTableTableManager
                 occurredAt: occurredAt,
                 status: status,
                 source: source,
+                categoryCandidates: categoryCandidates,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -4669,6 +5123,219 @@ typedef $$CategoriesTableProcessedTableManager =
       $$CategoriesTableUpdateCompanionBuilder,
       (Category, BaseReferences<_$AppDatabase, $CategoriesTable, Category>),
       Category,
+      PrefetchHooks Function()
+    >;
+typedef $$MerchantRulesTableCreateCompanionBuilder =
+    MerchantRulesCompanion Function({
+      required String pattern,
+      required String categoryId,
+      Value<String> syncStatus,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$MerchantRulesTableUpdateCompanionBuilder =
+    MerchantRulesCompanion Function({
+      Value<String> pattern,
+      Value<String> categoryId,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$MerchantRulesTableFilterComposer
+    extends Composer<_$AppDatabase, $MerchantRulesTable> {
+  $$MerchantRulesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get pattern => $composableBuilder(
+    column: $table.pattern,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MerchantRulesTableOrderingComposer
+    extends Composer<_$AppDatabase, $MerchantRulesTable> {
+  $$MerchantRulesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get pattern => $composableBuilder(
+    column: $table.pattern,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MerchantRulesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MerchantRulesTable> {
+  $$MerchantRulesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get pattern =>
+      $composableBuilder(column: $table.pattern, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$MerchantRulesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MerchantRulesTable,
+          MerchantRule,
+          $$MerchantRulesTableFilterComposer,
+          $$MerchantRulesTableOrderingComposer,
+          $$MerchantRulesTableAnnotationComposer,
+          $$MerchantRulesTableCreateCompanionBuilder,
+          $$MerchantRulesTableUpdateCompanionBuilder,
+          (
+            MerchantRule,
+            BaseReferences<_$AppDatabase, $MerchantRulesTable, MerchantRule>,
+          ),
+          MerchantRule,
+          PrefetchHooks Function()
+        > {
+  $$MerchantRulesTableTableManager(_$AppDatabase db, $MerchantRulesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MerchantRulesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MerchantRulesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MerchantRulesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> pattern = const Value.absent(),
+                Value<String> categoryId = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MerchantRulesCompanion(
+                pattern: pattern,
+                categoryId: categoryId,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String pattern,
+                required String categoryId,
+                Value<String> syncStatus = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => MerchantRulesCompanion.insert(
+                pattern: pattern,
+                categoryId: categoryId,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MerchantRulesTable, MerchantRule>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $MerchantRulesTable,
+                    MerchantRule
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MerchantRulesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MerchantRulesTable,
+      MerchantRule,
+      $$MerchantRulesTableFilterComposer,
+      $$MerchantRulesTableOrderingComposer,
+      $$MerchantRulesTableAnnotationComposer,
+      $$MerchantRulesTableCreateCompanionBuilder,
+      $$MerchantRulesTableUpdateCompanionBuilder,
+      (
+        MerchantRule,
+        BaseReferences<_$AppDatabase, $MerchantRulesTable, MerchantRule>,
+      ),
+      MerchantRule,
       PrefetchHooks Function()
     >;
 typedef $$PendingCapturesTableCreateCompanionBuilder =
@@ -5390,6 +6057,8 @@ class $AppDatabaseManager {
       $$WalletsTableTableManager(_db, _db.wallets);
   $$CategoriesTableTableManager get categories =>
       $$CategoriesTableTableManager(_db, _db.categories);
+  $$MerchantRulesTableTableManager get merchantRules =>
+      $$MerchantRulesTableTableManager(_db, _db.merchantRules);
   $$PendingCapturesTableTableManager get pendingCaptures =>
       $$PendingCapturesTableTableManager(_db, _db.pendingCaptures);
   $$SyncMetaTableTableManager get syncMeta =>

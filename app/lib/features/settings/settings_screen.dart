@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/auth/bootstrap_controller.dart';
 import '../../core/config/branding.dart';
@@ -33,7 +34,9 @@ class SettingsScreen extends ConsumerWidget {
             leading: CircleAvatar(
               backgroundColor: theme.colorScheme.primaryContainer,
               child: Icon(
-                isAnonymous ? Icons.person_outline : Icons.verified_user_outlined,
+                isAnonymous
+                    ? Icons.person_outline
+                    : Icons.verified_user_outlined,
                 color: theme.colorScheme.onPrimaryContainer,
               ),
             ),
@@ -57,6 +60,14 @@ class SettingsScreen extends ConsumerWidget {
           leading: const Icon(Icons.record_voice_over_outlined),
           title: const Text('Nada bicara'),
           subtitle: Text(profile?.tone.label ?? 'Memuat…'),
+        ),
+        const Divider(),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.category_outlined),
+          title: const Text('Kategori'),
+          subtitle: const Text('Ubah nama atau hapus kategori'),
+          onTap: () => context.push('/categories'),
         ),
         const Divider(),
         const ListTile(

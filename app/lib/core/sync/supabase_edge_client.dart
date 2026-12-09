@@ -125,6 +125,52 @@ class SupabaseEdgeClient implements EdgeClient {
     );
   }
 
+  @override
+  Future<void> pushMerchantRules(List<RemoteMerchantRule> rules) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null || rules.isEmpty) return;
+    await _client
+        .from('merchant_rules')
+        .upsert(
+          rules
+              .map(
+                (rule) => {
+                  'user_id': userId,
+                  'pattern': rule.pattern,
+                  'category_id': rule.categoryId,
+                },
+              )
+              .toList(),
+          onConflict: 'user_id,pattern',
+        );
+  }
+
+  @override
+  Future<List<RemoteMerchantRule>> pullMerchantRules() async {
+    final rows = await _client
+        .from('merchant_rules')
+        .select('pattern,category_id');
+    return (rows as List<dynamic>)
+        .map(
+          (row) =>
+              RemoteMerchantRule.fromMap(Map<String, dynamic>.from(row as Map)),
+        )
+        .toList();
+  }
+
+  @override
+  Future<void> pushCategoryEdits(List<RemoteCategoryEdit> edits) async {
+    for (final edit in edits) {
+      await _client
+          .from('categories')
+          .update({
+            'name': edit.name,
+            'deleted_at': edit.deletedAt?.toUtc().toIso8601String(),
+          })
+          .eq('id', edit.id);
+    }
+  }
+
   Map<String, dynamic> _asMap(dynamic value) {
     if (value is Map<String, dynamic>) return value;
     if (value is Map) return Map<String, dynamic>.from(value);

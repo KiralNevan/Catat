@@ -72,6 +72,15 @@ class LocalEdgeClient implements EdgeClient {
     return ReferenceData(categories: _localCategories, wallets: _localWallets);
   }
 
+  @override
+  Future<void> pushMerchantRules(List<RemoteMerchantRule> rules) async {}
+
+  @override
+  Future<List<RemoteMerchantRule>> pullMerchantRules() async => const [];
+
+  @override
+  Future<void> pushCategoryEdits(List<RemoteCategoryEdit> edits) async {}
+
   static final DateTime _stamp = DateTime.utc(2026, 1, 1);
 
   static final List<RemoteCategory> _localCategories = [

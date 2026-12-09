@@ -14,6 +14,7 @@ class Transactions extends Table {
   DateTimeColumn get occurredAt => dateTime()();
   TextColumn get status => text().withDefault(const Constant('pending'))();
   TextColumn get source => text().withDefault(const Constant('text'))();
+  TextColumn get categoryCandidates => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
   DateTimeColumn get deletedAt => dateTime().nullable()();
@@ -28,6 +29,6 @@ class Transactions extends Table {
 
   @override
   List<Set<Column>> get uniqueKeys => [
-        {clientId, itemIndex},
-      ];
+    {clientId, itemIndex},
+  ];
 }

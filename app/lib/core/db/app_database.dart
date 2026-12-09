@@ -6,12 +6,14 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'daos/category_dao.dart';
+import 'daos/merchant_rule_dao.dart';
 import 'daos/outbox_dao.dart';
 import 'daos/pending_capture_dao.dart';
 import 'daos/sync_meta_dao.dart';
 import 'daos/transaction_dao.dart';
 import 'daos/wallet_dao.dart';
 import 'tables/categories.dart';
+import 'tables/merchant_rules.dart';
 import 'tables/pending_captures.dart';
 import 'tables/sync_meta.dart';
 import 'tables/sync_outbox.dart';
@@ -25,6 +27,7 @@ part 'app_database.g.dart';
     Transactions,
     Wallets,
     Categories,
+    MerchantRules,
     PendingCaptures,
     SyncMeta,
     SyncOutbox,
@@ -33,6 +36,7 @@ part 'app_database.g.dart';
     TransactionDao,
     WalletDao,
     CategoryDao,
+    MerchantRuleDao,
     PendingCaptureDao,
     SyncMetaDao,
     OutboxDao,
@@ -44,22 +48,26 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
-          await m.createAll();
-        },
-        onUpgrade: (m, from, to) async {
-          if (from < 2) {
-            await m.addColumn(pendingCaptures, pendingCaptures.source);
-          }
-        },
-        beforeOpen: (details) async {
-          await customStatement('PRAGMA foreign_keys = ON');
-        },
-      );
+    onCreate: (m) async {
+      await m.createAll();
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(pendingCaptures, pendingCaptures.source);
+      }
+      if (from < 3) {
+        await m.createTable(merchantRules);
+        await m.addColumn(transactions, transactions.categoryCandidates);
+      }
+    },
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
 }
 
 QueryExecutor _openConnection() {

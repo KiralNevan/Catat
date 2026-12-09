@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/analytics/analytics.dart';
+import '../../../core/db/app_database.dart';
 import '../../../core/db/daos/transaction_dao.dart';
 import '../../../core/models/finance.dart';
+import '../../../core/sync/sync_models.dart';
 import '../../../core/sync/sync_providers.dart';
 import '../../../core/theme/spacing.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -131,8 +134,30 @@ class _DismissibleRow extends ConsumerWidget {
         occurredAt: transaction.occurredAt,
         status: TransactionStatus.fromDb(transaction.status),
         kind: TransactionKind.fromDb(transaction.kind),
+        categoryCandidates: decodeCategoryCandidates(
+          transaction.categoryCandidates,
+        ),
+        onCandidateSelected: (categoryId) {
+          unawaited(_applyCandidate(context, ref, transaction, categoryId));
+        },
         onTap: () => showTransactionDetailSheet(context, transaction),
       ),
     );
+  }
+
+  Future<void> _applyCandidate(
+    BuildContext context,
+    WidgetRef ref,
+    Transaction transaction,
+    String categoryId,
+  ) async {
+    final container = ProviderScope.containerOf(context, listen: false);
+    final now = container.read(clockProvider)();
+    await container
+        .read(databaseProvider)
+        .transactionDao
+        .updateCategory(transaction.id, categoryId, now);
+    await container.read(analyticsProvider).capture('category_changed');
+    unawaited(container.read(syncEngineProvider).pushEdits());
   }
 }

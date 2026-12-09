@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/analytics/analytics.dart';
 import '../../../core/db/app_database.dart';
+import '../../../core/parser/merchant_pattern.dart';
 import '../../../core/sync/sync_providers.dart';
 import '../../../core/theme/spacing.dart';
 import '../../../core/widgets/error_banner.dart';
@@ -134,6 +135,32 @@ class _TransactionDetailSheetState
       }
 
       if (!mounted) return;
+      setState(() => _saving = false);
+      if (categoryChanged && _categoryId != null) {
+        final pattern = suggestMerchantPattern(
+          widget.transaction.rawText,
+          widget.transaction.note,
+        );
+        if (pattern != null) {
+          final existing = await database.merchantRuleDao.byPattern(pattern);
+          if (!mounted) return;
+          if (existing?.categoryId != _categoryId) {
+            final always = await _askAlwaysRule(pattern);
+            if (!mounted) return;
+            if (always) {
+              await database.merchantRuleDao.upsertLocal(
+                pattern: pattern,
+                categoryId: _categoryId!,
+                now: now,
+              );
+              unawaited(sync.pushMerchantRules());
+              await analytics.capture('merchant_rule_saved');
+            }
+          }
+        }
+      }
+
+      if (!mounted) return;
       navigator.pop();
       messenger.hideCurrentSnackBar();
       messenger.showSnackBar(
@@ -147,6 +174,30 @@ class _TransactionDetailSheetState
         _error = 'Gagal menyimpan perubahan. Coba lagi.';
       });
     }
+  }
+
+  Future<bool> _askAlwaysRule(String pattern) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Selalu untuk "$pattern"?'),
+        content: const Text(
+          'Transaksi berikutnya dengan kata ini langsung memakai kategori '
+          'yang sama.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Tidak'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Ya, selalu'),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
   }
 
   Future<void> _delete() async {

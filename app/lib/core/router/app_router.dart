@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/capture/capture_screen.dart';
 import '../../features/onboarding/auth_callback_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
+import '../../features/settings/category_management_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/shell/main_shell.dart';
 import '../../features/summary/summary_screen.dart';
@@ -21,6 +22,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/login-callback',
       builder: (context, state) => const AuthCallbackScreen(),
+    ),
+    GoRoute(
+      path: '/categories',
+      builder: (context, state) => const CategoryManagementScreen(),
     ),
     ShellRoute(
       builder: (context, state, child) => MainShell(child: child),

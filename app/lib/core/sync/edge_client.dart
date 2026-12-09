@@ -26,4 +26,10 @@ abstract class EdgeClient {
   Future<Set<String>> pushTransactionEdits(List<RemoteTransaction> rows);
 
   Future<ReferenceData> pullReferenceData();
+
+  Future<void> pushMerchantRules(List<RemoteMerchantRule> rules);
+
+  Future<List<RemoteMerchantRule>> pullMerchantRules();
+
+  Future<void> pushCategoryEdits(List<RemoteCategoryEdit> edits);
 }
