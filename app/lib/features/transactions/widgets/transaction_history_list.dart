@@ -1,0 +1,138 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/db/daos/transaction_dao.dart';
+import '../../../core/models/finance.dart';
+import '../../../core/sync/sync_providers.dart';
+import '../../../core/theme/spacing.dart';
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/money_text.dart';
+import '../../../core/widgets/transaction_card.dart';
+import '../transaction_detail_sheet.dart';
+import '../transaction_list_controller.dart';
+import '../transaction_providers.dart';
+import '../undo_controller.dart';
+
+class TransactionHistoryList extends ConsumerWidget {
+  const TransactionHistoryList({
+    super.key,
+    this.scrollController,
+    this.emptyTitle = 'Belum ada transaksi',
+    this.emptyMessage = 'Transaksi yang kamu catat akan muncul di sini.',
+  });
+
+  final ScrollController? scrollController;
+  final String emptyTitle;
+  final String emptyMessage;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final history = ref.watch(transactionHistoryProvider);
+
+    return history.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, stack) => Center(
+        child: Text(
+          'Gagal memuat transaksi.',
+          style: theme.textTheme.bodyMedium,
+        ),
+      ),
+      data: (rows) {
+        final groups = groupTransactionsByDay(rows);
+        if (groups.isEmpty) {
+          return EmptyState(
+            icon: Icons.edit_note,
+            title: emptyTitle,
+            message: emptyMessage,
+          );
+        }
+
+        final now = DateTime.now();
+        return RefreshIndicator(
+          onRefresh: () => ref.read(syncEngineProvider).sync(),
+          child: ListView(
+            controller: scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            children: [
+              for (final group in groups) ...[
+                _DayHeader(group: group, now: now),
+                const SizedBox(height: AppSpacing.md),
+                for (final row in group.items) ...[
+                  _DismissibleRow(row: row),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                const SizedBox(height: AppSpacing.md),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _DayHeader extends StatelessWidget {
+  const _DayHeader({required this.group, required this.now});
+
+  final TransactionDayGroup group;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Text(dayLabel(group.day, now), style: theme.textTheme.titleMedium),
+        const Spacer(),
+        MoneyText(
+          group.netTotal,
+          showSign: true,
+          style: theme.textTheme.titleMedium,
+        ),
+      ],
+    );
+  }
+}
+
+class _DismissibleRow extends ConsumerWidget {
+  const _DismissibleRow({required this.row});
+
+  final TransactionWithRefs row;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final transaction = row.transaction;
+
+    return Dismissible(
+      key: ValueKey(transaction.id),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: AppSpacing.xl),
+        decoration: BoxDecoration(
+          color: scheme.errorContainer,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Icon(Icons.delete_outline, color: scheme.onErrorContainer),
+      ),
+      confirmDismiss: (_) {
+        unawaited(deleteTransactionWithUndo(context, ref, transaction));
+        return Future.value(false);
+      },
+      child: TransactionCard(
+        amount: transaction.amount,
+        note: transaction.note ?? transaction.rawText ?? 'Catatan',
+        categoryName: row.categoryName,
+        occurredAt: transaction.occurredAt,
+        status: TransactionStatus.fromDb(transaction.status),
+        kind: TransactionKind.fromDb(transaction.kind),
+        onTap: () => showTransactionDetailSheet(context, transaction),
+      ),
+    );
+  }
+}

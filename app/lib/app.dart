@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/auth/bootstrap_controller.dart';
@@ -20,10 +21,17 @@ class CatatApp extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
+      locale: _locale,
+      supportedLocales: _supportedLocales,
+      localizationsDelegates: _localizationsDelegates,
       routerConfig: appRouter,
     );
   }
 }
+
+const _locale = Locale('id', 'ID');
+const _supportedLocales = [Locale('id', 'ID'), Locale('en', 'US')];
+const _localizationsDelegates = GlobalMaterialLocalizations.delegates;
 
 class AppRoot extends ConsumerWidget {
   const AppRoot({super.key});
@@ -66,6 +74,9 @@ class _AppFrame extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
+      locale: _locale,
+      supportedLocales: _supportedLocales,
+      localizationsDelegates: _localizationsDelegates,
       home: child,
     );
   }
