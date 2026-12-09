@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, berikutnya F4
+**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 validasi perangkat
 
 ---
 
@@ -219,41 +219,49 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 4. F4 — Daftar transaksi dan koreksi
 
-**Status:** ⬜ Belum mulai
+**Status:** 🟪 Validasi (FE/BE + test otomatis PASS; uji perangkat & sinkron dua perangkat pending)
 **Depends on:** F1
 **Plan:** [F4](../superpowers/plans/features/mvp/F4-daftar-transaksi-dan-koreksi.md)
 > F4 dikerjakan sebelum F3 karena F3 membutuhkan sheet koreksi transaksi.
+> Catatan implementasi: daftar transaksi ditempel di tab Catat (sesuai PRD 5.2), kartu tetap di `core/widgets`, dan reference data kategori/dompet ikut ditarik dari server agar dropdown koreksi terisi.
 
-### FE — List & edit
+### FE - List & edit
 
-- [ ] F4F.1 Daftar transaksi per hari + total harian + urutan terbaru.
-- [ ] F4F.2 Sheet edit: nominal, kategori, dompet, tanggal, catatan, hapus.
-- [ ] F4F.3 Format nominal ribuan + validasi > 0; date picker.
-- [ ] F4F.4 Hapus dengan undo 5 detik + "Urungkan semua" per `client_id`.
-- [ ] F4F.5 Empty state + 200 item scroll test.
-- [ ] F4F.6 Widget/unit test edit, delete, undo.
+- [x] F4F.1 Daftar transaksi per hari + total harian + urutan terbaru.
+- [x] F4F.2 Sheet edit: nominal, kategori, dompet, tanggal, catatan, hapus.
+- [x] F4F.3 Format nominal ribuan + validasi > 0; date picker.
+- [x] F4F.4 Hapus dengan undo 5 detik + "Urungkan semua" per `client_id`.
+- [x] F4F.5 Empty state + 200 item scroll test.
+- [x] F4F.6 Widget/unit test edit, delete, undo.
 
-### BE — Sync & RLS
+### BE - Sync & RLS
 
-- [ ] F4B.1 Verifikasi RLS `transactions` (select/insert/update/soft delete) dua akun.
-- [ ] F4B.2 Push edit + soft delete; `updated_at` dari trigger server.
-- [ ] F4B.3 Pull `updated_at > last_sync`, paginasi 500, hapus lokal untuk `deleted_at`.
-- [ ] F4B.4 Konflik LWW; jangan hapus baris pending lokal.
-- [ ] F4B.5 Test conflict dua perangkat + soft delete.
+- [x] F4B.1 Verifikasi RLS `transactions` (select/insert/update/soft delete) dua akun.
+- [x] F4B.2 Push edit + soft delete; `updated_at` dari trigger server.
+- [x] F4B.3 Pull `updated_at > last_sync`, paginasi 500, hapus lokal untuk `deleted_at`.
+- [x] F4B.4 Konflik LWW; jangan hapus baris pending lokal.
+- [x] F4B.5 Test conflict dua perangkat + soft delete.
 
-### Validasi — F4
+### Validasi - F4
 
-- [ ] F4V.1 Edit di perangkat A muncul di perangkat B setelah sync.
-- [ ] F4V.2 Transaksi terhapus hilang dari daftar & ringkasan.
-- [ ] F4V.3 Undo 5 detik dan undo semua berfungsi.
-- [ ] F4V.4 Nominal invalid ditolak UI + database.
-- [ ] F4V.5 Catat hasil di `docs/test-reports/f4.md`.
+- [ ] F4V.1 Edit di perangkat A muncul di perangkat B setelah sync. *(simulasi dua DB PASS, uji HP A/B pending)*
+- [x] F4V.2 Transaksi terhapus hilang dari daftar. *(ringkasan menyusul F5)*
+- [x] F4V.3 Undo 5 detik dan undo semua berfungsi.
+- [x] F4V.4 Nominal invalid ditolak UI + database.
+- [ ] F4V.5 Catat hasil di `docs/test-reports/f4.md`. *(otomatis sudah dicatat; hasil perangkat menyusul)*
 
 ### Gate F4
 
-- [ ] Semua FE, BE, Validasi tercentang.
+- [ ] Semua FE, BE, Validasi tercentang. *(F4V.1/F4V.5 manual pending)*
 - [ ] Sync dua perangkat lulus.
 - [ ] Status → `✅ Selesai`, baru mulai F3.
+
+**Bukti validasi otomatis (2026-12-09):**
+- `flutter analyze` — No issues found.
+- `flutter test` — 80 tests passed (termasuk list, edit, undo, konflik LWW, 200 item).
+- `deno test` — 35 tests passed.
+- `supabase test db` — 40 pgTAP tests passed (termasuk RLS edit/soft delete dua akun).
+- Detail: `docs/test-reports/f4.md`.
 
 ---
 
