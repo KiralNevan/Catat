@@ -1,0 +1,28 @@
+import 'package:catat/app.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('shell membuka tab catat dan ringkasan', (tester) async {
+    await tester.pumpWidget(const CatatApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Halo!'), findsOneWidget);
+    expect(find.text('Catat'), findsWidgets);
+
+    await tester.tap(find.text('Ringkasan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ringkasan belum ada'), findsOneWidget);
+  });
+
+  testWidgets('tombol profil membuka pengaturan', (tester) async {
+    await tester.pumpWidget(const CatatApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Profil'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Profil'), findsWidgets);
+    expect(find.text('Kunci aplikasi'), findsOneWidget);
+  });
+}

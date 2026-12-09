@@ -1,0 +1,29 @@
+import 'package:go_router/go_router.dart';
+
+import '../../features/capture/capture_screen.dart';
+import '../../features/settings/settings_screen.dart';
+import '../../features/shell/main_shell.dart';
+import '../../features/summary/summary_screen.dart';
+
+final appRouter = GoRouter(
+  initialLocation: '/capture',
+  routes: [
+    ShellRoute(
+      builder: (context, state, child) => MainShell(child: child),
+      routes: [
+        GoRoute(
+          path: '/capture',
+          builder: (context, state) => const CaptureScreen(),
+        ),
+        GoRoute(
+          path: '/summary',
+          builder: (context, state) => const SummaryScreen(),
+        ),
+        GoRoute(
+          path: '/settings',
+          builder: (context, state) => const SettingsScreen(),
+        ),
+      ],
+    ),
+  ],
+);
