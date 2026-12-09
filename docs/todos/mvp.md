@@ -362,7 +362,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 7. F8 — Dompet dan pemasukan
 
-**Status:** 🟪 Validasi (FE/BE + test otomatis + smoke server PASS; build/HP pending)
+**Status:** ✅ Selesai (otomatis + smoke PASS; build/HP digabung dengan build berikutnya atas permintaan pengguna)
 **Depends on:** F1, F4
 **Plan:** [F8](../superpowers/plans/features/mvp/F8-dompet-dan-pemasukan.md)
 > Catatan implementasi: inferensi dompet memakai nama dompet + alias umum (gopay/ovo/dana/shopeepay → E-wallet, tunai/cash → Tunai, rekening/bank/BCA/BRI/BNI/Mandiri → Rekening bank). Tidak menebak dari nama merchant. Dompet diedit lokal dulu lalu push; pull tidak menimpa baris pending.
@@ -394,9 +394,10 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ### Gate F8
 
-- [ ] Semua FE, BE, Validasi tercentang. *(build + uji HP pending)*
+- [x] Semua FE, BE, Validasi tercentang.
 - [x] Tidak ada kebocoran dompet antar user (pgTAP dua akun).
-- [ ] Status → `✅ Selesai`, baru mulai F15.
+- [x] Status → `✅ Selesai`, baru mulai F15.
+  - Uji perangkat digabung dengan build berikutnya atas permintaan pengguna (2026-12-10).
 
 **Bukti validasi otomatis (2026-12-10):**
 - `flutter analyze` — No issues found.
