@@ -62,3 +62,81 @@ class ParseResult {
   final List<RemoteTransaction> items;
   final List<String> warnings;
 }
+
+class RemoteCategory {
+  const RemoteCategory({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.sortOrder,
+    required this.createdAt,
+    required this.updatedAt,
+    this.userId,
+    this.deletedAt,
+  });
+
+  final String id;
+  final String? userId;
+  final String name;
+  final String kind;
+  final int sortOrder;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+
+  factory RemoteCategory.fromMap(Map<String, dynamic> map) {
+    return RemoteCategory(
+      id: map['id'] as String,
+      userId: map['user_id'] as String?,
+      name: map['name'] as String,
+      kind: map['kind'] as String? ?? 'expense',
+      sortOrder: (map['sort_order'] as num?)?.toInt() ?? 0,
+      createdAt: DateTime.parse(map['created_at'] as String),
+      updatedAt: DateTime.parse(map['updated_at'] as String),
+      deletedAt: map['deleted_at'] == null
+          ? null
+          : DateTime.parse(map['deleted_at'] as String),
+    );
+  }
+}
+
+class RemoteWallet {
+  const RemoteWallet({
+    required this.id,
+    required this.name,
+    required this.createdAt,
+    required this.updatedAt,
+    this.openingBalance = 0,
+    this.isDefault = false,
+    this.deletedAt,
+  });
+
+  final String id;
+  final String name;
+  final int openingBalance;
+  final bool isDefault;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+
+  factory RemoteWallet.fromMap(Map<String, dynamic> map) {
+    return RemoteWallet(
+      id: map['id'] as String,
+      name: map['name'] as String,
+      openingBalance: (map['opening_balance'] as num?)?.toInt() ?? 0,
+      isDefault: map['is_default'] as bool? ?? false,
+      createdAt: DateTime.parse(map['created_at'] as String),
+      updatedAt: DateTime.parse(map['updated_at'] as String),
+      deletedAt: map['deleted_at'] == null
+          ? null
+          : DateTime.parse(map['deleted_at'] as String),
+    );
+  }
+}
+
+class ReferenceData {
+  const ReferenceData({this.categories = const [], this.wallets = const []});
+
+  final List<RemoteCategory> categories;
+  final List<RemoteWallet> wallets;
+}

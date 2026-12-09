@@ -7,7 +7,7 @@ import 'sync_models.dart';
 
 class SupabaseEdgeClient implements EdgeClient {
   SupabaseEdgeClient({SupabaseClient? client})
-      : _client = client ?? Supabase.instance.client;
+    : _client = client ?? Supabase.instance.client;
 
   final SupabaseClient _client;
 
@@ -30,9 +30,11 @@ class SupabaseEdgeClient implements EdgeClient {
       );
       final data = _asMap(response.data);
       final items = (data['items'] as List<dynamic>? ?? [])
-          .map((item) => RemoteTransaction.fromMap(
-                Map<String, dynamic>.from(item as Map),
-              ))
+          .map(
+            (item) => RemoteTransaction.fromMap(
+              Map<String, dynamic>.from(item as Map),
+            ),
+          )
           .toList();
       final warnings = (data['warnings'] as List<dynamic>? ?? [])
           .map((warning) => warning.toString())
@@ -58,10 +60,69 @@ class SupabaseEdgeClient implements EdgeClient {
         .limit(500);
 
     return (rows as List<dynamic>)
-        .map((row) => RemoteTransaction.fromMap(
-              Map<String, dynamic>.from(row as Map),
-            ))
+        .map(
+          (row) =>
+              RemoteTransaction.fromMap(Map<String, dynamic>.from(row as Map)),
+        )
         .toList();
+  }
+
+  @override
+  Future<Set<String>> pushTransactionEdits(List<RemoteTransaction> rows) async {
+    final pushed = <String>{};
+    for (final row in rows) {
+      final updated = await _client
+          .from('transactions')
+          .update({
+            'kind': row.kind,
+            'amount': row.amount,
+            'wallet_id': row.walletId,
+            'category_id': row.categoryId,
+            'note': row.note,
+            'occurred_at': row.occurredAt.toUtc().toIso8601String(),
+            'status': row.status == 'needs_review'
+                ? 'needs_review'
+                : 'confirmed',
+            'deleted_at': row.deletedAt?.toUtc().toIso8601String(),
+          })
+          .eq('id', row.id)
+          .select('id');
+
+      if ((updated as List<dynamic>).isNotEmpty) pushed.add(row.id);
+    }
+    return pushed;
+  }
+
+  @override
+  Future<ReferenceData> pullReferenceData() async {
+    final categoryRows = await _client
+        .from('categories')
+        .select()
+        .order('sort_order', ascending: true);
+    final walletRows = await _client
+        .from('wallets')
+        .select()
+        .order('name', ascending: true);
+
+    final categories = (categoryRows as List<dynamic>)
+        .map(
+          (row) =>
+              RemoteCategory.fromMap(Map<String, dynamic>.from(row as Map)),
+        )
+        .toList();
+    final wallets = (walletRows as List<dynamic>)
+        .map(
+          (row) => RemoteWallet.fromMap(Map<String, dynamic>.from(row as Map)),
+        )
+        .toList();
+
+    // RLS also exposes the global category template. Prefer the user's copy
+    // when it exists so IDs match the categories stored on transactions.
+    final own = categories.where((item) => item.userId != null).toList();
+    return ReferenceData(
+      categories: own.isNotEmpty ? own : categories,
+      wallets: wallets,
+    );
   }
 
   Map<String, dynamic> _asMap(dynamic value) {

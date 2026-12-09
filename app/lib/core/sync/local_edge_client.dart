@@ -8,8 +8,8 @@ import 'sync_models.dart';
 /// karena tidak ada LLM untuk menentukan kategori.
 class LocalEdgeClient implements EdgeClient {
   LocalEdgeClient({Uuid? uuid, DateTime Function()? clock})
-      : _uuid = uuid ?? const Uuid(),
-        _clock = clock ?? DateTime.now;
+    : _uuid = uuid ?? const Uuid(),
+      _clock = clock ?? DateTime.now;
 
   final Uuid _uuid;
   final DateTime Function() _clock;
@@ -34,9 +34,7 @@ class LocalEdgeClient implements EdgeClient {
     final items = <RemoteTransaction>[];
     for (var index = 0; index < amounts.length; index++) {
       final amount = amounts[index];
-      final note = (segments.length == amounts.length
-              ? segments[index]
-              : text)
+      final note = (segments.length == amounts.length ? segments[index] : text)
           .trim();
       items.add(
         RemoteTransaction(
@@ -56,14 +54,73 @@ class LocalEdgeClient implements EdgeClient {
       );
     }
 
-    return ParseResult(
-      items: items,
-      warnings: const ['llm_unavailable'],
-    );
+    return ParseResult(items: items, warnings: const ['llm_unavailable']);
   }
 
   @override
   Future<List<RemoteTransaction>> pullTransactions(DateTime since) async {
     return const [];
   }
+
+  @override
+  Future<Set<String>> pushTransactionEdits(List<RemoteTransaction> rows) async {
+    return rows.map((row) => row.id).toSet();
+  }
+
+  @override
+  Future<ReferenceData> pullReferenceData() async {
+    return ReferenceData(categories: _localCategories, wallets: _localWallets);
+  }
+
+  static final DateTime _stamp = DateTime.utc(2026, 1, 1);
+
+  static final List<RemoteCategory> _localCategories = [
+    for (final (index, entry) in <(String, String)>[
+      ('Makanan', 'expense'),
+      ('Transportasi', 'expense'),
+      ('Belanja', 'expense'),
+      ('Tagihan', 'expense'),
+      ('Hiburan', 'expense'),
+      ('Nongkrong', 'expense'),
+      ('Kesehatan', 'expense'),
+      ('Pendidikan', 'expense'),
+      ('Kirim ke orang tua', 'expense'),
+      ('Tabungan', 'expense'),
+      ('Lain-lain', 'expense'),
+      ('Gaji', 'income'),
+      ('Uang saku', 'income'),
+      ('Freelance', 'income'),
+      ('Lain-lain', 'income'),
+    ].indexed)
+      RemoteCategory(
+        id: 'local-cat-${index + 1}',
+        name: entry.$1,
+        kind: entry.$2,
+        sortOrder: (index + 1) * 10,
+        createdAt: _stamp,
+        updatedAt: _stamp,
+      ),
+  ];
+
+  static final List<RemoteWallet> _localWallets = [
+    RemoteWallet(
+      id: 'local-wallet-1',
+      name: 'Tunai',
+      isDefault: true,
+      createdAt: _stamp,
+      updatedAt: _stamp,
+    ),
+    RemoteWallet(
+      id: 'local-wallet-2',
+      name: 'E-wallet',
+      createdAt: _stamp,
+      updatedAt: _stamp,
+    ),
+    RemoteWallet(
+      id: 'local-wallet-3',
+      name: 'Rekening bank',
+      createdAt: _stamp,
+      updatedAt: _stamp,
+    ),
+  ];
 }

@@ -20,4 +20,10 @@ abstract class EdgeClient {
   });
 
   Future<List<RemoteTransaction>> pullTransactions(DateTime since);
+
+  /// Mengirim edit/hapus lokal. Mengembalikan id yang benar-benar diterima
+  /// server supaya baris yang belum ada di server tetap pending.
+  Future<Set<String>> pushTransactionEdits(List<RemoteTransaction> rows);
+
+  Future<ReferenceData> pullReferenceData();
 }

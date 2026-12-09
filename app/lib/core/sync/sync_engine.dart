@@ -31,8 +31,15 @@ class SyncEngine {
   SyncStatus get lastStatus => _lastStatus;
 
   Future<void> sync() async {
-    await pushPending();
-    await pullChanges();
+    try {
+      await pushPending();
+      await pushEdits();
+      await pullChanges();
+      await pullReferenceData();
+    } catch (error) {
+      if (kDebugMode) debugPrint('sync failed: $error');
+      _emit(SyncStatus.error);
+    }
   }
 
   Future<void> pushPending() async {
@@ -78,33 +85,140 @@ class SyncEngine {
     _emit(failed ? SyncStatus.error : SyncStatus.idle);
   }
 
+  /// Kirim hasil edit dan soft delete lokal lewat PostgREST.
+  Future<void> pushEdits() async {
+    if (!await _isOnline()) return;
+
+    _emit(SyncStatus.syncing);
+    try {
+      final pendingCaptures = await db.pendingCaptureDao.all();
+      final pendingIds = pendingCaptures.map((row) => row.clientId).toSet();
+      final rows = (await db.transactionDao.pendingEdits())
+          .where((row) => !pendingIds.contains(row.clientId))
+          .toList();
+      if (rows.isNotEmpty) {
+        final pushed = await api.pushTransactionEdits(
+          rows.map(_toRemote).toList(),
+        );
+        await db.transactionDao.markSynced(pushed.toList());
+      }
+      _emit(SyncStatus.idle);
+    } catch (error) {
+      if (kDebugMode) debugPrint('pushEdits failed: $error');
+      _emit(SyncStatus.error);
+    }
+  }
+
   Future<void> pullChanges() async {
     if (!await _isOnline()) return;
 
     _emit(SyncStatus.syncing);
     try {
-      final since = await db.syncMetaDao.lastPulledAt() ??
+      var since =
+          await db.syncMetaDao.lastPulledAt() ??
           DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
-      final rows = await api.pullTransactions(since);
-      if (rows.isNotEmpty) {
-        await db.transactionDao.upsertServerRows(
+
+      while (true) {
+        final rows = await api.pullTransactions(since);
+        if (rows.isEmpty) break;
+
+        await db.transactionDao.applyServerRows(
           rows.map(_toCompanion).toList(),
         );
+
         final latest = rows
             .map((row) => row.updatedAt)
             .reduce((a, b) => a.isAfter(b) ? a : b);
+        if (!latest.isAfter(since)) break;
         await db.syncMetaDao.setLastPulledAt(latest);
+        since = latest;
+
+        if (rows.length < 500) break;
       }
       _emit(SyncStatus.idle);
-    } catch (_) {
+    } catch (error) {
+      if (kDebugMode) debugPrint('pullChanges failed: $error');
+      _emit(SyncStatus.error);
+    }
+  }
+
+  Future<void> pullReferenceData() async {
+    if (!await _isOnline()) return;
+
+    try {
+      final data = await api.pullReferenceData();
+      if (data.categories.isNotEmpty) {
+        await db.categoryDao.upsertAll(
+          data.categories
+              .map(
+                (item) => CategoriesCompanion.insert(
+                  id: item.id,
+                  userId: Value(item.userId),
+                  name: item.name,
+                  kind: Value(item.kind),
+                  sortOrder: Value(item.sortOrder),
+                  createdAt: item.createdAt,
+                  updatedAt: item.updatedAt,
+                  deletedAt: Value(item.deletedAt),
+                  syncStatus: const Value('synced'),
+                ),
+              )
+              .toList(),
+        );
+      }
+      if (data.wallets.isNotEmpty) {
+        await db.walletDao.upsertAll(
+          data.wallets
+              .map(
+                (item) => WalletsCompanion.insert(
+                  id: item.id,
+                  userId: const Value(null),
+                  name: item.name,
+                  openingBalance: Value(item.openingBalance),
+                  isDefault: Value(item.isDefault),
+                  createdAt: item.createdAt,
+                  updatedAt: item.updatedAt,
+                  deletedAt: Value(item.deletedAt),
+                  syncStatus: const Value('synced'),
+                ),
+              )
+              .toList(),
+        );
+      }
+    } catch (error) {
+      if (kDebugMode) debugPrint('pullReferenceData failed: $error');
       _emit(SyncStatus.error);
     }
   }
 
   Future<bool> _isOnline() async {
-    final online = await connectivity.isOnline();
-    if (!online) _emit(SyncStatus.offline);
-    return online;
+    try {
+      final online = await connectivity.isOnline();
+      if (!online) _emit(SyncStatus.offline);
+      return online;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  RemoteTransaction _toRemote(Transaction row) {
+    return RemoteTransaction(
+      id: row.id,
+      clientId: row.clientId,
+      itemIndex: row.itemIndex,
+      kind: row.kind,
+      amount: row.amount,
+      walletId: row.walletId,
+      categoryId: row.categoryId,
+      note: row.note,
+      rawText: row.rawText,
+      occurredAt: row.occurredAt,
+      status: row.status,
+      source: row.source,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      deletedAt: row.deletedAt,
+    );
   }
 
   TransactionsCompanion _toCompanion(RemoteTransaction row) {
