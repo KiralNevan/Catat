@@ -59,12 +59,23 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { data: categories, error: categoryError } = await admin
+    const { data: userCategories, error: categoryError } = await admin
       .from("categories")
       .select("id,name,kind")
-      .or(`user_id.eq.${user.id},user_id.is.null`)
+      .eq("user_id", user.id)
       .is("deleted_at", null);
     if (categoryError) throw new HttpError(500, "internal");
+
+    let categories = userCategories;
+    if (!categories || categories.length === 0) {
+      const { data: defaultCategories, error: defaultCategoryError } = await admin
+        .from("categories")
+        .select("id,name,kind")
+        .is("user_id", null)
+        .is("deleted_at", null);
+      if (defaultCategoryError) throw new HttpError(500, "internal");
+      categories = defaultCategories;
+    }
 
     const { data: wallets, error: walletError } = await admin
       .from("wallets")
