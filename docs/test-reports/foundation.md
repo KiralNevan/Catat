@@ -48,4 +48,4 @@
 - Golden test belum ditambahkan; saat ini test memakai `flutter_test` biasa.
 - Build debug besar (179 MB) karena mode debug; ukuran release akan jauh lebih kecil.
 - Supabase CLI 3.5 memakai `supabase/config.jsonc`, bukan `config.toml`; dokumen plan sudah disesuaikan.
-- Menunggu GitHub Actions CI hijau sebelum gate Fondasi ditutup.
+- GitHub Actions CI run `48297391542` hijau untuk Flutter, Deno, dan Database. Gate Fondasi ditutup.

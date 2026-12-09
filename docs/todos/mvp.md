@@ -5,13 +5,13 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** ⬜ Belum mulai
+**Status keseluruhan:** 🟨 FE — Fondasi ✅, berikutnya F0
 
 ---
 
 ## 0. Fondasi (wajib, pengecualian urutan)
 
-**Status:** 🟪 Validasi (0F.1–0F.7 + 0B.1–0B.8 selesai; menunggu CI PR)
+**Status:** ✅ Selesai (0F.1–0F.7 + 0B.1–0B.8 + validasi + CI hijau)
 **Depends on:** —
 **Plan:** [Task 0.1–0.9](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md#fase-0--fondasi)
 
@@ -48,10 +48,10 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ### Gate Fondasi
 
-- [ ] Semua checkbox FE, BE, Validasi tercentang.
-- [ ] CI PR hijau.
-- [ ] Tidak ada blocker.
-- [ ] Status → `✅ Selesai`, baru mulai F0.
+- [x] Semua checkbox FE, BE, Validasi tercentang.
+- [x] CI PR hijau (Flutter, Deno, Database).
+- [x] Tidak ada blocker.
+- [x] Status → `✅ Selesai`, baru mulai F0.
 
 **Bukti validasi (2026-12-09):**
 - `flutter analyze` — No issues found.
@@ -61,6 +61,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - `deno fmt --check`, `deno lint`, `deno test` — 27 tests passed.
 - `supabase db reset`, `supabase test db` — 3 files / 32 tests passed.
 - `supabase db lint` — No schema errors found.
+- CI GitHub Actions run `48297391542` — Flutter, Deno, Database hijau.
 - Detail: `docs/test-reports/foundation.md`.
 
 ---
