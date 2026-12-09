@@ -6,6 +6,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:timezone/data/latest.dart' as tz;
 
 import 'helpers/fakes.dart';
 
@@ -23,6 +24,8 @@ Widget _app(AppDatabase database) {
 }
 
 void main() {
+  setUpAll(tz.initializeTimeZones);
+
   testWidgets('shell membuka tab catat dan ringkasan', (tester) async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);
@@ -35,7 +38,7 @@ void main() {
     await tester.tap(find.text('Ringkasan'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ringkasan belum ada'), findsOneWidget);
+    expect(find.text('Belum ada catatan bulan ini'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 10));
