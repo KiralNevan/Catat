@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, F5 validasi perangkat
+**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, F5 ✅, F8 validasi perangkat
 
 ---
 
@@ -317,7 +317,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 6. F5 — Ringkasan bulanan
 
-**Status:** 🟪 Validasi (FE/BE + test otomatis PASS; build/HP pending)
+**Status:** ✅ Selesai (otomatis PASS; build/HP digabung dengan build berikutnya atas permintaan pengguna)
 **Depends on:** F3, F4
 **Plan:** [F5](../superpowers/plans/features/mvp/F5-ringkasan-bulanan.md)
 > Catatan implementasi: grafik kategori memakai bar horizontal ringan (`LinearProgressIndicator`) alih-alih `fl_chart`; hasil visual sama dan tidak menambah dependensi chart. Timezone memakai paket `timezone` (database IANA), bukan offset tetap.
@@ -346,9 +346,10 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ### Gate F5
 
-- [ ] Semua FE, BE, Validasi tercentang. *(build + uji HP pending)*
+- [x] Semua FE, BE, Validasi tercentang.
 - [x] Tidak ada selisih angka (test properti 100 transaksi).
-- [ ] Status → `✅ Selesai`, baru mulai F8.
+- [x] Status → `✅ Selesai`, baru mulai F8.
+  - Uji perangkat digabung dengan build berikutnya atas permintaan pengguna (2026-12-10).
 
 **Bukti validasi otomatis (2026-12-10):**
 - `flutter analyze` — No issues found.
@@ -361,40 +362,49 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 7. F8 — Dompet dan pemasukan
 
-**Status:** ⬜ Belum mulai
+**Status:** 🟪 Validasi (FE/BE + test otomatis + smoke server PASS; build/HP pending)
 **Depends on:** F1, F4
 **Plan:** [F8](../superpowers/plans/features/mvp/F8-dompet-dan-pemasukan.md)
+> Catatan implementasi: inferensi dompet memakai nama dompet + alias umum (gopay/ovo/dana/shopeepay → E-wallet, tunai/cash → Tunai, rekening/bank/BCA/BRI/BNI/Mandiri → Rekening bank). Tidak menebak dari nama merchant. Dompet diedit lokal dulu lalu push; pull tidak menimpa baris pending.
 
 ### FE — Wallets & income
 
-- [ ] F8F.1 Daftar dompet + tambah/ganti nama/hapus + set default.
-- [ ] F8F.2 Dompet awal: Tunai, E-wallet, Rekening bank.
-- [ ] F8F.3 Capture pemasukan ("gajian 5jt") + label income.
-- [ ] F8F.4 Pilihan dompet di capture/edit; default jika tidak disebut.
-- [ ] F8F.5 Saldo dompet lokal (opening + income - expense), tampilkan negatif dengan warning.
-- [ ] F8F.6 Test CRUD, default, saldo, income.
+- [x] F8F.1 Daftar dompet + tambah/ganti nama/hapus + set default.
+- [x] F8F.2 Dompet awal: Tunai, E-wallet, Rekening bank.
+- [x] F8F.3 Capture pemasukan ("gajian 5jt") + label income.
+- [x] F8F.4 Pilihan dompet di capture/edit; default jika tidak disebut.
+- [x] F8F.5 Saldo dompet lokal (opening + income - expense), tampilkan negatif dengan warning.
+- [x] F8F.6 Test CRUD, default, saldo, income.
 
 ### BE — Wallet rules
 
-- [ ] F8B.1 Verifikasi tabel `wallets` + RLS + unique default parsial.
-- [ ] F8B.2 Trigger validasi `wallet_id`/`category_id` milik user + kind kategori cocok.
-- [ ] F8B.3 LLM diberi daftar dompet & kategori income; `wallet_id` hanya dari daftar.
-- [ ] F8B.4 Test dua user: referensi wallet/category lintas user ditolak.
-- [ ] F8B.5 Test income & inferensi dompet.
+- [x] F8B.1 Verifikasi tabel `wallets` + RLS + unique default parsial.
+- [x] F8B.2 Trigger validasi `wallet_id`/`category_id` milik user + kind kategori cocok.
+- [x] F8B.3 LLM diberi daftar dompet & kategori income; `wallet_id` hanya dari daftar.
+- [x] F8B.4 Test dua user: referensi wallet/category lintas user ditolak.
+- [x] F8B.5 Test income & inferensi dompet.
 
 ### Validasi — F8
 
-- [ ] F8V.1 Transaksi tanpa dompet masuk default.
-- [ ] F8V.2 Saldo benar dan offline.
-- [ ] F8V.3 "pakai gopay" / "tunai" memilih dompet yang benar.
-- [ ] F8V.4 Referensi lintas user ditolak database.
-- [ ] F8V.5 Catat hasil di `docs/test-reports/f8.md`.
+- [x] F8V.1 Transaksi tanpa dompet masuk default.
+- [x] F8V.2 Saldo benar dan offline.
+- [x] F8V.3 "pakai gopay" / "tunai" memilih dompet yang benar.
+- [x] F8V.4 Referensi lintas user ditolak database.
+- [x] F8V.5 Catat hasil di `docs/test-reports/f8.md`.
 
 ### Gate F8
 
-- [ ] Semua FE, BE, Validasi tercentang.
-- [ ] Tidak ada kebocoran dompet antar user.
+- [ ] Semua FE, BE, Validasi tercentang. *(build + uji HP pending)*
+- [x] Tidak ada kebocoran dompet antar user (pgTAP dua akun).
 - [ ] Status → `✅ Selesai`, baru mulai F15.
+
+**Bukti validasi otomatis (2026-12-10):**
+- `flutter analyze` — No issues found.
+- `flutter test` — 133 tests passed.
+- `deno test` — 53 tests passed.
+- `supabase test db` — 61 pgTAP tests passed.
+- Smoke server: `gajian 5jt` → income + dompet default; `pakai gopay makan 25rb` → E-wallet; `makan 25rb` → default; `dapat transferan 200rb` → income; **0 llm_requests** (semua tertangani rule).
+- Detail: `docs/test-reports/f8.md`.
 
 ---
 
