@@ -34,6 +34,18 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
+  Future<List<Transaction>> inRange(DateTime start, DateTime end) {
+    final query = select(transactions)
+      ..where(
+        (t) =>
+            t.deletedAt.isNull() &
+            t.occurredAt.isBiggerOrEqualValue(start) &
+            t.occurredAt.isSmallerThanValue(end),
+      )
+      ..orderBy([(t) => OrderingTerm.desc(t.occurredAt)]);
+    return query.get();
+  }
+
   Future<List<Transaction>> recent({int limit = 50}) {
     final query = select(transactions)
       ..where((t) => t.deletedAt.isNull())

@@ -29,11 +29,12 @@ class _MainShellState extends ConsumerState<MainShell> {
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
-    final selectedIndex = location.startsWith('/summary') ? 1 : 0;
+    final isSummary = location.startsWith('/summary');
+    final selectedIndex = isSummary ? 1 : 0;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(Branding.appName),
+        title: Text(isSummary ? 'Ringkasan' : Branding.appName),
         actions: [
           IconButton(
             onPressed: () => context.go('/settings'),
