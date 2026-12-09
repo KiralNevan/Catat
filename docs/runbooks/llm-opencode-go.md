@@ -46,6 +46,8 @@ deno run --allow-env --allow-net scripts/capture-smoke.ts
 
 Hasil yang diharapkan: item `makan siang 25rb` punya kategori **Makanan** dan status `confirmed` (bukan `needs_review`).
 
+Sudah diverifikasi pada 2026-12-09: OpenCode Go + `deepseek-v4.1-flash` menghasilkan kategori Makanan dan status confirmed. Prompt wajib memuat schema JSON eksplisit (lihat `supabase/functions/_shared/prompt.ts` versi `parse-v2`).
+
 ## 5. Catatan produksi
 
 OpenCode Go dirancang untuk **coding agent**, dan traffic-nya dipantau untuk penyalahgunaan. Untuk aplikasi produksi, gunakan provider API biasa (Gemini Flash, GPT mini, Claude Haiku, dll.) dengan kebijakan data yang sesuai. Gunakan Go untuk pengujian lokal/benchmark selama mematuhi ketentuan layanan.

@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟪 Validasi — Fondasi ✅, F0 Google PASS, F1 manual PASS, tinggal 5-user/timing + LLM key
+**Status keseluruhan:** 🟪 Validasi — Fondasi ✅, F1 ✅, F0 tinggal uji 5 orang + timing formal
 
 ---
 
@@ -120,7 +120,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 2. F1 — Catat lewat teks
 
-**Status:** 🟪 Validasi (manual Android PASS; kategori LLM asli menunggu API key)
+**Status:** ✅ Selesai (manual Android + OpenCode Go kategori Makanan PASS)
 **Depends on:** F0
 **Plan:** [F1](../superpowers/plans/features/mvp/F1-catat-lewat-teks.md)
 
@@ -146,7 +146,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 ### Validasi — F1
 
 - [x] F1V.1 Semua kasus `shared/parser_cases.json` lulus di Dart & Deno.
-- [x] F1V.2 "makan siang 25rb" → Rp25.000; kategori Makanan divalidasi di unit test builder (LLM asli belum).
+- [x] F1V.2 "makan siang 25rb" → Rp25.000 kategori Makanan via OpenCode Go (confirmed).
 - [x] F1V.3 Dua transaksi → dua kartu; kirim ulang `client_id` tidak duplikat.
 - [x] F1V.4 Offline → kartu pending → online → final; tidak ada data hilang.
 - [x] F1V.5 Prompt injection PRD 13.4 tidak mengubah jumlah/nominal.
@@ -156,7 +156,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 - [x] Semua FE, BE, Validasi tercentang.
 - [x] Test parser, fungsi, widget, integration lulus.
-- [ ] Status → `✅ Selesai`, baru mulai F2. **(menunggu LLM_API_KEY untuk kategori otomatis asli)**
+- [x] Status → `✅ Selesai`, baru mulai F2.
 
 **Bukti validasi (2026-12-09):**
 - `flutter analyze` — No issues found.
@@ -166,6 +166,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - `scripts/capture-smoke.ts` — 1 item Rp25.000, 2 item Rp25.000/Rp18.000, idempotensi PASS, input tanpa nominal 400, tanpa token 401, fallback LLM `needs_review`.
 - `flutter build apk --debug --flavor dev` — sukses.
 - Manual Android Infinix X678B — onboarding → catat "kopi 18rb" → kartu `Perlu dicek`, total Rp43.000 dari dua transaksi; sync ke Supabase lokal berhasil setelah fix `now` UTC.
+- `scripts/llm-opencode-smoke.ts` — `makan siang 25rb` → kategori **Makanan**, status **confirmed**, warnings kosong via OpenCode Go.
 - Detail: `docs/test-reports/f1.md`.
 
 ---
