@@ -68,6 +68,19 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
     };
   }
 
+  Future<void> markStatusByClientId(
+    String clientId,
+    String status,
+    DateTime now,
+  ) {
+    return (update(transactions)..where((t) => t.clientId.equals(clientId))).write(
+      TransactionsCompanion(
+        status: Value(status),
+        updatedAt: Value(now),
+      ),
+    );
+  }
+
   Future<void> softDelete(String id, DateTime now) {
     return (update(transactions)..where((t) => t.id.equals(id))).write(
       TransactionsCompanion(

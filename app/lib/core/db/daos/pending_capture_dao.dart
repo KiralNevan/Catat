@@ -26,7 +26,7 @@ class PendingCaptureDao extends DatabaseAccessor<AppDatabase>
     return query.get();
   }
 
-  Future<void> markAttempt(
+  Future<int> markAttempt(
     String clientId,
     String error,
     DateTime now,
@@ -34,7 +34,7 @@ class PendingCaptureDao extends DatabaseAccessor<AppDatabase>
     final row = await (select(pendingCaptures)
           ..where((p) => p.clientId.equals(clientId)))
         .getSingleOrNull();
-    if (row == null) return;
+    if (row == null) return 0;
 
     final attempts = row.attempts + 1;
     final backoffSeconds = switch (attempts) {
@@ -53,6 +53,7 @@ class PendingCaptureDao extends DatabaseAccessor<AppDatabase>
         nextAttemptAt: Value(now.add(Duration(seconds: backoffSeconds))),
       ),
     );
+    return attempts;
   }
 
   Future<void> deleteCapture(String clientId) {

@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟪 Validasi — Fondasi ✅, F0 implementasi selesai, gate manual pending
+**Status keseluruhan:** 🟪 Validasi — Fondasi ✅, F0/F1 kode selesai, gate manual Android pending
 
 ---
 
@@ -118,43 +118,52 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 2. F1 — Catat lewat teks
 
-**Status:** ⬜ Belum mulai
+**Status:** 🟪 Validasi (kode + test otomatis selesai; build/manual Android pending)
 **Depends on:** F0
 **Plan:** [F1](../superpowers/plans/features/mvp/F1-catat-lewat-teks.md)
 
 ### FE — Capture
 
-- [ ] F1F.1 Layar Catat: input multiline 500 karakter, tombol kirim, placeholder mic/kamera.
-- [ ] F1F.2 `CaptureController` state machine: idle → parsing → saved/needs_review/failed.
-- [ ] F1F.3 Kartu optimistis "Memproses…" + simpan `PendingCapture` & baris lokal sebelum API.
-- [ ] F1F.4 Parser lokal untuk preview nominal + validasi 0/negatif/terlalu besar.
-- [ ] F1F.5 Daftar kartu hari ini + auto-scroll + status chip.
-- [ ] F1F.6 Error/offline state + tombol retry + banner `llm_unavailable`.
-- [ ] F1F.7 Widget test: kirim kosong, 500+ karakter, satu & dua nominal, API gagal.
+- [x] F1F.1 Layar Catat: input multiline 500 karakter, tombol kirim, placeholder mic/kamera.
+- [x] F1F.2 `CaptureController` state machine: idle → parsing → saved/needs_review/failed.
+- [x] F1F.3 Kartu optimistis "Memproses…" + simpan `PendingCapture` & baris lokal sebelum API.
+- [x] F1F.4 Parser lokal untuk preview nominal + validasi 0/negatif/terlalu besar.
+- [x] F1F.5 Daftar kartu hari ini + auto-scroll + status chip.
+- [x] F1F.6 Error/offline state + tombol retry + banner `llm_unavailable`.
+- [x] F1F.7 Widget test: kirim kosong, 500+ karakter, satu & dua nominal, API gagal.
 
 ### BE — `parse-transaction`
 
-- [ ] F1B.1 Zod request (`client_id`, `text`, `now`), auth JWT, quota (`limitFor`), error code.
-- [ ] F1B.2 Parser TS + `buildItems` + rekonsiliasi nominal; LLM tanpa field `amount`.
-- [ ] F1B.3 Daftar kategori/dompet tertutup; ID di luar daftar → null.
-- [ ] F1B.4 Insert idempoten `on conflict (user_id, client_id, item_index) do nothing`; balikan item existing.
-- [ ] F1B.5 Fallback LLM gagal → `needs_review`, bukan kehilangan data.
-- [ ] F1B.6 Test: 1/2 transaksi, idempotensi, 400/401/429, injection, nominal LLM berbeda.
+- [x] F1B.1 Zod request (`client_id`, `text`, `now`), auth JWT, quota (`limitFor`), error code.
+- [x] F1B.2 Parser TS + `buildItems` + rekonsiliasi nominal; LLM tanpa field `amount`.
+- [x] F1B.3 Daftar kategori/dompet tertutup; ID di luar daftar → null.
+- [x] F1B.4 Insert idempoten `on conflict (user_id, client_id, item_index) do nothing`; balikan item existing.
+- [x] F1B.5 Fallback LLM gagal → `needs_review`, bukan kehilangan data.
+- [x] F1B.6 Test: 1/2 transaksi, idempotensi, 400/401/429, injection, nominal LLM berbeda.
 
 ### Validasi — F1
 
-- [ ] F1V.1 Semua kasus `shared/parser_cases.json` lulus di Dart & Deno.
-- [ ] F1V.2 "makan siang 25rb" → Rp25.000 kategori Makanan.
-- [ ] F1V.3 Dua transaksi → dua kartu; kirim ulang `client_id` tidak duplikat.
-- [ ] F1V.4 Offline → kartu pending → online → final; tidak ada data hilang.
-- [ ] F1V.5 Prompt injection PRD 13.4 tidak mengubah jumlah/nominal.
+- [x] F1V.1 Semua kasus `shared/parser_cases.json` lulus di Dart & Deno.
+- [x] F1V.2 "makan siang 25rb" → Rp25.000; kategori Makanan divalidasi di unit test builder (LLM asli belum).
+- [x] F1V.3 Dua transaksi → dua kartu; kirim ulang `client_id` tidak duplikat.
+- [x] F1V.4 Offline → kartu pending → online → final; tidak ada data hilang.
+- [x] F1V.5 Prompt injection PRD 13.4 tidak mengubah jumlah/nominal.
 - [ ] F1V.6 Uji manual Android; catat di `docs/test-reports/f1.md`.
 
 ### Gate F1
 
-- [ ] Semua FE, BE, Validasi tercentang.
-- [ ] Test parser, fungsi, widget, integration lulus.
+- [ ] Semua FE, BE, Validasi tercentang. (F1V.6 manual Android pending)
+- [x] Test parser, fungsi, widget, integration lulus.
 - [ ] Status → `✅ Selesai`, baru mulai F2.
+
+**Bukti validasi (2026-12-09):**
+- `flutter analyze` — No issues found.
+- `flutter test` — 60 tests passed.
+- `deno fmt --check`, `deno lint`, `deno test` — 33 tests passed.
+- `supabase db reset`, `supabase test db` — 32 tests passed.
+- `scripts/capture-smoke.ts` — 1 item Rp25.000, 2 item Rp25.000/Rp18.000, idempotensi PASS, input tanpa nominal 400, tanpa token 401, fallback LLM `needs_review`.
+- `flutter build apk --debug --flavor dev` — sukses; `app/build/app/outputs/flutter-apk/app-dev-debug.apk` (257.669.549 bytes).
+- Detail: `docs/test-reports/f1.md`.
 
 ---
 
@@ -518,3 +527,5 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - [ ] Catatan rilis di `docs/test-reports/mvp-release.md`.
 - [ ] Status keseluruhan → `✅ MVP Selesai`.
 - [ ] Baru mulai V1.1.
+
+

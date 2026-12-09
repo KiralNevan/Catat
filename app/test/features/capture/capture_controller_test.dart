@@ -1,0 +1,144 @@
+import 'package:catat/core/db/app_database.dart';
+import 'package:catat/core/sync/sync_engine.dart';
+import 'package:catat/core/sync/sync_models.dart';
+import 'package:catat/core/sync/sync_providers.dart';
+import 'package:catat/features/capture/capture_controller.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../helpers/fakes.dart';
+
+void main() {
+  final now = DateTime.utc(2026, 12, 9, 12);
+  late AppDatabase db;
+  late TestEdgeClient edge;
+  late FakeConnectivity connectivity;
+  late SyncEngine sync;
+
+  setUp(() {
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    edge = TestEdgeClient();
+    connectivity = FakeConnectivity();
+    sync = SyncEngine(
+      db: db,
+      api: edge,
+      connectivity: connectivity,
+      clock: () => now,
+    );
+  });
+
+  tearDown(() async {
+    await sync.dispose();
+    await db.close();
+  });
+
+  ProviderContainer makeContainer() {
+    return ProviderContainer(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        syncEngineProvider.overrideWithValue(sync),
+        uuidProvider.overrideWithValue(const Uuid()),
+        clockProvider.overrideWithValue(() => now),
+      ],
+    );
+  }
+
+  test('submit menyimpan optimistic card lalu item server', () async {
+    edge.parseResult = ParseResult(
+      items: [
+        RemoteTransaction(
+          id: 't1',
+          clientId: 'client-1',
+          itemIndex: 0,
+          kind: 'expense',
+          amount: 25000,
+          note: 'makan siang',
+          occurredAt: now,
+          status: 'confirmed',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      ],
+    );
+    final container = makeContainer();
+    addTearDown(container.dispose);
+
+    final ok = await container
+        .read(captureControllerProvider.notifier)
+        .submit('makan siang 25rb');
+
+    expect(ok, isTrue);
+    final rows = await db.transactionDao.recent();
+    expect(rows, hasLength(1));
+    expect(rows.single.amount, 25000);
+    expect(rows.single.status, 'confirmed');
+    expect(await db.pendingCaptureDao.all(), isEmpty);
+  });
+
+  test('saat offline catatan tetap tersimpan lokal', () async {
+    connectivity.online = false;
+    final container = makeContainer();
+    addTearDown(container.dispose);
+
+    final ok = await container
+        .read(captureControllerProvider.notifier)
+        .submit('kopi 18rb');
+
+    expect(ok, isTrue);
+    expect(await db.pendingCaptureDao.all(), hasLength(1));
+    final rows = await db.transactionDao.recent();
+    expect(rows, hasLength(1));
+    expect(rows.single.status, 'pending');
+  });
+
+  test('offline lalu online mengirim antrean dan mengganti kartu', () async {
+    connectivity.online = false;
+    final container = makeContainer();
+    addTearDown(container.dispose);
+
+    final controller = container.read(captureControllerProvider.notifier);
+    expect(await controller.submit('kopi 18rb'), isTrue);
+    expect(await db.pendingCaptureDao.all(), hasLength(1));
+
+    connectivity.online = true;
+    edge.parseResult = ParseResult(
+      items: [
+        RemoteTransaction(
+          id: 't-online',
+          clientId: 'online',
+          itemIndex: 0,
+          kind: 'expense',
+          amount: 18000,
+          note: 'kopi',
+          occurredAt: now,
+          status: 'confirmed',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      ],
+    );
+    await sync.pushPending();
+
+    expect(await db.pendingCaptureDao.all(), isEmpty);
+    final rows = await db.transactionDao.recent();
+    expect(rows.single.status, 'confirmed');
+    expect(rows.single.amount, 18000);
+  });
+
+  test('input kosong, tanpa nominal, panjang, dan >10 item ditolak', () async {
+    final container = makeContainer();
+    addTearDown(container.dispose);
+    final controller = container.read(captureControllerProvider.notifier);
+
+    expect(await controller.submit(''), isFalse);
+    expect(container.read(captureControllerProvider).error, isNotNull);
+    expect(await controller.submit('makan siang'), isFalse);
+    expect(await controller.submit('a' * 501), isFalse);
+
+    final many = List.generate(11, (index) => 'item${index + 1} 1rb').join(', ');
+    expect(await controller.submit(many), isFalse);
+    expect(await db.transactionDao.recent(), isEmpty);
+  });
+}

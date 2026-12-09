@@ -1,17 +1,22 @@
 import 'package:catat/app.dart';
 import 'package:catat/core/auth/auth_providers.dart';
+import 'package:catat/core/db/app_database.dart';
+import 'package:catat/core/sync/sync_providers.dart';
+import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/fakes.dart';
 
-Widget _app() {
+Widget _app(AppDatabase database) {
   return ProviderScope(
     overrides: [
       authServiceProvider.overrideWithValue(FakeAuthService()),
       profileRepositoryProvider.overrideWithValue(TestProfileRepository()),
       secureStoreProvider.overrideWithValue(InMemorySecureStore()),
+      databaseProvider.overrideWithValue(database),
+      connectivityProvider.overrideWithValue(FakeConnectivity()),
     ],
     child: const CatatApp(),
   );
@@ -19,20 +24,27 @@ Widget _app() {
 
 void main() {
   testWidgets('shell membuka tab catat dan ringkasan', (tester) async {
-    await tester.pumpWidget(_app());
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+    await tester.pumpWidget(_app(database));
     await tester.pumpAndSettle();
 
-    expect(find.text('Halo!'), findsOneWidget);
+    expect(find.text('Belum ada catatan hari ini'), findsOneWidget);
     expect(find.text('Catat'), findsWidgets);
 
     await tester.tap(find.text('Ringkasan'));
     await tester.pumpAndSettle();
 
     expect(find.text('Ringkasan belum ada'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 10));
   });
 
   testWidgets('tombol profil membuka pengaturan', (tester) async {
-    await tester.pumpWidget(_app());
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+    await tester.pumpWidget(_app(database));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Profil'));
@@ -40,5 +52,8 @@ void main() {
 
     expect(find.text('Profil'), findsWidgets);
     expect(find.text('Kunci aplikasi'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 10));
   });
 }

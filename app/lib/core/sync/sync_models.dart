@@ -32,6 +32,28 @@ class RemoteTransaction {
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
+
+  factory RemoteTransaction.fromMap(Map<String, dynamic> map) {
+    return RemoteTransaction(
+      id: map['id'] as String,
+      clientId: map['client_id'] as String,
+      itemIndex: (map['item_index'] as num?)?.toInt() ?? 0,
+      kind: map['kind'] as String? ?? 'expense',
+      amount: (map['amount'] as num).toInt(),
+      walletId: map['wallet_id'] as String?,
+      categoryId: map['category_id'] as String?,
+      note: map['note'] as String?,
+      rawText: map['raw_text'] as String?,
+      occurredAt: DateTime.parse(map['occurred_at'] as String),
+      status: map['status'] as String? ?? 'confirmed',
+      source: map['source'] as String? ?? 'text',
+      createdAt: DateTime.parse(map['created_at'] as String),
+      updatedAt: DateTime.parse(map['updated_at'] as String),
+      deletedAt: map['deleted_at'] == null
+          ? null
+          : DateTime.parse(map['deleted_at'] as String),
+    );
+  }
 }
 
 class ParseResult {

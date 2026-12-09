@@ -3,6 +3,9 @@ import 'package:catat/core/auth/auth_service.dart';
 import 'package:catat/core/auth/profile.dart';
 import 'package:catat/core/auth/profile_repository.dart';
 import 'package:catat/core/security/secure_store.dart';
+import 'package:catat/core/sync/connectivity_service.dart';
+import 'package:catat/core/sync/edge_client.dart';
+import 'package:catat/core/sync/sync_models.dart';
 
 class InMemorySecureStore implements SecureStore {
   bool _onboardingDone = false;
@@ -137,6 +140,41 @@ class FakeAuthService implements AuthService {
     signOutCalls++;
     session = null;
   }
+}
+
+class TestEdgeClient implements EdgeClient {
+  ParseResult? parseResult;
+  Object? parseError;
+  List<RemoteTransaction> pullRows = [];
+  int parseCalls = 0;
+
+  @override
+  Future<ParseResult> parseTransaction({
+    required String clientId,
+    required String text,
+    required DateTime now,
+  }) async {
+    parseCalls++;
+    if (parseError != null) throw parseError!;
+    return parseResult ?? const ParseResult(items: []);
+  }
+
+  @override
+  Future<List<RemoteTransaction>> pullTransactions(DateTime since) async {
+    return pullRows;
+  }
+}
+
+class FakeConnectivity implements ConnectivityService {
+  FakeConnectivity({this.online = true});
+
+  bool online;
+
+  @override
+  Future<bool> isOnline() async => online;
+
+  @override
+  Stream<bool> get onOnlineChanged => const Stream<bool>.empty();
 }
 
 class RecordingAnalytics implements Analytics {

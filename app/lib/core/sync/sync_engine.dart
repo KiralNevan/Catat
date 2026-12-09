@@ -55,11 +55,18 @@ class SyncEngine {
         await db.pendingCaptureDao.deleteCapture(capture.clientId);
       } catch (error) {
         failed = true;
-        await db.pendingCaptureDao.markAttempt(
+        final attempts = await db.pendingCaptureDao.markAttempt(
           capture.clientId,
           error.toString(),
           _clock(),
         );
+        if (attempts >= 5) {
+          await db.transactionDao.markStatusByClientId(
+            capture.clientId,
+            'failed',
+            _clock(),
+          );
+        }
       }
     }
 
