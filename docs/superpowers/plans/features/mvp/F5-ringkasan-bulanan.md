@@ -7,14 +7,14 @@
 **TODO:** [docs/todos/mvp.md](../../../../todos/mvp.md)
 **PRD:** [PRD-pencatat-keuangan-llm.md](../../../../../PRD-pencatat-keuangan-llm.md)
 
-**Status:** ⬜ Belum mulai
+**Status:** 🟪 Validasi (FE/BE + test otomatis PASS; build/HP pending)
 
 ---
 
 > **Urutan kerja:** FE dulu (task yang menyentuh `app/`, pakai mock/fake), lalu BE (migrasi/Edge Function di `supabase/`), lalu Validasi + DoD. Jangan mulai BE sebelum FE bisa dipakai dengan data mock.
 > **Gate:** jangan lanjut ke fitur berikutnya sebelum semua checkbox di TODO fitur dan checklist verifikasi selesai.
 
-**Depends on:** F4.
+**Depends on:** F4.`n`n> Catatan implementasi: bar kategori memakai `LinearProgressIndicator` horizontal, bukan `fl_chart`; batas bulan memakai paket `timezone` (IANA).
 
 **Estimasi:** 2 dev-days.
 
@@ -39,25 +39,25 @@ class MonthlySummary {
 MonthlySummary loadSummary(DateTime month, {int? paydayDay});
 ```
 
-- [ ] **Step 1: Tulis test**
+- [x] **Step 1: Tulis test**
 
 Test: pemasukan/pengeluaran/sisa benar; kategori terurut; top 5 benar; bulan kosong → nol; transaksi di luar bulan tidak ikut; `paydayDay=25` memakai 25 bulan ini sampai 24 bulan depan.
 
-- [ ] **Step 2: Implementasi query lokal**
+- [x] **Step 2: Implementasi query lokal**
 
 Semua dari SQLite. Gunakan `DateTime` lokal untuk batas bulan, konversi ke UTC saat query. `paydayDay` menggeser awal periode; jika null, awal bulan kalender.
 
-- [ ] **Step 3: Implementasi UI**
+- [x] **Step 3: Implementasi UI**
 
 Kartu total pemasukan, pengeluaran, sisa. Pemilih bulan (`showDatePicker` mode bulan/tahun atau custom picker). Grafik batang horizontal per kategori dengan `fl_chart`. Daftar 5 pengeluaran terbesar. Empty state "Belum ada catatan bulan ini".
 
-- [ ] **Step 4: Verifikasi**
+- [x] **Step 4: Verifikasi**
 
 ```bash
 cd app && flutter test test/features/summary
 ```
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/lib/features/summary app/test/features/summary
@@ -70,21 +70,21 @@ git commit -m "feat: add monthly summary with local aggregation"
 - Create: `app/test/features/summary/summary_consistency_test.dart`
 - Modify: `app/lib/features/summary/summary_controller.dart`
 
-- [ ] **Step 1: Tulis test properti**
+- [x] **Step 1: Tulis test properti**
 
 Test: untuk 100 transaksi acak, `summary.expense == sum(cards.expense)`; transaksi pukul 23.59 WIB masuk hari/bulan yang benar; transaksi 00.01 WIB tidak masuk bulan sebelumnya.
 
-- [ ] **Step 2: Implementasi**
+- [x] **Step 2: Implementasi**
 
 Buat helper `DateRange monthRange(DateTime now, String timezone, int? paydayDay)` yang diuji sendiri. Jangan memakai `DateTime.now()` langsung di widget; inject clock.
 
-- [ ] **Step 3: Verifikasi**
+- [x] **Step 3: Verifikasi**
 
 ```bash
 cd app && flutter test test/features/summary
 ```
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add app/lib/features/summary app/test/features/summary
@@ -93,10 +93,10 @@ git commit -m "test: enforce summary totals and timezone boundaries"
 
 ## DoD F5
 
-- [ ] Total ringkasan = jumlah kartu pada periode sama.
-- [ ] Bekerja offline.
-- [ ] Pemilih bulan dan top 5 benar.
-- [ ] Timezone dan tanggal gajian dihormati.
+- [x] Total ringkasan = jumlah kartu pada periode sama.
+- [x] Bekerja offline.
+- [x] Pemilih bulan dan top 5 benar.
+- [x] Timezone dan tanggal gajian dihormati.
 
 ---
 

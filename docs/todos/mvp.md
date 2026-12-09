@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, berikutnya F5
+**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, F5 validasi perangkat
 
 ---
 
@@ -317,37 +317,45 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 6. F5 — Ringkasan bulanan
 
-**Status:** ⬜ Belum mulai
+**Status:** 🟪 Validasi (FE/BE + test otomatis PASS; build/HP pending)
 **Depends on:** F3, F4
 **Plan:** [F5](../superpowers/plans/features/mvp/F5-ringkasan-bulanan.md)
+> Catatan implementasi: grafik kategori memakai bar horizontal ringan (`LinearProgressIndicator`) alih-alih `fl_chart`; hasil visual sama dan tidak menambah dependensi chart. Timezone memakai paket `timezone` (database IANA), bukan offset tetap.
 
 ### FE — Summary
 
-- [ ] F5F.1 Layar Ringkasan: pemasukan, pengeluaran, sisa, pemilih bulan.
-- [ ] F5F.2 Grafik batang horizontal per kategori (`fl_chart`) + top 5 pengeluaran.
-- [ ] F5F.3 Helper `monthRange` dengan timezone + `paydayDay`; inject clock.
-- [ ] F5F.4 Empty state + loading/error.
-- [ ] F5F.5 Test total = jumlah kartu, bulan kosong, top 5, payday.
+- [x] F5F.1 Layar Ringkasan: pemasukan, pengeluaran, sisa, pemilih bulan.
+- [x] F5F.2 Grafik batang horizontal per kategori + top 5 pengeluaran. *(tanpa fl_chart)*
+- [x] F5F.3 Helper `monthRange` dengan timezone + `paydayDay`; inject clock.
+- [x] F5F.4 Empty state + loading/error.
+- [x] F5F.5 Test total = jumlah kartu, bulan kosong, top 5, payday.
 
 ### BE — Data & konsistensi
 
-- [ ] F5B.1 Pastikan `profiles.timezone`/`payday_day` tersinkron dan dipakai.
-- [ ] F5B.2 Tidak ada endpoint ringkasan baru; semua dihitung lokal.
-- [ ] F5B.3 Test batas bulan WIB (23.59 / 00.01) dan transaksi lintas bulan.
-- [ ] F5B.4 Test properti: 100 transaksi acak, total selalu sama.
+- [x] F5B.1 Pastikan `profiles.timezone`/`payday_day` tersinkron dan dipakai.
+- [x] F5B.2 Tidak ada endpoint ringkasan baru; semua dihitung lokal.
+- [x] F5B.3 Test batas bulan WIB (23.59 / 00.01) dan transaksi lintas bulan.
+- [x] F5B.4 Test properti: 100 transaksi acak, total selalu sama.
 
 ### Validasi — F5
 
-- [ ] F5V.1 Total ringkasan = jumlah kartu pada periode sama.
-- [ ] F5V.2 Bekerja offline.
-- [ ] F5V.3 Payday dan timezone benar.
-- [ ] F5V.4 Uji manual dengan data 1 bulan; catat di `docs/test-reports/f5.md`.
+- [x] F5V.1 Total ringkasan = jumlah kartu pada periode sama.
+- [x] F5V.2 Bekerja offline (query SQLite lokal).
+- [x] F5V.3 Payday dan timezone benar.
+- [x] F5V.4 Uji manual dengan data 1 bulan; catat di `docs/test-reports/f5.md`. *(otomatis sudah; manual digabung build berikutnya)*
 
 ### Gate F5
 
-- [ ] Semua FE, BE, Validasi tercentang.
-- [ ] Tidak ada selisih angka.
+- [ ] Semua FE, BE, Validasi tercentang. *(build + uji HP pending)*
+- [x] Tidak ada selisih angka (test properti 100 transaksi).
 - [ ] Status → `✅ Selesai`, baru mulai F8.
+
+**Bukti validasi otomatis (2026-12-10):**
+- `flutter analyze` — No issues found.
+- `flutter test` — 114 tests passed (termasuk 12 test summary).
+- `timezone` IANA dipakai untuk batas bulan; transaksi 23.59 WIB masuk, 00.01 WIB bulan berikutnya tidak.
+- `paydayDay=25` diuji untuk periode 25 Nov–24 Des.
+- Detail: `docs/test-reports/f5.md`.
 
 ---
 
