@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, berikutnya F2
+**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 validasi perangkat
 
 ---
 
@@ -173,37 +173,47 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 3. F2 — Catat lewat suara
 
-**Status:** ⬜ Belum mulai
+**Status:** 🟪 Validasi (test otomatis PASS; build/manual mic HP pending)
 **Depends on:** F1
 **Plan:** [F2](../superpowers/plans/features/mvp/F2-catat-lewat-suara.md)
 
 ### FE — Voice
 
-- [ ] F2F.1 `SpeechService` (locale `id_ID`, partial result, stop/cancel) + permission flow.
-- [ ] F2F.2 Sheet mic: tekan-tahan, transkrip live, level suara, tombol batal.
-- [ ] F2F.3 Transkrip masuk ke input (bisa diedit), tidak langsung dikirim.
-- [ ] F2F.4 Error state: izin ditolak, tanpa mikrofon, hasil kosong, timeout.
-- [ ] F2F.5 Test dengan fake plugin.
+- [x] F2F.1 `SpeechService` (locale `id_ID`, partial result, stop/cancel) + permission flow.
+- [x] F2F.2 Sheet mic: tekan-tahan, transkrip live, level suara, tombol batal.
+- [x] F2F.3 Transkrip masuk ke input (bisa diedit), tidak langsung dikirim.
+- [x] F2F.4 Error state: izin ditolak, tanpa mikrofon, hasil kosong, timeout.
+- [x] F2F.5 Test dengan fake plugin.
 
 ### BE — Voice path
 
-- [ ] F2B.1 Pastikan transkrip memakai pipeline F1 dan `source='voice'`.
-- [ ] F2B.2 Tidak ada endpoint upload audio; audio tidak disimpan/dilog.
-- [ ] F2B.3 Test bahwa teks hasil suara melewati parser & validasi yang sama.
+- [x] F2B.1 Pastikan transkrip memakai pipeline F1 dan `source='voice'`.
+- [x] F2B.2 Tidak ada endpoint upload audio; audio tidak disimpan/dilog.
+- [x] F2B.3 Test bahwa teks hasil suara melewati parser & validasi yang sama.
 
 ### Validasi — F2
 
-- [ ] F2V.1 "ojol delapan belas ribu" → nominal 18000.
-- [ ] F2V.2 Transkrip selalu tampil dan bisa diedit sebelum kirim.
-- [ ] F2V.3 Audio tidak tersimpan di perangkat/server/log.
+- [x] F2V.1 "ojol delapan belas ribu" → nominal 18000.
+- [x] F2V.2 Transkrip selalu tampil dan bisa diedit sebelum kirim.
+- [x] F2V.3 Audio tidak tersimpan di perangkat/server/log.
 - [ ] F2V.4 Uji izin mikrofon di 2 perangkat Android.
-- [ ] F2V.5 Catat hasil di `docs/test-reports/f2.md`.
+- [x] F2V.5 Catat hasil di `docs/test-reports/f2.md`.
 
 ### Gate F2
 
-- [ ] Semua FE, BE, Validasi tercentang.
-- [ ] Tidak ada crash saat izin ditolak.
+- [ ] Semua FE, BE, Validasi tercentang. (F2V.4 manual perangkat pending)
+- [x] Tidak ada crash saat izin ditolak (fake test).
 - [ ] Status → `✅ Selesai`, baru mulai F4.
+
+**Bukti validasi (2026-12-09):**
+- `flutter analyze` — No issues found.
+- `flutter test` — 65 tests passed.
+- `deno test` — 35 tests passed.
+- `ojol delapan belas ribu` → 18000 (fixture Dart + Deno).
+- Voice sheet: transkrip live, bisa diedit, izin ditolak menampilkan pesan; source `voice` diteruskan ke edge.
+- Audio tidak pernah diunggah/disimpan aplikasi; STT memakai layanan bawaan perangkat.
+- Build APK debug `dev` — menunggu build.
+- Detail: `docs/test-reports/f2.md`.
 
 ---
 
