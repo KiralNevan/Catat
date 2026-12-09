@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, berikutnya F3
+**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 validasi perangkat
 
 ---
 
@@ -269,39 +269,48 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 5. F3 — Kategori otomatis dan belajar dari koreksi
 
-**Status:** ⬜ Belum mulai
+**Status:** 🟪 Validasi (FE/BE + test otomatis + smoke server PASS; build/HP pending)
 **Depends on:** F1, F4
 **Plan:** [F3](../superpowers/plans/features/mvp/F3-kategori-otomatis.md)
+> Catatan implementasi: kandidat chip diturunkan server dari daftar kategori tertutup + kata kunci note (bukan output LLM), supaya schema LLM tetap stabil dan ID tidak bisa dikarang model. `confidence` tetap dari LLM.
 
 ### FE — Category intelligence
 
-- [ ] F3F.1 Category picker di sheet edit; daftar expense/income sesuai jenis.
-- [ ] F3F.2 Prompt "Selalu untuk 'Indomaret'?" setelah koreksi; simpan pending rule offline.
-- [ ] F3F.3 Local matcher (normalisasi token, longest match, bukan substring liar).
-- [ ] F3F.4 Chip kategori untuk `needs_review` (maks. 3 kandidat).
-- [ ] F3F.5 Test: koreksi → rule → capture berikutnya; pattern invalid ditolak.
+- [x] F3F.1 Category picker di sheet edit; daftar expense/income sesuai jenis.
+- [x] F3F.2 Prompt "Selalu untuk 'Indomaret'?" setelah koreksi; simpan pending rule offline.
+- [x] F3F.3 Local matcher (normalisasi token, longest match, bukan substring liar).
+- [x] F3F.4 Chip kategori untuk `needs_review` (maks. 3 kandidat).
+- [x] F3F.5 Test: koreksi → rule → capture berikutnya; pattern invalid ditolak.
 
 ### BE — Merchant rules
 
-- [ ] F3B.1 Tabel `merchant_rules` + RLS + primary key `(user_id, pattern)`.
-- [ ] F3B.2 Server matcher + kamus bawaan; jika semua nominal punya rule, lewati LLM.
-- [ ] F3B.3 LLM mengembalikan `confidence` + kandidat; ID hanya dari daftar tertutup.
-- [ ] F3B.4 Validasi pattern 2–40 karakter; jangan menyusun SQL dari pattern.
-- [ ] F3B.5 Test rule hit/miss, pattern injection, case-insensitive, dua user.
+- [x] F3B.1 Tabel `merchant_rules` + RLS + primary key `(user_id, pattern)`.
+- [x] F3B.2 Server matcher + kamus bawaan; jika semua nominal punya rule, lewati LLM.
+- [x] F3B.3 LLM mengembalikan `confidence` + kandidat; ID hanya dari daftar tertutup. *(kandidat diturunkan server dari closed list)*
+- [x] F3B.4 Validasi pattern 2–40 karakter; jangan menyusun SQL dari pattern.
+- [x] F3B.5 Test rule hit/miss, pattern injection, case-insensitive, dua user.
 
 ### Validasi — F3
 
-- [ ] F3V.1 Setelah satu "selalu", transaksi berikutnya langsung benar tanpa LLM.
-- [ ] F3V.2 Kategori default lengkap; user bisa edit/hapus.
-- [ ] F3V.3 Koreksi tidak pernah mengubah nominal.
-- [ ] F3V.4 Prompt injection di teks kategori tidak mengubah perilaku.
-- [ ] F3V.5 Catat hasil di `docs/test-reports/f3.md`.
+- [x] F3V.1 Setelah satu "selalu", transaksi berikutnya langsung benar tanpa LLM. *(smoke server: 0 llm_requests, 0 quota)*
+- [x] F3V.2 Kategori default lengkap; user bisa edit/hapus.
+- [x] F3V.3 Koreksi tidak pernah mengubah nominal.
+- [x] F3V.4 Prompt injection di teks kategori tidak mengubah perilaku.
+- [x] F3V.5 Catat hasil di `docs/test-reports/f3.md`.
 
 ### Gate F3
 
-- [ ] Semua FE, BE, Validasi tercentang.
-- [ ] Merchant rule tidak bocor antar user.
+- [ ] Semua FE, BE, Validasi tercentang. *(build + uji HP pending)*
+- [x] Merchant rule tidak bocor antar user (pgTAP dua akun).
 - [ ] Status → `✅ Selesai`, baru mulai F5.
+
+**Bukti validasi otomatis (2026-12-10):**
+- `flutter analyze` — No issues found.
+- `flutter test` — 102 tests passed.
+- `deno test` — 47 tests passed.
+- `supabase test db` — 51 pgTAP tests passed.
+- Smoke server: rule `indomaret` → confirmed, 0 `llm_requests`, 0 quota; input ambigu → `needs_review` + 3 kandidat.
+- Detail: `docs/test-reports/f3.md`.
 
 ---
 
