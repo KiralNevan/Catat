@@ -193,6 +193,22 @@ class ReferenceData {
   final List<RemoteWallet> wallets;
 }
 
+class RemoteWalletEdit {
+  const RemoteWalletEdit({
+    required this.id,
+    required this.name,
+    required this.openingBalance,
+    required this.isDefault,
+    this.deletedAt,
+  });
+
+  final String id;
+  final String name;
+  final int openingBalance;
+  final bool isDefault;
+  final DateTime? deletedAt;
+}
+
 class RemoteCategoryEdit {
   const RemoteCategoryEdit({
     required this.id,

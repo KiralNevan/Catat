@@ -171,6 +171,31 @@ class SupabaseEdgeClient implements EdgeClient {
     }
   }
 
+  @override
+  Future<void> pushWalletEdits(List<RemoteWalletEdit> edits) async {
+    // Server punya unique index satu default per user. Hapus/unset dulu,
+    // baru set default baru supaya tidak bentrok.
+    final ordered = [...edits]
+      ..sort((a, b) {
+        if (a.deletedAt != null && b.deletedAt == null) return -1;
+        if (a.deletedAt == null && b.deletedAt != null) return 1;
+        if (!a.isDefault && b.isDefault) return -1;
+        if (a.isDefault && !b.isDefault) return 1;
+        return 0;
+      });
+    for (final edit in ordered) {
+      await _client
+          .from('wallets')
+          .update({
+            'name': edit.name,
+            'opening_balance': edit.openingBalance,
+            'is_default': edit.isDefault,
+            'deleted_at': edit.deletedAt?.toUtc().toIso8601String(),
+          })
+          .eq('id', edit.id);
+    }
+  }
+
   Map<String, dynamic> _asMap(dynamic value) {
     if (value is Map<String, dynamic>) return value;
     if (value is Map) return Map<String, dynamic>.from(value);

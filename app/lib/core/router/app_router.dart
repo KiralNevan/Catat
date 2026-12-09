@@ -7,6 +7,7 @@ import '../../features/settings/category_management_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/shell/main_shell.dart';
 import '../../features/summary/summary_screen.dart';
+import '../../features/wallets/wallet_list_screen.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/capture',
@@ -26,6 +27,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/categories',
       builder: (context, state) => const CategoryManagementScreen(),
+    ),
+    GoRoute(
+      path: '/wallets',
+      builder: (context, state) => const WalletListScreen(),
     ),
     ShellRoute(
       builder: (context, state, child) => MainShell(child: child),

@@ -37,6 +37,7 @@ class SyncEngine {
       await pushEdits();
       await pushMerchantRules();
       await pushCategoryEdits();
+      await pushWalletEdits();
       await pullChanges();
       await pullReferenceData();
       await pullMerchantRules();
@@ -171,7 +172,7 @@ class SyncEngine {
         );
       }
       if (data.wallets.isNotEmpty) {
-        await db.walletDao.upsertAll(
+        await db.walletDao.applyServerRows(
           data.wallets
               .map(
                 (item) => WalletsCompanion.insert(
@@ -272,6 +273,35 @@ class SyncEngine {
       _emit(SyncStatus.idle);
     } catch (error) {
       if (kDebugMode) debugPrint('pushCategoryEdits failed: $error');
+      _emit(SyncStatus.error);
+    }
+  }
+
+  Future<void> pushWalletEdits() async {
+    if (!await _isOnline()) return;
+
+    _emit(SyncStatus.syncing);
+    try {
+      final rows = await db.walletDao.pending();
+      if (rows.isNotEmpty) {
+        await api.pushWalletEdits(
+          rows
+              .map(
+                (row) => RemoteWalletEdit(
+                  id: row.id,
+                  name: row.name,
+                  openingBalance: row.openingBalance,
+                  isDefault: row.isDefault,
+                  deletedAt: row.deletedAt,
+                ),
+              )
+              .toList(),
+        );
+        await db.walletDao.markSynced(rows.map((row) => row.id).toList());
+      }
+      _emit(SyncStatus.idle);
+    } catch (error) {
+      if (kDebugMode) debugPrint('pushWalletEdits failed: $error');
       _emit(SyncStatus.error);
     }
   }

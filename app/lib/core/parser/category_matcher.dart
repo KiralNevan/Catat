@@ -140,6 +140,9 @@ const _builtInKeywords = <String, String>{
   'bioskop': 'Hiburan',
   'game': 'Hiburan',
   'gaji': 'Gaji',
+  'gajian': 'Gaji',
   'freelance': 'Freelance',
   'bonus': 'Gaji',
+  'dapat transferan': 'Gaji',
+  'terima transfer': 'Gaji',
 };

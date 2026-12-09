@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/db/app_database.dart';
 import '../../core/parser/amount_parser.dart';
 import '../../core/parser/category_matcher.dart';
+import '../../core/parser/wallet_matcher.dart';
 import '../../core/sync/sync_providers.dart';
 
 class CaptureViewState {
@@ -12,7 +13,11 @@ class CaptureViewState {
   final bool sending;
   final String? error;
 
-  CaptureViewState copyWith({bool? sending, String? error, bool clearError = false}) {
+  CaptureViewState copyWith({
+    bool? sending,
+    String? error,
+    bool clearError = false,
+  }) {
     return CaptureViewState(
       sending: sending ?? this.sending,
       error: clearError ? null : error ?? this.error,
@@ -56,6 +61,8 @@ class CaptureController extends Notifier<CaptureViewState> {
     final segments = splitCaptureSegments(text);
     final categories = await database.categoryDao.all();
     final rules = await database.merchantRuleDao.all();
+    final wallets = await database.walletDao.all();
+    final defaultWallet = await database.walletDao.defaultWallet();
 
     try {
       await database.pendingCaptureDao.insertCapture(
@@ -75,6 +82,7 @@ class CaptureController extends Notifier<CaptureViewState> {
             : text;
         final note = segment.length > 120 ? segment.substring(0, 120) : segment;
         final match = matchCategoryDetailed(segment, rules, categories);
+        final walletId = matchWallet(segment, wallets) ?? defaultWallet?.id;
         rows.add(
           TransactionsCompanion.insert(
             id: uuid.v4(),
@@ -83,6 +91,7 @@ class CaptureController extends Notifier<CaptureViewState> {
             amount: amounts[index].value,
             kind: Value(match?.kind ?? 'expense'),
             categoryId: Value(match?.categoryId),
+            walletId: Value(walletId),
             note: Value(note),
             rawText: Value(text),
             occurredAt: now,
@@ -115,5 +124,5 @@ class CaptureController extends Notifier<CaptureViewState> {
 
 final captureControllerProvider =
     NotifierProvider<CaptureController, CaptureViewState>(
-  CaptureController.new,
-);
+      CaptureController.new,
+    );

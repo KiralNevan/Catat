@@ -81,6 +81,9 @@ class LocalEdgeClient implements EdgeClient {
   @override
   Future<void> pushCategoryEdits(List<RemoteCategoryEdit> edits) async {}
 
+  @override
+  Future<void> pushWalletEdits(List<RemoteWalletEdit> edits) async {}
+
   static final DateTime _stamp = DateTime.utc(2026, 1, 1);
 
   static final List<RemoteCategory> _localCategories = [

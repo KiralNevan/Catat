@@ -69,6 +69,13 @@ class SettingsScreen extends ConsumerWidget {
           subtitle: const Text('Ubah nama atau hapus kategori'),
           onTap: () => context.push('/categories'),
         ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.account_balance_wallet_outlined),
+          title: const Text('Dompet'),
+          subtitle: const Text('Kelola dompet dan saldo awal'),
+          onTap: () => context.push('/wallets'),
+        ),
         const Divider(),
         const ListTile(
           contentPadding: EdgeInsets.zero,
