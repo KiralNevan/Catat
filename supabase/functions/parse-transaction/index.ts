@@ -68,11 +68,12 @@ Deno.serve(async (req) => {
 
     let categories = userCategories;
     if (!categories || categories.length === 0) {
-      const { data: defaultCategories, error: defaultCategoryError } = await admin
-        .from("categories")
-        .select("id,name,kind")
-        .is("user_id", null)
-        .is("deleted_at", null);
+      const { data: defaultCategories, error: defaultCategoryError } =
+        await admin
+          .from("categories")
+          .select("id,name,kind")
+          .is("user_id", null)
+          .is("deleted_at", null);
       if (defaultCategoryError) throw new HttpError(500, "internal");
       categories = defaultCategories;
     }
