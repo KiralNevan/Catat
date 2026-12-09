@@ -50,7 +50,7 @@ git commit -m "feat: add LLM consent and privacy screen"
 **Files:**
 - Create: `supabase/functions/delete-account/index.ts`
 - Create: `supabase/functions/delete-account/index_test.ts`
-- Modify: `supabase/config.toml`
+- Modify: `supabase/config.jsonc`
 
 **Interfaces:**
 - Produces `POST /functions/v1/delete-account` dengan body `{ confirm: "HAPUS" }`.
@@ -86,7 +86,7 @@ deno test --allow-env --allow-net supabase/functions/delete-account
 - [ ] **Step 4: Commit**
 
 ```bash
-git add supabase/functions/delete-account supabase/config.toml
+git add supabase/functions/delete-account supabase/config.jsonc
 git commit -m "feat: add account deletion edge function"
 ```
 

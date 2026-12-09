@@ -140,7 +140,7 @@ repo/
       billing-webhook/
     tests/                              # pgTAP
     seed.sql
-    config.toml
+    config.jsonc
   shared/
     parser_cases.json                   # fixture bersama Dart + Deno
     llm_fixtures/                       # respons LLM rekaman untuk test
