@@ -25,6 +25,11 @@ export class HttpError extends Error {
 
 export function errorResponse(error: unknown, requestId: string): Response {
   if (error instanceof HttpError) {
+    console.error("http_error", {
+      requestId,
+      status: error.status,
+      code: error.code,
+    });
     return json({
       error: error.code,
       message: error.message,
