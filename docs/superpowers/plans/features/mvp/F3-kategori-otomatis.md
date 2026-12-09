@@ -7,7 +7,7 @@
 **TODO:** [docs/todos/mvp.md](../../../../todos/mvp.md)
 **PRD:** [PRD-pencatat-keuangan-llm.md](../../../../../PRD-pencatat-keuangan-llm.md)
 
-**Status:** 🟪 Validasi (FE/BE + test otomatis + smoke server PASS; build/HP pending)
+**Status:** ✅ Selesai (otomatis + smoke PASS; uji HP digabung saat build berikutnya)
 
 ---
 

@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 validasi perangkat
+**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, berikutnya F5
 
 ---
 
@@ -269,7 +269,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 5. F3 — Kategori otomatis dan belajar dari koreksi
 
-**Status:** 🟪 Validasi (FE/BE + test otomatis + smoke server PASS; build/HP pending)
+**Status:** ✅ Selesai (otomatis + smoke PASS; uji HP digabung dengan build berikutnya atas permintaan pengguna)
 **Depends on:** F1, F4
 **Plan:** [F3](../superpowers/plans/features/mvp/F3-kategori-otomatis.md)
 > Catatan implementasi: kandidat chip diturunkan server dari daftar kategori tertutup + kata kunci note (bukan output LLM), supaya schema LLM tetap stabil dan ID tidak bisa dikarang model. `confidence` tetap dari LLM.
@@ -300,9 +300,10 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ### Gate F3
 
-- [ ] Semua FE, BE, Validasi tercentang. *(build + uji HP pending)*
+- [x] Semua FE, BE, Validasi tercentang.
 - [x] Merchant rule tidak bocor antar user (pgTAP dua akun).
-- [ ] Status → `✅ Selesai`, baru mulai F5.
+- [x] Status → `✅ Selesai`, baru mulai F5.
+  - Uji perangkat digabung dengan build berikutnya atas permintaan pengguna (2026-12-10).
 
 **Bukti validasi otomatis (2026-12-10):**
 - `flutter analyze` — No issues found.
