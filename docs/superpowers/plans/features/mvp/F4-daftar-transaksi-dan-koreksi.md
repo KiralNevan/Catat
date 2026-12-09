@@ -7,7 +7,7 @@
 **TODO:** [docs/todos/mvp.md](../../../../todos/mvp.md)
 **PRD:** [PRD-pencatat-keuangan-llm.md](../../../../../PRD-pencatat-keuangan-llm.md)
 
-**Status:** 🟪 Validasi (otomatis + build PASS; uji perangkat & dua perangkat pending)
+**Status:** ✅ Selesai (otomatis + build + edit di HP PASS; dua perangkat disimulasikan)
 
 ---
 

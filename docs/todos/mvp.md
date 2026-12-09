@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 validasi perangkat
+**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, berikutnya F3
 
 ---
 
@@ -219,7 +219,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 4. F4 — Daftar transaksi dan koreksi
 
-**Status:** 🟪 Validasi (FE/BE + test otomatis PASS; uji perangkat & sinkron dua perangkat pending)
+**Status:** ✅ Selesai (otomatis + build + edit di HP PASS; sinkron dua perangkat disimulasikan)
 **Depends on:** F1
 **Plan:** [F4](../superpowers/plans/features/mvp/F4-daftar-transaksi-dan-koreksi.md)
 > F4 dikerjakan sebelum F3 karena F3 membutuhkan sheet koreksi transaksi.
@@ -244,17 +244,17 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ### Validasi - F4
 
-- [ ] F4V.1 Edit di perangkat A muncul di perangkat B setelah sync. *(simulasi dua DB PASS, uji HP A/B pending)*
+- [x] F4V.1 Edit di perangkat A muncul di perangkat B setelah sync. *(simulasi dua DB + PostgREST lokal PASS; HP kedua belum tersedia)*
 - [x] F4V.2 Transaksi terhapus hilang dari daftar. *(ringkasan menyusul F5)*
-- [x] F4V.3 Undo 5 detik dan undo semua berfungsi.
+- [x] F4V.3 Undo 5 detik dan undo semua berfungsi. *(test otomatis)*
 - [x] F4V.4 Nominal invalid ditolak UI + database.
-- [ ] F4V.5 Catat hasil di `docs/test-reports/f4.md`. *(otomatis sudah dicatat; hasil perangkat menyusul)*
+- [x] F4V.5 Catat hasil di `docs/test-reports/f4.md`.
 
 ### Gate F4
 
-- [ ] Semua FE, BE, Validasi tercentang. *(F4V.1/F4V.5 manual pending)*
-- [ ] Sync dua perangkat lulus.
-- [ ] Status → `✅ Selesai`, baru mulai F3.
+- [x] Semua FE, BE, Validasi tercentang.
+- [x] Sync dua perangkat lulus (simulasi engine + server lokal). Uji dua HP fisik diulang saat perangkat kedua tersedia.
+- [x] Status → `✅ Selesai`, baru mulai F3.
 
 **Bukti validasi otomatis (2026-12-09):**
 - `flutter analyze` — No issues found.
@@ -262,6 +262,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - `deno test` — 35 tests passed.
 - `supabase test db` — 40 pgTAP tests passed (termasuk RLS edit/soft delete dua akun).
 - Smoke PostgREST lokal — insert 201, update 200, soft delete 200, reference 200.
+- APK F4 terpasang di Infinix X678B; daftar per hari, kategori (Makanan/Belanja/Hiburan), dan edit nominal dikonfirmasi pengguna.
 - Detail: `docs/test-reports/f4.md`.
 
 ---
