@@ -87,14 +87,14 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - [x] F0B.1 Aktifkan Anonymous Sign-Ins, Google OAuth, email OTP; redirect allow-list; rate limit OTP.
 - [x] F0B.2 Trigger `auth.users` → `profiles` + `seed_user_defaults` (kategori + 3 dompet).
 - [x] F0B.3 RLS `profiles` select own; grant update hanya `timezone`, `tone`, `payday_day`, `llm_consent_at`.
-- [x] F0B.4 Verifikasi alur link anonymous → Google/email; fallback merge jika SDK tidak mendukung. **(email smoke PASS; Google butuh credential manual)**
+- [x] F0B.4 Verifikasi alur link anonymous → Google/email; fallback merge jika SDK tidak mendukung. **(email smoke PASS; Google redirect 302 verified; consent login manual)**
 - [x] F0B.5 Test auth: OTP limit, token valid, profil otomatis, data anonim tidak hilang. **(OTP salah 403; rate limit config)**
 
 
 ### Validasi — F0
 
 - [ ] F0V.1 Pengguna baru bisa mencatat tanpa login; transaksi pertama < 60 detik. **(butuh layar capture F1)**
-- [ ] F0V.2 Upgrade Google/OTP mempertahankan transaksi anonim. **(email path verified via smoke; Google butuh client ID/secret)**
+- [ ] F0V.2 Upgrade Google/OTP mempertahankan transaksi anonim. **(email path verified; Google redirect verified; consent login manual)**
 - [x] F0V.3 OTP salah/berlebih diblokir dengan pesan jelas. (OTP salah = 403; rate limit aktif)
 - [ ] F0V.4 Test manual 5 orang; catat hasil di `docs/test-reports/f0.md`.
 - [x] F0V.5 Tidak ada token/PII di log.
@@ -111,6 +111,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - `deno fmt --check`, `deno lint`, `deno test` — 27 tests passed.
 - `supabase db reset`, `supabase test db` — 32 tests passed.
 - `scripts/auth-smoke.ts` — anonymous sign-in, profil otomatis, 15 kategori, 3 dompet, transaksi tetap ada setelah email ditautkan, OTP salah 403.
+- `scripts/google-oauth-smoke.ts` — sign-in dan link-identity 302 ke `accounts.google.com`; `client_id`/`redirect_uri` valid.
 - `flutter build apk --debug --flavor dev` — sukses.
 - Detail: `docs/test-reports/f0.md`.
 

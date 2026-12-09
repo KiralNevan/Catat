@@ -51,4 +51,14 @@ Di dashboard Supabase:
 3. Selesaikan login di browser.
 4. Kembali ke app; cek `profiles` dan transaksi masih memakai `user_id` yang sama.
 
+Verifikasi provider tanpa login akun:
+
+```bash
+$line = (supabase status -o env | Select-String '^ANON_KEY=').Line
+$env:SUPABASE_ANON_KEY = $line.Substring($line.IndexOf('=') + 1).Trim('"')
+deno run --allow-env --allow-net scripts/google-oauth-smoke.ts
+```
+
+Script ini memastikan sign-in dan link-identity menghasilkan redirect ke `accounts.google.com` dengan `client_id`/`redirect_uri` benar. Konsen login Google tetap perlu dilakukan manual di browser.
+
 Catatan: Google OAuth end-to-end hanya bisa diuji setelah Client ID/Secret asli terpasang. Tanpa itu, tombol Google akan menampilkan pesan konfigurasi.
