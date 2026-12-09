@@ -9,7 +9,11 @@ export type CategoryRow = {
   kind: string;
   sort_order?: number;
 };
-export type WalletRow = { id: string; name: string };
+export type WalletRow = {
+  id: string;
+  name: string;
+  is_default?: boolean;
+};
 
 export type NewTransaction = {
   item_index: number;
@@ -33,6 +37,8 @@ export type BuildInput = {
   now: string;
   source?: TransactionSource;
   forcedCategoryIds?: (string | null)[];
+  forcedWalletIds?: (string | null)[];
+  defaultWalletId?: string | null;
 };
 
 export type BuildResult = {
@@ -74,7 +80,9 @@ export function buildItems(input: BuildInput): BuildResult {
       }
     }
 
-    let walletId = llmItem?.wallet_id ?? null;
+    let walletId = input.forcedWalletIds?.[index] ??
+      llmItem?.wallet_id ??
+      null;
     if (walletId !== null) {
       const wallet = input.wallets.find((candidate) =>
         candidate.id === walletId
@@ -83,6 +91,12 @@ export function buildItems(input: BuildInput): BuildResult {
         walletId = null;
         warnings.add("wallet_rejected");
       }
+    }
+    if (walletId === null && input.defaultWalletId) {
+      const fallback = input.wallets.find((candidate) =>
+        candidate.id === input.defaultWalletId
+      );
+      if (fallback) walletId = fallback.id;
     }
 
     const note = (llmItem?.note?.trim() ||

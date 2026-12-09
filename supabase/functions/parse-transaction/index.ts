@@ -10,6 +10,7 @@ import {
   matchCategoryDetailed,
   suggestCategoryCandidates,
 } from "../_shared/category_matcher.ts";
+import { matchWallet } from "../_shared/wallet_matcher.ts";
 import { callParseLlmWithUsage, type LlmInvocation } from "../_shared/llm.ts";
 import { toLlmRequestRecord } from "../_shared/llm_log.ts";
 import { extractAmounts, splitCaptureSegments } from "../_shared/parser.ts";
@@ -82,7 +83,7 @@ Deno.serve(async (req) => {
 
     const { data: wallets, error: walletError } = await admin
       .from("wallets")
-      .select("id,name")
+      .select("id,name,is_default")
       .eq("user_id", user.id)
       .is("deleted_at", null);
     if (walletError) throw new HttpError(500, "internal");
@@ -103,6 +104,16 @@ Deno.serve(async (req) => {
     const forcedCategoryIds = amounts.map((_, index) =>
       matches[index]?.categoryId ?? null
     );
+    const walletMatches = segments.map((segment) =>
+      matchWallet(segment, walletRows)
+    );
+    const forcedWalletIds = amounts.map((_, index) =>
+      walletMatches[index] ?? null
+    );
+    const defaultWalletId = walletRows.find((wallet) =>
+      wallet.is_default
+    )?.id ??
+      null;
     const allMatched = forcedCategoryIds.every((id) => id !== null);
 
     let llm: LlmParseResult | null = null;
@@ -141,6 +152,8 @@ Deno.serve(async (req) => {
       now: body.now,
       source: body.source,
       forcedCategoryIds,
+      forcedWalletIds,
+      defaultWalletId,
     });
 
     const rows = built.items.map((item) => ({

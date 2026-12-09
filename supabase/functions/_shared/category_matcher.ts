@@ -164,6 +164,9 @@ export const BUILT_IN_KEYWORDS: Record<string, string> = {
   bioskop: "Hiburan",
   game: "Hiburan",
   gaji: "Gaji",
+  gajian: "Gaji",
   freelance: "Freelance",
   bonus: "Gaji",
+  "dapat transferan": "Gaji",
+  "terima transfer": "Gaji",
 };

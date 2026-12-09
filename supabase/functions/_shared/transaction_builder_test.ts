@@ -11,7 +11,12 @@ const categories = [
   { id: "22222222-2222-4222-8222-222222222222", name: "Gaji", kind: "income" },
 ];
 const wallets = [
-  { id: "33333333-3333-4333-8333-333333333333", name: "Tunai" },
+  {
+    id: "33333333-3333-4333-8333-333333333333",
+    name: "Tunai",
+    is_default: true,
+  },
+  { id: "44444444-4444-4444-8444-444444444444", name: "E-wallet" },
 ];
 const now = "2026-12-09T12:00:00+07:00";
 
@@ -176,6 +181,37 @@ Deno.test("buildItems memakai kind income dari rule", () => {
 
   assertEquals(result.items[0].kind, "income");
   assertEquals(result.items[0].category_id, categories[1].id);
+});
+
+Deno.test("buildItems memakai wallet dari sinyal teks", () => {
+  const result = buildItems({
+    text: "pakai gopay makan 25rb",
+    segments: ["pakai gopay makan 25rb"],
+    amounts: [{ value: 25000, start: 0, end: 21, raw: "25rb" }],
+    llm: llm([item({ wallet_id: null })]),
+    categories,
+    wallets,
+    now,
+    forcedWalletIds: [wallets[1].id],
+    defaultWalletId: wallets[0].id,
+  });
+
+  assertEquals(result.items[0].wallet_id, wallets[1].id);
+});
+
+Deno.test("buildItems memakai default wallet tanpa sinyal", () => {
+  const result = buildItems({
+    text: "makan 25rb",
+    segments: ["makan 25rb"],
+    amounts: [{ value: 25000, start: 0, end: 10, raw: "25rb" }],
+    llm: llm([item({ wallet_id: null })]),
+    categories,
+    wallets,
+    now,
+    defaultWalletId: wallets[0].id,
+  });
+
+  assertEquals(result.items[0].wallet_id, wallets[0].id);
 });
 
 Deno.test("buildItems mengganti tanggal masa depan lebih dari 1 hari", () => {
