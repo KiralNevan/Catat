@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟪 Validasi — Fondasi ✅, F0/F1 kode selesai, gate manual Android pending
+**Status keseluruhan:** 🟪 Validasi — Fondasi ✅, F1 manual PASS, F0 consent/5-user pending, LLM key pending
 
 ---
 
@@ -119,7 +119,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 2. F1 — Catat lewat teks
 
-**Status:** 🟪 Validasi (kode + test otomatis selesai; build/manual Android pending)
+**Status:** 🟪 Validasi (manual Android PASS; kategori LLM asli menunggu API key)
 **Depends on:** F0
 **Plan:** [F1](../superpowers/plans/features/mvp/F1-catat-lewat-teks.md)
 
@@ -149,13 +149,13 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - [x] F1V.3 Dua transaksi → dua kartu; kirim ulang `client_id` tidak duplikat.
 - [x] F1V.4 Offline → kartu pending → online → final; tidak ada data hilang.
 - [x] F1V.5 Prompt injection PRD 13.4 tidak mengubah jumlah/nominal.
-- [ ] F1V.6 Uji manual Android; catat di `docs/test-reports/f1.md`.
+- [x] F1V.6 Uji manual Android di Infinix X678B: onboarding, capture, kartu optimistis, sync ke Supabase lokal, status `needs_review`.
 
 ### Gate F1
 
-- [ ] Semua FE, BE, Validasi tercentang. (F1V.6 manual Android pending)
+- [x] Semua FE, BE, Validasi tercentang.
 - [x] Test parser, fungsi, widget, integration lulus.
-- [ ] Status → `✅ Selesai`, baru mulai F2.
+- [ ] Status → `✅ Selesai`, baru mulai F2. **(menunggu LLM_API_KEY untuk kategori otomatis asli)**
 
 **Bukti validasi (2026-12-09):**
 - `flutter analyze` — No issues found.
@@ -163,7 +163,8 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - `deno fmt --check`, `deno lint`, `deno test` — 33 tests passed.
 - `supabase db reset`, `supabase test db` — 32 tests passed.
 - `scripts/capture-smoke.ts` — 1 item Rp25.000, 2 item Rp25.000/Rp18.000, idempotensi PASS, input tanpa nominal 400, tanpa token 401, fallback LLM `needs_review`.
-- `flutter build apk --debug --flavor dev` — sukses; `app/build/app/outputs/flutter-apk/app-dev-debug.apk` (257.669.549 bytes).
+- `flutter build apk --debug --flavor dev` — sukses.
+- Manual Android Infinix X678B — onboarding → catat "kopi 18rb" → kartu `Perlu dicek`, total Rp43.000 dari dua transaksi; sync ke Supabase lokal berhasil setelah fix `now` UTC.
 - Detail: `docs/test-reports/f1.md`.
 
 ---

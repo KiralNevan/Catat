@@ -7,7 +7,7 @@
 **TODO:** [docs/todos/mvp.md](../../../../todos/mvp.md)
 **PRD:** [PRD-pencatat-keuangan-llm.md](../../../../../PRD-pencatat-keuangan-llm.md)
 
-**Status:** 🟪 Validasi (kode + test otomatis selesai; manual Android pending)
+**Status:** 🟪 Validasi (manual Android PASS; kategori LLM asli menunggu API key)
 
 ---
 
