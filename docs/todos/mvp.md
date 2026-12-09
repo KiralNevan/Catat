@@ -1,0 +1,506 @@
+# TODO MVP — Fondasi + F0–F8, F15, F18
+
+**Aturan:** kerjakan satu fitur sampai gate `✅ Selesai`, baru lanjut fitur berikutnya. Urutan per fitur: **FE → BE → Validasi**.
+
+**Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
+**Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
+
+**Status keseluruhan:** ⬜ Belum mulai
+
+---
+
+## 0. Fondasi (wajib, pengecualian urutan)
+
+**Status:** 🟨 FE (0F.1–0F.7 selesai; 0B dan validasi backend belum)
+**Depends on:** —
+**Plan:** [Task 0.1–0.9](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md#fase-0--fondasi)
+
+Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan berurutan; validasi dilakukan setelah keduanya siap.
+
+### FE — Fondasi klien
+
+- [x] 0F.1 Scaffold Flutter `app/`, flavor `dev`/`staging`/`prod`, `env.dart`, `branding.dart`.
+- [x] 0F.2 Design token + tema terang/gelap + komponen `MoneyText`, `TransactionCard`, `StatusChip`, `PrimaryButton`.
+- [x] 0F.3 Drift database + tabel `transactions`, `wallets`, `categories`, `pending_captures`, `sync_meta`, `sync_outbox` + DAO.
+- [x] 0F.4 Sync engine skeleton + outbox + fake `EdgeClient`; test offline/pending.
+- [x] 0F.5 Parser Dart + `shared/parser_cases.json`; test semua kasus PRD 13.3.
+- [x] 0F.6 Router/shell + Sentry/PostHog hooks + event sanitization.
+- [x] 0F.7 `flutter analyze` dan `flutter test` hijau; build APK debug `dev` sukses.
+
+### BE — Fondasi server
+
+- [ ] 0B.1 `supabase init`, config lokal, env contoh, `.gitignore` aman.
+- [ ] 0B.2 Migrasi `20261209000100_init.sql`: semua tabel MVP + index + trigger `updated_at`.
+- [ ] 0B.3 Seed kategori global **di migrasi** (bukan hanya `seed.sql`).
+- [ ] 0B.4 Migrasi RLS + `handle_new_user` + `seed_user_defaults` + `consume_quota` + trigger kepemilikan.
+- [ ] 0B.5 Parser TypeScript + test fixture yang sama dengan Dart.
+- [ ] 0B.6 `_shared/llm.ts`, prompt, schema Zod, retry/timeout, logging metadata.
+- [ ] 0B.7 CI GitHub Actions: Flutter, Deno, Supabase reset + pgTAP.
+- [ ] 0B.8 `supabase db reset`, `supabase test db`, `deno test` hijau.
+
+### Validasi — Fondasi
+
+- [x] 0V.1 `flutter analyze`, `flutter test`, `dart run build_runner build --delete-conflicting-outputs`.
+- [ ] 0V.2 `deno fmt --check`, `deno lint`, `deno test`.
+- [ ] 0V.3 `supabase db reset` + `supabase test db`; RLS dua akun dasar lulus.
+- [x] 0V.4 Build APK debug berhasil; tidak ada secret di repo/APK.
+- [x] 0V.5 Catat versi Flutter/Deno/Supabase di `docs/test-reports/foundation.md`.
+
+### Gate Fondasi
+
+- [ ] Semua checkbox FE, BE, Validasi tercentang.
+- [ ] CI PR hijau.
+- [ ] Tidak ada blocker.
+- [ ] Status → `✅ Selesai`, baru mulai F0.
+
+**Bukti validasi (2026-12-09):**
+- `flutter analyze` — No issues found.
+- `flutter test` — 46 tests passed.
+- `dart run build_runner build` — 110 outputs, sukses.
+- `flutter build apk --debug --flavor dev --dart-define-from-file=env/dev.json` — sukses; `app/build/app/outputs/flutter-apk/app-dev-debug.apk` (179.505.758 bytes).
+- Detail: `docs/test-reports/foundation.md`.
+
+---
+
+## 1. F0 — Onboarding dan akun
+
+**Status:** ⬜ Belum mulai
+**Depends on:** Fondasi
+**Plan:** [F0](../superpowers/plans/features/mvp/F0-onboarding-dan-akun.md)
+
+### FE — Onboarding
+
+- [ ] F0F.1 Tiga halaman onboarding + contoh yang bisa ditap ("makan siang 25rb").
+- [ ] F0F.2 Session anonim: bootstrap profil, retry jika trigger terlambat, state loading/error.
+- [ ] F0F.3 Pemilih nada (`serius`/`santai`/`galak`) + jam pengingat; simpan lokal & profil.
+- [ ] F0F.4 Sheet upgrade akun (Google + email OTP) setelah transaksi ke-3; opsi "Nanti".
+- [ ] F0F.5 Layar Profil dasar + tombol keluar.
+- [ ] F0F.6 Widget/unit test onboarding; test data tetap ada setelah upgrade (fake auth).
+- [ ] F0F.7 Event analitik `onboarding_started/completed`, `anonymous_upgraded` tanpa PII.
+
+### BE — Auth dan seed
+
+- [ ] F0B.1 Aktifkan Anonymous Sign-Ins, Google OAuth, email OTP; redirect allow-list; rate limit OTP.
+- [ ] F0B.2 Trigger `auth.users` → `profiles` + `seed_user_defaults` (kategori + 3 dompet).
+- [ ] F0B.3 RLS `profiles` select own; grant update hanya `timezone`, `tone`, `payday_day`, `llm_consent_at`.
+- [ ] F0B.4 Verifikasi alur link anonymous → Google/email; fallback merge jika SDK tidak mendukung.
+- [ ] F0B.5 Test auth: OTP limit, token valid, profil otomatis, data anonim tidak hilang.
+
+### Validasi — F0
+
+- [ ] F0V.1 Pengguna baru bisa mencatat tanpa login; transaksi pertama < 60 detik.
+- [ ] F0V.2 Upgrade Google/OTP mempertahankan transaksi anonim.
+- [ ] F0V.3 OTP salah/berlebih diblokir dengan pesan jelas.
+- [ ] F0V.4 Test manual 5 orang; catat hasil di `docs/test-reports/f0.md`.
+- [ ] F0V.5 Tidak ada token/PII di log.
+
+### Gate F0
+
+- [ ] Semua FE, BE, Validasi tercentang.
+- [ ] Test auth + RLS profil lulus.
+- [ ] Status → `✅ Selesai`, baru mulai F1.
+
+---
+
+## 2. F1 — Catat lewat teks
+
+**Status:** ⬜ Belum mulai
+**Depends on:** F0
+**Plan:** [F1](../superpowers/plans/features/mvp/F1-catat-lewat-teks.md)
+
+### FE — Capture
+
+- [ ] F1F.1 Layar Catat: input multiline 500 karakter, tombol kirim, placeholder mic/kamera.
+- [ ] F1F.2 `CaptureController` state machine: idle → parsing → saved/needs_review/failed.
+- [ ] F1F.3 Kartu optimistis "Memproses…" + simpan `PendingCapture` & baris lokal sebelum API.
+- [ ] F1F.4 Parser lokal untuk preview nominal + validasi 0/negatif/terlalu besar.
+- [ ] F1F.5 Daftar kartu hari ini + auto-scroll + status chip.
+- [ ] F1F.6 Error/offline state + tombol retry + banner `llm_unavailable`.
+- [ ] F1F.7 Widget test: kirim kosong, 500+ karakter, satu & dua nominal, API gagal.
+
+### BE — `parse-transaction`
+
+- [ ] F1B.1 Zod request (`client_id`, `text`, `now`), auth JWT, quota (`limitFor`), error code.
+- [ ] F1B.2 Parser TS + `buildItems` + rekonsiliasi nominal; LLM tanpa field `amount`.
+- [ ] F1B.3 Daftar kategori/dompet tertutup; ID di luar daftar → null.
+- [ ] F1B.4 Insert idempoten `on conflict (user_id, client_id, item_index) do nothing`; balikan item existing.
+- [ ] F1B.5 Fallback LLM gagal → `needs_review`, bukan kehilangan data.
+- [ ] F1B.6 Test: 1/2 transaksi, idempotensi, 400/401/429, injection, nominal LLM berbeda.
+
+### Validasi — F1
+
+- [ ] F1V.1 Semua kasus `shared/parser_cases.json` lulus di Dart & Deno.
+- [ ] F1V.2 "makan siang 25rb" → Rp25.000 kategori Makanan.
+- [ ] F1V.3 Dua transaksi → dua kartu; kirim ulang `client_id` tidak duplikat.
+- [ ] F1V.4 Offline → kartu pending → online → final; tidak ada data hilang.
+- [ ] F1V.5 Prompt injection PRD 13.4 tidak mengubah jumlah/nominal.
+- [ ] F1V.6 Uji manual Android; catat di `docs/test-reports/f1.md`.
+
+### Gate F1
+
+- [ ] Semua FE, BE, Validasi tercentang.
+- [ ] Test parser, fungsi, widget, integration lulus.
+- [ ] Status → `✅ Selesai`, baru mulai F2.
+
+---
+
+## 3. F2 — Catat lewat suara
+
+**Status:** ⬜ Belum mulai
+**Depends on:** F1
+**Plan:** [F2](../superpowers/plans/features/mvp/F2-catat-lewat-suara.md)
+
+### FE — Voice
+
+- [ ] F2F.1 `SpeechService` (locale `id_ID`, partial result, stop/cancel) + permission flow.
+- [ ] F2F.2 Sheet mic: tekan-tahan, transkrip live, level suara, tombol batal.
+- [ ] F2F.3 Transkrip masuk ke input (bisa diedit), tidak langsung dikirim.
+- [ ] F2F.4 Error state: izin ditolak, tanpa mikrofon, hasil kosong, timeout.
+- [ ] F2F.5 Test dengan fake plugin.
+
+### BE — Voice path
+
+- [ ] F2B.1 Pastikan transkrip memakai pipeline F1 dan `source='voice'`.
+- [ ] F2B.2 Tidak ada endpoint upload audio; audio tidak disimpan/dilog.
+- [ ] F2B.3 Test bahwa teks hasil suara melewati parser & validasi yang sama.
+
+### Validasi — F2
+
+- [ ] F2V.1 "ojol delapan belas ribu" → nominal 18000.
+- [ ] F2V.2 Transkrip selalu tampil dan bisa diedit sebelum kirim.
+- [ ] F2V.3 Audio tidak tersimpan di perangkat/server/log.
+- [ ] F2V.4 Uji izin mikrofon di 2 perangkat Android.
+- [ ] F2V.5 Catat hasil di `docs/test-reports/f2.md`.
+
+### Gate F2
+
+- [ ] Semua FE, BE, Validasi tercentang.
+- [ ] Tidak ada crash saat izin ditolak.
+- [ ] Status → `✅ Selesai`, baru mulai F4.
+
+---
+
+## 4. F4 — Daftar transaksi dan koreksi
+
+**Status:** ⬜ Belum mulai
+**Depends on:** F1
+**Plan:** [F4](../superpowers/plans/features/mvp/F4-daftar-transaksi-dan-koreksi.md)
+> F4 dikerjakan sebelum F3 karena F3 membutuhkan sheet koreksi transaksi.
+
+### FE — List & edit
+
+- [ ] F4F.1 Daftar transaksi per hari + total harian + urutan terbaru.
+- [ ] F4F.2 Sheet edit: nominal, kategori, dompet, tanggal, catatan, hapus.
+- [ ] F4F.3 Format nominal ribuan + validasi > 0; date picker.
+- [ ] F4F.4 Hapus dengan undo 5 detik + "Urungkan semua" per `client_id`.
+- [ ] F4F.5 Empty state + 200 item scroll test.
+- [ ] F4F.6 Widget/unit test edit, delete, undo.
+
+### BE — Sync & RLS
+
+- [ ] F4B.1 Verifikasi RLS `transactions` (select/insert/update/soft delete) dua akun.
+- [ ] F4B.2 Push edit + soft delete; `updated_at` dari trigger server.
+- [ ] F4B.3 Pull `updated_at > last_sync`, paginasi 500, hapus lokal untuk `deleted_at`.
+- [ ] F4B.4 Konflik LWW; jangan hapus baris pending lokal.
+- [ ] F4B.5 Test conflict dua perangkat + soft delete.
+
+### Validasi — F4
+
+- [ ] F4V.1 Edit di perangkat A muncul di perangkat B setelah sync.
+- [ ] F4V.2 Transaksi terhapus hilang dari daftar & ringkasan.
+- [ ] F4V.3 Undo 5 detik dan undo semua berfungsi.
+- [ ] F4V.4 Nominal invalid ditolak UI + database.
+- [ ] F4V.5 Catat hasil di `docs/test-reports/f4.md`.
+
+### Gate F4
+
+- [ ] Semua FE, BE, Validasi tercentang.
+- [ ] Sync dua perangkat lulus.
+- [ ] Status → `✅ Selesai`, baru mulai F3.
+
+---
+
+## 5. F3 — Kategori otomatis dan belajar dari koreksi
+
+**Status:** ⬜ Belum mulai
+**Depends on:** F1, F4
+**Plan:** [F3](../superpowers/plans/features/mvp/F3-kategori-otomatis.md)
+
+### FE — Category intelligence
+
+- [ ] F3F.1 Category picker di sheet edit; daftar expense/income sesuai jenis.
+- [ ] F3F.2 Prompt "Selalu untuk 'Indomaret'?" setelah koreksi; simpan pending rule offline.
+- [ ] F3F.3 Local matcher (normalisasi token, longest match, bukan substring liar).
+- [ ] F3F.4 Chip kategori untuk `needs_review` (maks. 3 kandidat).
+- [ ] F3F.5 Test: koreksi → rule → capture berikutnya; pattern invalid ditolak.
+
+### BE — Merchant rules
+
+- [ ] F3B.1 Tabel `merchant_rules` + RLS + primary key `(user_id, pattern)`.
+- [ ] F3B.2 Server matcher + kamus bawaan; jika semua nominal punya rule, lewati LLM.
+- [ ] F3B.3 LLM mengembalikan `confidence` + kandidat; ID hanya dari daftar tertutup.
+- [ ] F3B.4 Validasi pattern 2–40 karakter; jangan menyusun SQL dari pattern.
+- [ ] F3B.5 Test rule hit/miss, pattern injection, case-insensitive, dua user.
+
+### Validasi — F3
+
+- [ ] F3V.1 Setelah satu "selalu", transaksi berikutnya langsung benar tanpa LLM.
+- [ ] F3V.2 Kategori default lengkap; user bisa edit/hapus.
+- [ ] F3V.3 Koreksi tidak pernah mengubah nominal.
+- [ ] F3V.4 Prompt injection di teks kategori tidak mengubah perilaku.
+- [ ] F3V.5 Catat hasil di `docs/test-reports/f3.md`.
+
+### Gate F3
+
+- [ ] Semua FE, BE, Validasi tercentang.
+- [ ] Merchant rule tidak bocor antar user.
+- [ ] Status → `✅ Selesai`, baru mulai F5.
+
+---
+
+## 6. F5 — Ringkasan bulanan
+
+**Status:** ⬜ Belum mulai
+**Depends on:** F3, F4
+**Plan:** [F5](../superpowers/plans/features/mvp/F5-ringkasan-bulanan.md)
+
+### FE — Summary
+
+- [ ] F5F.1 Layar Ringkasan: pemasukan, pengeluaran, sisa, pemilih bulan.
+- [ ] F5F.2 Grafik batang horizontal per kategori (`fl_chart`) + top 5 pengeluaran.
+- [ ] F5F.3 Helper `monthRange` dengan timezone + `paydayDay`; inject clock.
+- [ ] F5F.4 Empty state + loading/error.
+- [ ] F5F.5 Test total = jumlah kartu, bulan kosong, top 5, payday.
+
+### BE — Data & konsistensi
+
+- [ ] F5B.1 Pastikan `profiles.timezone`/`payday_day` tersinkron dan dipakai.
+- [ ] F5B.2 Tidak ada endpoint ringkasan baru; semua dihitung lokal.
+- [ ] F5B.3 Test batas bulan WIB (23.59 / 00.01) dan transaksi lintas bulan.
+- [ ] F5B.4 Test properti: 100 transaksi acak, total selalu sama.
+
+### Validasi — F5
+
+- [ ] F5V.1 Total ringkasan = jumlah kartu pada periode sama.
+- [ ] F5V.2 Bekerja offline.
+- [ ] F5V.3 Payday dan timezone benar.
+- [ ] F5V.4 Uji manual dengan data 1 bulan; catat di `docs/test-reports/f5.md`.
+
+### Gate F5
+
+- [ ] Semua FE, BE, Validasi tercentang.
+- [ ] Tidak ada selisih angka.
+- [ ] Status → `✅ Selesai`, baru mulai F8.
+
+---
+
+## 7. F8 — Dompet dan pemasukan
+
+**Status:** ⬜ Belum mulai
+**Depends on:** F1, F4
+**Plan:** [F8](../superpowers/plans/features/mvp/F8-dompet-dan-pemasukan.md)
+
+### FE — Wallets & income
+
+- [ ] F8F.1 Daftar dompet + tambah/ganti nama/hapus + set default.
+- [ ] F8F.2 Dompet awal: Tunai, E-wallet, Rekening bank.
+- [ ] F8F.3 Capture pemasukan ("gajian 5jt") + label income.
+- [ ] F8F.4 Pilihan dompet di capture/edit; default jika tidak disebut.
+- [ ] F8F.5 Saldo dompet lokal (opening + income - expense), tampilkan negatif dengan warning.
+- [ ] F8F.6 Test CRUD, default, saldo, income.
+
+### BE — Wallet rules
+
+- [ ] F8B.1 Verifikasi tabel `wallets` + RLS + unique default parsial.
+- [ ] F8B.2 Trigger validasi `wallet_id`/`category_id` milik user + kind kategori cocok.
+- [ ] F8B.3 LLM diberi daftar dompet & kategori income; `wallet_id` hanya dari daftar.
+- [ ] F8B.4 Test dua user: referensi wallet/category lintas user ditolak.
+- [ ] F8B.5 Test income & inferensi dompet.
+
+### Validasi — F8
+
+- [ ] F8V.1 Transaksi tanpa dompet masuk default.
+- [ ] F8V.2 Saldo benar dan offline.
+- [ ] F8V.3 "pakai gopay" / "tunai" memilih dompet yang benar.
+- [ ] F8V.4 Referensi lintas user ditolak database.
+- [ ] F8V.5 Catat hasil di `docs/test-reports/f8.md`.
+
+### Gate F8
+
+- [ ] Semua FE, BE, Validasi tercentang.
+- [ ] Tidak ada kebocoran dompet antar user.
+- [ ] Status → `✅ Selesai`, baru mulai F15.
+
+---
+
+## 8. F15 — Kunci aplikasi: PIN & biometrik
+
+**Status:** ⬜ Belum mulai
+**Depends on:** F0
+**Plan:** [F15](../superpowers/plans/features/mvp/F15-kunci-aplikasi.md)
+
+### FE — App lock
+
+- [ ] F15F.1 Setup PIN 6 digit + hashing PBKDF2 + secure storage (bukan plaintext).
+- [ ] F15F.2 Lock screen + biometrik + fallback PIN.
+- [ ] F15F.3 Lifecycle lock setelah 30 detik background (bisa diatur).
+- [ ] F15F.4 `FLAG_SECURE` di layar sensitif + app switcher.
+- [ ] F15F.5 Batas percobaan PIN + jeda.
+- [ ] F15F.6 Test hashing, lifecycle, fallback, flag.
+
+### BE — Tidak ada backend baru
+
+- [ ] F15B.1 Pastikan PIN/token tidak pernah dikirim ke server.
+- [ ] F15B.2 Pastikan tidak ada PIN di log/analytics.
+- [ ] F15B.3 Cek token sesi tetap di secure storage.
+
+### Validasi — F15
+
+- [ ] F15V.1 Lock setelah 30 detik; tidak lock jika < 30 detik.
+- [ ] F15V.2 Biometrik gagal → PIN; PIN salah 5x → jeda.
+- [ ] F15V.3 Screenshot layar sensitif diblokir.
+- [ ] F15V.4 Uji manual di 2 perangkat; catat di `docs/test-reports/f15.md`.
+
+### Gate F15
+
+- [ ] Semua FE, BE, Validasi tercentang.
+- [ ] Tidak ada PIN plaintext.
+- [ ] Status → `✅ Selesai`, baru mulai F6.
+
+---
+
+## 9. F6 — Widget dan shortcut
+
+**Status:** ⬜ Belum mulai
+**Depends on:** F1, F15
+**Plan:** [F6](../superpowers/plans/features/mvp/F6-widget-dan-shortcut.md)
+
+### FE — Widget & deep link
+
+- [ ] F6F.1 Deep link `catat://capture` dan `?mode=voice`; cold/warm start.
+- [ ] F6F.2 Widget Android: layout, provider, tombol "Catat…" + mic.
+- [ ] F6F.3 Update widget total harian hanya jika setting privasi aktif.
+- [ ] F6F.4 Widget menghormati app lock (tidak menampilkan data).
+- [ ] F6F.5 Test deep link + privacy service.
+
+### BE — Tidak ada backend baru
+
+- [ ] F6B.1 Pastikan widget tidak memuat data sensitif default.
+- [ ] F6B.2 Pastikan tidak ada endpoint baru/token di widget.
+- [ ] F6B.3 Cek update widget tidak memanggil server.
+
+### Validasi — F6
+
+- [ ] F6V.1 Dari home screen ke mic aktif maksimal 2 tap.
+- [ ] F6V.2 Widget tidak menampilkan nominal saat lock/privasi off.
+- [ ] F6V.3 Widget bertahan setelah reboot.
+- [ ] F6V.4 Uji Android 12 & 14; catat di `docs/test-reports/f6.md`.
+
+### Gate F6
+
+- [ ] Semua FE, BE, Validasi tercentang.
+- [ ] Tidak ada kebocoran nominal di widget.
+- [ ] Status → `✅ Selesai`, baru mulai F7.
+
+---
+
+## 10. F7 — Pengingat harian
+
+**Status:** ⬜ Belum mulai
+**Depends on:** F1
+**Plan:** [F7](../superpowers/plans/features/mvp/F7-pengingat-harian.md)
+
+### FE — Notifications
+
+- [ ] F7F.1 Notification service + permission Android 13 dengan penjelasan.
+- [ ] F7F.2 Jadwal 7 hari ke depan, default 20.00, tone sesuai profil.
+- [ ] F7F.3 Cancel hari ini setelah capture; reschedule besok.
+- [ ] F7F.4 Cooldown setelah 3 hari diabaikan + tawaran matikan.
+- [ ] F7F.5 Test fake clock: skip, reschedule, cooldown.
+
+### BE — Tidak ada backend baru
+
+- [ ] F7B.1 Pastikan `tone` profil tersinkron.
+- [ ] F7B.2 Pastikan notifikasi tidak memuat nominal/teks transaksi.
+- [ ] F7B.3 Tidak ada FCM/token baru di MVP.
+
+### Validasi — F7
+
+- [ ] F7V.1 Notifikasi tidak muncul jika sudah mencatat hari itu.
+- [ ] F7V.2 Jam default & ubah jam berfungsi.
+- [ ] F7V.3 Tidak ada nominal di layar kunci.
+- [ ] F7V.4 Bisa dimatikan dari Profil.
+- [ ] F7V.5 Catat hasil di `docs/test-reports/f7.md`.
+
+### Gate F7
+
+- [ ] Semua FE, BE, Validasi tercentang.
+- [ ] Tidak ada notifikasi spam.
+- [ ] Status → `✅ Selesai`, baru mulai F18.
+
+---
+
+## 11. F18 — Hapus akun dan privasi
+
+**Status:** ⬜ Belum mulai
+**Depends on:** F0, F1
+**Plan:** [F18](../superpowers/plans/features/mvp/F18-hapus-akun-dan-privasi.md)
+
+### FE — Privacy & delete
+
+- [ ] F18F.1 Halaman privasi + sheet persetujuan LLM (bisa ditolak).
+- [ ] F18F.2 Tombol hapus akun + konfirmasi ketik "HAPUS".
+- [ ] F18F.3 Setelah sukses: tutup sesi, wipe SQLite/secure storage, restart onboarding.
+- [ ] F18F.4 Opsi ekspor sebelum hapus (placeholder V1.2, tombol disabled + copy).
+- [ ] F18F.5 Test consent, delete sukses/gagal, wipe.
+
+### BE — Delete account
+
+- [ ] F18B.1 Edge Function `delete-account`: JWT, re-auth < 10 menit, body `confirm`.
+- [ ] F18B.2 Hapus file Storage user + `auth.admin.deleteUser`; cascade semua tabel.
+- [ ] F18B.3 Test: user lain tidak terhapus; data user hilang; file hilang.
+- [ ] F18B.4 Kebijakan privasi publik + URL; sebut penyedia LLM dan retensi.
+- [ ] F18B.5 Pastikan `service_role` hanya di function.
+
+### Validasi — F18
+
+- [ ] F18V.1 Setelah hapus, tidak ada baris data user di tabel mana pun.
+- [ ] F18V.2 File Storage user terhapus.
+- [ ] F18V.3 User lain tidak terpengaruh.
+- [ ] F18V.4 Menolak consent tetap bisa mencatat lokal.
+- [ ] F18V.5 Catat hasil di `docs/test-reports/f18.md`.
+
+### Gate F18
+
+- [ ] Semua FE, BE, Validasi tercentang.
+- [ ] Uji hapus dengan akun nyata + akun kedua.
+- [ ] Status → `✅ Selesai`, baru mulai Rilis MVP.
+
+---
+
+## 12. Rilis MVP
+
+**Status:** ⬜ Belum mulai
+**Depends on:** Semua fitur MVP
+**Plan:** [Hardening MVP](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md#hardening-mvp)
+
+### Verifikasi rilis
+
+- [ ] R1 Regression semua fitur MVP (F0–F8, F15, F18).
+- [ ] R2 RLS audit dua akun + Supabase Security Advisor.
+- [ ] R3 Checklist keamanan PRD 9.6 tercentang.
+- [ ] R4 Performa: cold start < 2 dtk, 10.000 transaksi < 100 ms, scroll 200 kartu.
+- [ ] R5 Ukuran AAB wajar; build obfuscate + simbol Sentry.
+- [ ] R6 Play Console: listing, privacy URL, Data safety, content rating.
+- [ ] R7 Internal testing 5+ penguji; closed testing 12+ penguji / 14 hari (sesuai kebijakan terbaru).
+- [ ] R8 Sentry/PostHog menerima event; alert biaya LLM & 5xx.
+- [ ] R9 Backup DB + uji restore; runbook rollback/matikan LLM/rotasi kunci.
+- [ ] R10 Tidak ada crash blocker 7 hari terakhir.
+- [ ] R11 Biaya LLM < Rp3.000/pengguna aktif/bulan pada data uji.
+
+### Gate Rilis MVP
+
+- [ ] Semua R1–R11 tercentang.
+- [ ] Catatan rilis di `docs/test-reports/mvp-release.md`.
+- [ ] Status keseluruhan → `✅ MVP Selesai`.
+- [ ] Baru mulai V1.1.
