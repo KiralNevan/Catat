@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
 
 import '../db/app_database.dart';
 import 'connectivity_service.dart';
@@ -55,6 +56,9 @@ class SyncEngine {
         await db.pendingCaptureDao.deleteCapture(capture.clientId);
       } catch (error) {
         failed = true;
+        if (kDebugMode) {
+          debugPrint('pushPending failed: $error');
+        }
         final attempts = await db.pendingCaptureDao.markAttempt(
           capture.clientId,
           error.toString(),

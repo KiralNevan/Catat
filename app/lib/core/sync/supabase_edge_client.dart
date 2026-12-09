@@ -23,7 +23,7 @@ class SupabaseEdgeClient implements EdgeClient {
         body: {
           'client_id': clientId,
           'text': text,
-          'now': now.toIso8601String(),
+          'now': now.toUtc().toIso8601String(),
         },
       );
       final data = _asMap(response.data);
