@@ -1,0 +1,155 @@
+import 'package:catat/core/analytics/analytics.dart';
+import 'package:catat/core/auth/auth_service.dart';
+import 'package:catat/core/auth/profile.dart';
+import 'package:catat/core/auth/profile_repository.dart';
+import 'package:catat/core/security/secure_store.dart';
+
+class InMemorySecureStore implements SecureStore {
+  bool _onboardingDone = false;
+  int _reminderHour = 20;
+  String? _tone;
+  bool _upgradePrompted = false;
+
+  @override
+  Future<bool> onboardingDone() async => _onboardingDone;
+
+  @override
+  Future<void> setOnboardingDone(bool value) async {
+    _onboardingDone = value;
+  }
+
+  @override
+  Future<int> reminderHour() async => _reminderHour;
+
+  @override
+  Future<void> setReminderHour(int hour) async {
+    _reminderHour = hour;
+  }
+
+  @override
+  Future<String?> localTone() async => _tone;
+
+  @override
+  Future<void> setLocalTone(String? tone) async {
+    _tone = tone;
+  }
+
+  @override
+  Future<bool> upgradePrompted() async => _upgradePrompted;
+
+  @override
+  Future<void> setUpgradePrompted(bool value) async {
+    _upgradePrompted = value;
+  }
+
+  @override
+  Future<void> clear() async {
+    _onboardingDone = false;
+    _reminderHour = 20;
+    _tone = null;
+    _upgradePrompted = false;
+  }
+}
+
+class TestProfileRepository implements ProfileRepository {
+  TestProfileRepository({UserProfile? profile})
+      : profile = profile ??
+            const UserProfile(
+              id: 'fake-user',
+              plan: 'free',
+              timezone: 'Asia/Jakarta',
+              tone: ProfileTone.santai,
+            );
+
+  UserProfile profile;
+  int ensureCalls = 0;
+
+  @override
+  Future<UserProfile> ensureProfile(
+    String userId, {
+    int retries = 3,
+    Duration retryDelay = const Duration(milliseconds: 300),
+  }) async {
+    ensureCalls++;
+    return profile;
+  }
+
+  @override
+  Future<void> updatePreferences({
+    required String userId,
+    required ProfileTone tone,
+    String? timezone,
+    int? paydayDay,
+  }) async {
+    profile = profile.copyWith(tone: tone, paydayDay: paydayDay);
+  }
+}
+
+class FakeAuthService implements AuthService {
+  FakeAuthService({this.session});
+
+  AuthSession? session;
+  int anonymousCalls = 0;
+  int signOutCalls = 0;
+  String? linkedEmail;
+
+  @override
+  Future<AuthSession?> currentSession() async => session;
+
+  @override
+  Future<AuthSession> signInAnonymously() async {
+    anonymousCalls++;
+    return session ??= const AuthSession(
+      userId: 'fake-user',
+      isAnonymous: true,
+    );
+  }
+
+  @override
+  Future<void> signInWithGoogle() async {}
+
+  @override
+  Future<void> sendEmailOtp(String email) async {}
+
+  @override
+  Future<AuthSession> verifyEmailOtp(String email, String token) async {
+    return session ??= const AuthSession(
+      userId: 'fake-user',
+      isAnonymous: false,
+    );
+  }
+
+  @override
+  Future<void> linkAnonymousToGoogle() async {
+    session = AuthSession(
+      userId: session?.userId ?? 'fake-user',
+      isAnonymous: false,
+    );
+  }
+
+  @override
+  Future<void> linkAnonymousToEmail(String email) async {
+    linkedEmail = email;
+  }
+
+  @override
+  Future<void> signOut() async {
+    signOutCalls++;
+    session = null;
+  }
+}
+
+class RecordingAnalytics implements Analytics {
+  final events = <String, Map<String, Object?>>{};
+
+  @override
+  Future<void> init() async {}
+
+  @override
+  Future<void> capture(
+    String event, {
+    Map<String, Object?> properties = const {},
+  }) async {
+    events[event] = properties;
+  }
+}

@@ -1,0 +1,78 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+abstract class SecureStore {
+  Future<bool> onboardingDone();
+
+  Future<void> setOnboardingDone(bool value);
+
+  Future<int> reminderHour();
+
+  Future<void> setReminderHour(int hour);
+
+  Future<String?> localTone();
+
+  Future<void> setLocalTone(String? tone);
+
+  Future<bool> upgradePrompted();
+
+  Future<void> setUpgradePrompted(bool value);
+
+  Future<void> clear();
+}
+
+class FlutterSecureStore implements SecureStore {
+  FlutterSecureStore({FlutterSecureStorage? storage})
+      : _storage = storage ?? const FlutterSecureStorage();
+
+  final FlutterSecureStorage _storage;
+
+  static const _onboardingKey = 'onboarding_done';
+  static const _reminderKey = 'reminder_hour';
+  static const _toneKey = 'local_tone';
+  static const _upgradeKey = 'upgrade_prompted';
+
+  @override
+  Future<bool> onboardingDone() async {
+    return (await _storage.read(key: _onboardingKey)) == 'true';
+  }
+
+  @override
+  Future<void> setOnboardingDone(bool value) {
+    return _storage.write(key: _onboardingKey, value: value.toString());
+  }
+
+  @override
+  Future<int> reminderHour() async {
+    final raw = await _storage.read(key: _reminderKey);
+    final parsed = int.tryParse(raw ?? '');
+    if (parsed == null || parsed < 0 || parsed > 23) return 20;
+    return parsed;
+  }
+
+  @override
+  Future<void> setReminderHour(int hour) {
+    return _storage.write(key: _reminderKey, value: hour.toString());
+  }
+
+  @override
+  Future<String?> localTone() => _storage.read(key: _toneKey);
+
+  @override
+  Future<void> setLocalTone(String? tone) {
+    if (tone == null) return _storage.delete(key: _toneKey);
+    return _storage.write(key: _toneKey, value: tone);
+  }
+
+  @override
+  Future<bool> upgradePrompted() async {
+    return (await _storage.read(key: _upgradeKey)) == 'true';
+  }
+
+  @override
+  Future<void> setUpgradePrompted(bool value) {
+    return _storage.write(key: _upgradeKey, value: value.toString());
+  }
+
+  @override
+  Future<void> clear() => _storage.deleteAll();
+}

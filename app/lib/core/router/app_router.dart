@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../../features/capture/capture_screen.dart';
+import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/shell/main_shell.dart';
 import '../../features/summary/summary_screen.dart';
@@ -8,6 +9,10 @@ import '../../features/summary/summary_screen.dart';
 final appRouter = GoRouter(
   initialLocation: '/capture',
   routes: [
+    GoRoute(
+      path: '/onboarding',
+      builder: (context, state) => const OnboardingScreen(),
+    ),
     ShellRoute(
       builder: (context, state, child) => MainShell(child: child),
       routes: [
