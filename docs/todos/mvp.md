@@ -173,14 +173,14 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 3. F2 — Catat lewat suara
 
-**Status:** 🟪 Validasi (test otomatis PASS; build/manual mic HP pending)
+**Status:** 🟪 Validasi (otomatis + build PASS; uji mic nyata di 2 HP pending)
 **Depends on:** F1
 **Plan:** [F2](../superpowers/plans/features/mvp/F2-catat-lewat-suara.md)
 
 ### FE — Voice
 
 - [x] F2F.1 `SpeechService` (locale `id_ID`, partial result, stop/cancel) + permission flow.
-- [x] F2F.2 Sheet mic: tekan-tahan, transkrip live, level suara, tombol batal.
+- [x] F2F.2 Sheet mic: tap mic → sheet mendengarkan, transkrip live, level suara, tombol batal.
 - [x] F2F.3 Transkrip masuk ke input (bisa diedit), tidak langsung dikirim.
 - [x] F2F.4 Error state: izin ditolak, tanpa mikrofon, hasil kosong, timeout.
 - [x] F2F.5 Test dengan fake plugin.
@@ -212,7 +212,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - `ojol delapan belas ribu` → 18000 (fixture Dart + Deno).
 - Voice sheet: transkrip live, bisa diedit, izin ditolak menampilkan pesan; source `voice` diteruskan ke edge.
 - Audio tidak pernah diunggah/disimpan aplikasi; STT memakai layanan bawaan perangkat.
-- Build APK debug `dev` — menunggu build.
+- `flutter build apk --debug --flavor dev` — sukses; `app/build/app/outputs/flutter-apk/app-dev-debug.apk` (257.730.185 bytes).
 - Detail: `docs/test-reports/f2.md`.
 
 ---

@@ -7,7 +7,7 @@
 **TODO:** [docs/todos/mvp.md](../../../../todos/mvp.md)
 **PRD:** [PRD-pencatat-keuangan-llm.md](../../../../../PRD-pencatat-keuangan-llm.md)
 
-**Status:** 🟪 Validasi (test otomatis PASS; build/manual mic HP pending)
+**Status:** 🟪 Validasi (otomatis + build PASS; uji mic nyata di 2 HP pending)
 
 ---
 
@@ -75,7 +75,7 @@ Test: tekan mic → sheet terbuka; transkrip partial tampil; lepas → teks masu
 
 - [ ] **Step 2: Implementasi**
 
-Tekan-dan-tahan: mulai mendengar; lepas: stop dan isi field. Tombol batal membuang transkrip. Tampilkan level suara sederhana (animasi bar) dan status "Mendengarkan…". Jika app di-background, `cancel`.
+Tap mic: sheet terbuka dan langsung mendengarkan. Transkrip tampil live dan bisa diedit; tombol "Gunakan teks" mengisi field Catat (tidak langsung kirim). Tombol batal membuang transkrip. Tampilkan level suara sederhana dan status "Mendengarkan…". Jika app di-background, `cancel`.
 
 - [ ] **Step 3: Verifikasi manual**
 
