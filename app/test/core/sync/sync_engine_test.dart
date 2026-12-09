@@ -155,6 +155,15 @@ class FakeEdgeClient implements EdgeClient {
 
   @override
   Future<ReferenceData> pullReferenceData() async => const ReferenceData();
+
+  @override
+  Future<void> pushMerchantRules(List<RemoteMerchantRule> rules) async {}
+
+  @override
+  Future<List<RemoteMerchantRule>> pullMerchantRules() async => const [];
+
+  @override
+  Future<void> pushCategoryEdits(List<RemoteCategoryEdit> edits) async {}
 }
 
 class FakeConnectivity implements ConnectivityService {

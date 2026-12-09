@@ -149,6 +149,9 @@ class TestEdgeClient implements EdgeClient {
   Object? parseError;
   List<RemoteTransaction> pullRows = [];
   List<RemoteTransaction> pushedEdits = [];
+  List<RemoteMerchantRule> pushedRules = [];
+  List<RemoteMerchantRule> rules = [];
+  List<RemoteCategoryEdit> pushedCategories = [];
   ReferenceData referenceData = const ReferenceData();
   int parseCalls = 0;
   String? lastSource;
@@ -179,6 +182,19 @@ class TestEdgeClient implements EdgeClient {
 
   @override
   Future<ReferenceData> pullReferenceData() async => referenceData;
+
+  @override
+  Future<void> pushMerchantRules(List<RemoteMerchantRule> rules) async {
+    pushedRules.addAll(rules);
+  }
+
+  @override
+  Future<List<RemoteMerchantRule>> pullMerchantRules() async => rules;
+
+  @override
+  Future<void> pushCategoryEdits(List<RemoteCategoryEdit> edits) async {
+    pushedCategories.addAll(edits);
+  }
 }
 
 class FakeConnectivity implements ConnectivityService {
