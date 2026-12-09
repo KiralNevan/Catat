@@ -87,6 +87,14 @@ void main() {
     final match = matchCategoryDetailed('gaji bulan ini', const [], categories);
     expect(match?.categoryId, 'gaji');
     expect(match?.kind, 'income');
+
+    final transfer = matchCategoryDetailed(
+      'dapat transferan 200rb',
+      const [],
+      categories,
+    );
+    expect(transfer?.categoryId, 'gaji');
+    expect(transfer?.kind, 'income');
   });
 
   test('rule ke kategori yang tidak ada diabaikan', () {

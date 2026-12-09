@@ -164,6 +164,9 @@ class FakeEdgeClient implements EdgeClient {
 
   @override
   Future<void> pushCategoryEdits(List<RemoteCategoryEdit> edits) async {}
+
+  @override
+  Future<void> pushWalletEdits(List<RemoteWalletEdit> edits) async {}
 }
 
 class FakeConnectivity implements ConnectivityService {
