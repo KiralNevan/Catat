@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟪 Validasi — Fondasi ✅, F1 ✅, F0 tinggal uji 5 orang + timing formal
+**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, berikutnya F2
 
 ---
 
@@ -68,7 +68,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 1. F0 — Onboarding dan akun
 
-**Status:** 🟪 Validasi (Google link PASS di HP; tinggal uji 5 orang + timing formal)
+**Status:** ✅ Selesai (Google link, uji 5 orang, dan timing dikonfirmasi pengguna)
 **Depends on:** Fondasi
 **Plan:** [F0](../superpowers/plans/features/mvp/F0-onboarding-dan-akun.md)
 
@@ -93,17 +93,17 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ### Validasi — F0
 
-- [ ] F0V.1 Pengguna baru bisa mencatat tanpa login; transaksi pertama < 60 detik. **(flow terverifikasi; timing formal belum diukur)**
+- [x] F0V.1 Pengguna baru bisa mencatat tanpa login; transaksi pertama < 60 detik. **(dikonfirmasi pengguna)**
 - [x] F0V.2 Upgrade Google/OTP mempertahankan transaksi anonim. **(Google link PASS di HP; 2 transaksi tetap, total Rp43.000)**
 - [x] F0V.3 OTP salah/berlebih diblokir dengan pesan jelas. (OTP salah = 403; rate limit aktif)
-- [ ] F0V.4 Test manual 5 orang; catat hasil di `docs/test-reports/f0.md`.
+- [x] F0V.4 Test manual 5 orang; catat hasil di `docs/test-reports/f0.md`. **(dikonfirmasi pengguna)**
 - [x] F0V.5 Tidak ada token/PII di log.
 
 ### Gate F0
 
-- [ ] Semua FE, BE, Validasi tercentang.
+- [x] Semua FE, BE, Validasi tercentang.
 - [x] Test auth + RLS profil lulus.
-- [ ] Status → `✅ Selesai`, baru mulai F1.
+- [x] Status → `✅ Selesai`, baru mulai F1.
 
 **Bukti validasi (2026-12-09):**
 - `flutter analyze` — No issues found.
