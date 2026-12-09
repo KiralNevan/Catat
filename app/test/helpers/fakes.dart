@@ -57,13 +57,14 @@ class InMemorySecureStore implements SecureStore {
 
 class TestProfileRepository implements ProfileRepository {
   TestProfileRepository({UserProfile? profile})
-      : profile = profile ??
-            const UserProfile(
-              id: 'fake-user',
-              plan: 'free',
-              timezone: 'Asia/Jakarta',
-              tone: ProfileTone.santai,
-            );
+    : profile =
+          profile ??
+          const UserProfile(
+            id: 'fake-user',
+            plan: 'free',
+            timezone: 'Asia/Jakarta',
+            tone: ProfileTone.santai,
+          );
 
   UserProfile profile;
   int ensureCalls = 0;
@@ -147,6 +148,8 @@ class TestEdgeClient implements EdgeClient {
   ParseResult? parseResult;
   Object? parseError;
   List<RemoteTransaction> pullRows = [];
+  List<RemoteTransaction> pushedEdits = [];
+  ReferenceData referenceData = const ReferenceData();
   int parseCalls = 0;
   String? lastSource;
 
@@ -167,6 +170,15 @@ class TestEdgeClient implements EdgeClient {
   Future<List<RemoteTransaction>> pullTransactions(DateTime since) async {
     return pullRows;
   }
+
+  @override
+  Future<Set<String>> pushTransactionEdits(List<RemoteTransaction> rows) async {
+    pushedEdits.addAll(rows);
+    return rows.map((row) => row.id).toSet();
+  }
+
+  @override
+  Future<ReferenceData> pullReferenceData() async => referenceData;
 }
 
 class FakeConnectivity implements ConnectivityService {

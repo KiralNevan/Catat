@@ -147,6 +147,14 @@ class FakeEdgeClient implements EdgeClient {
   Future<List<RemoteTransaction>> pullTransactions(DateTime since) async {
     return pullRows;
   }
+
+  @override
+  Future<Set<String>> pushTransactionEdits(List<RemoteTransaction> rows) async {
+    return rows.map((row) => row.id).toSet();
+  }
+
+  @override
+  Future<ReferenceData> pullReferenceData() async => const ReferenceData();
 }
 
 class FakeConnectivity implements ConnectivityService {
