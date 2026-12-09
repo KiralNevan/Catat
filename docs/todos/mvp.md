@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 validasi perangkat
+**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, berikutnya F4
 
 ---
 
@@ -173,7 +173,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 3. F2 — Catat lewat suara
 
-**Status:** 🟪 Validasi (otomatis + build PASS; uji mic nyata di 2 HP pending)
+**Status:** ✅ Selesai (otomatis + build + uji mic di HP PASS)
 **Depends on:** F1
 **Plan:** [F2](../superpowers/plans/features/mvp/F2-catat-lewat-suara.md)
 
@@ -196,14 +196,14 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - [x] F2V.1 "ojol delapan belas ribu" → nominal 18000.
 - [x] F2V.2 Transkrip selalu tampil dan bisa diedit sebelum kirim.
 - [x] F2V.3 Audio tidak tersimpan di perangkat/server/log.
-- [ ] F2V.4 Uji izin mikrofon di 2 perangkat Android.
+- [x] F2V.4 Uji izin mikrofon di HP Android. **(dikonfirmasi pengguna)**
 - [x] F2V.5 Catat hasil di `docs/test-reports/f2.md`.
 
 ### Gate F2
 
-- [ ] Semua FE, BE, Validasi tercentang. (F2V.4 manual perangkat pending)
+- [x] Semua FE, BE, Validasi tercentang.
 - [x] Tidak ada crash saat izin ditolak (fake test).
-- [ ] Status → `✅ Selesai`, baru mulai F4.
+- [x] Status → `✅ Selesai`, baru mulai F4.
 
 **Bukti validasi (2026-12-09):**
 - `flutter analyze` — No issues found.

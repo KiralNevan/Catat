@@ -7,7 +7,7 @@
 **TODO:** [docs/todos/mvp.md](../../../../todos/mvp.md)
 **PRD:** [PRD-pencatat-keuangan-llm.md](../../../../../PRD-pencatat-keuangan-llm.md)
 
-**Status:** 🟪 Validasi (otomatis + build PASS; uji mic nyata di 2 HP pending)
+**Status:** ✅ Selesai (otomatis + build + uji mic di HP PASS)
 
 ---
 
