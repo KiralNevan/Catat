@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟨 FE — Fondasi ✅, berikutnya F0
+**Status keseluruhan:** 🟪 Validasi — Fondasi ✅, F0 implementasi selesai, gate manual pending
 
 ---
 
@@ -68,41 +68,51 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 1. F0 — Onboarding dan akun
 
-**Status:** ⬜ Belum mulai
+**Status:** 🟪 Validasi (FE+BE selesai; gate manual pending)
 **Depends on:** Fondasi
 **Plan:** [F0](../superpowers/plans/features/mvp/F0-onboarding-dan-akun.md)
 
 ### FE — Onboarding
 
-- [ ] F0F.1 Tiga halaman onboarding + contoh yang bisa ditap ("makan siang 25rb").
-- [ ] F0F.2 Session anonim: bootstrap profil, retry jika trigger terlambat, state loading/error.
-- [ ] F0F.3 Pemilih nada (`serius`/`santai`/`galak`) + jam pengingat; simpan lokal & profil.
-- [ ] F0F.4 Sheet upgrade akun (Google + email OTP) setelah transaksi ke-3; opsi "Nanti".
-- [ ] F0F.5 Layar Profil dasar + tombol keluar.
-- [ ] F0F.6 Widget/unit test onboarding; test data tetap ada setelah upgrade (fake auth).
-- [ ] F0F.7 Event analitik `onboarding_started/completed`, `anonymous_upgraded` tanpa PII.
+- [x] F0F.1 Tiga halaman onboarding + contoh yang bisa ditap ("makan siang 25rb").
+- [x] F0F.2 Session anonim: bootstrap profil, retry jika trigger terlambat, state loading/error.
+- [x] F0F.3 Pemilih nada (`serius`/`santai`/`galak`) + jam pengingat; simpan lokal & profil.
+- [x] F0F.4 Sheet upgrade akun (Google + email OTP) setelah transaksi ke-3; opsi "Nanti".
+- [x] F0F.5 Layar Profil dasar + tombol keluar.
+- [x] F0F.6 Widget/unit test onboarding; test data tetap ada setelah upgrade (fake auth).
+- [x] F0F.7 Event analitik `onboarding_started/completed`, `anonymous_upgraded` tanpa PII.
 
 ### BE — Auth dan seed
 
-- [ ] F0B.1 Aktifkan Anonymous Sign-Ins, Google OAuth, email OTP; redirect allow-list; rate limit OTP.
-- [ ] F0B.2 Trigger `auth.users` → `profiles` + `seed_user_defaults` (kategori + 3 dompet).
-- [ ] F0B.3 RLS `profiles` select own; grant update hanya `timezone`, `tone`, `payday_day`, `llm_consent_at`.
-- [ ] F0B.4 Verifikasi alur link anonymous → Google/email; fallback merge jika SDK tidak mendukung.
-- [ ] F0B.5 Test auth: OTP limit, token valid, profil otomatis, data anonim tidak hilang.
+- [x] F0B.1 Aktifkan Anonymous Sign-Ins, Google OAuth, email OTP; redirect allow-list; rate limit OTP.
+- [x] F0B.2 Trigger `auth.users` → `profiles` + `seed_user_defaults` (kategori + 3 dompet).
+- [x] F0B.3 RLS `profiles` select own; grant update hanya `timezone`, `tone`, `payday_day`, `llm_consent_at`.
+- [x] F0B.4 Verifikasi alur link anonymous → Google/email; fallback merge jika SDK tidak mendukung. **(email smoke PASS; Google butuh credential manual)**
+- [x] F0B.5 Test auth: OTP limit, token valid, profil otomatis, data anonim tidak hilang. **(OTP salah 403; rate limit config)**
+
 
 ### Validasi — F0
 
-- [ ] F0V.1 Pengguna baru bisa mencatat tanpa login; transaksi pertama < 60 detik.
-- [ ] F0V.2 Upgrade Google/OTP mempertahankan transaksi anonim.
-- [ ] F0V.3 OTP salah/berlebih diblokir dengan pesan jelas.
+- [ ] F0V.1 Pengguna baru bisa mencatat tanpa login; transaksi pertama < 60 detik. **(butuh layar capture F1)**
+- [ ] F0V.2 Upgrade Google/OTP mempertahankan transaksi anonim. **(email path verified via smoke; Google butuh client ID/secret)**
+- [x] F0V.3 OTP salah/berlebih diblokir dengan pesan jelas. (OTP salah = 403; rate limit aktif)
 - [ ] F0V.4 Test manual 5 orang; catat hasil di `docs/test-reports/f0.md`.
-- [ ] F0V.5 Tidak ada token/PII di log.
+- [x] F0V.5 Tidak ada token/PII di log.
 
 ### Gate F0
 
 - [ ] Semua FE, BE, Validasi tercentang.
-- [ ] Test auth + RLS profil lulus.
+- [x] Test auth + RLS profil lulus.
 - [ ] Status → `✅ Selesai`, baru mulai F1.
+
+**Bukti validasi (2026-12-09):**
+- `flutter analyze` — No issues found.
+- `flutter test` — 54 tests passed.
+- `deno fmt --check`, `deno lint`, `deno test` — 27 tests passed.
+- `supabase db reset`, `supabase test db` — 32 tests passed.
+- `scripts/auth-smoke.ts` — anonymous sign-in, profil otomatis, 15 kategori, 3 dompet, transaksi tetap ada setelah email ditautkan, OTP salah 403.
+- `flutter build apk --debug --flavor dev` — sukses.
+- Detail: `docs/test-reports/f0.md`.
 
 ---
 
