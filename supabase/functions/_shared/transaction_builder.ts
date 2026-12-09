@@ -3,7 +3,12 @@ import type { ParsedAmount } from "./parser.ts";
 
 export type TransactionSource = "text" | "voice";
 
-export type CategoryRow = { id: string; name: string; kind: string };
+export type CategoryRow = {
+  id: string;
+  name: string;
+  kind: string;
+  sort_order?: number;
+};
 export type WalletRow = { id: string; name: string };
 
 export type NewTransaction = {
@@ -27,6 +32,7 @@ export type BuildInput = {
   wallets: WalletRow[];
   now: string;
   source?: TransactionSource;
+  forcedCategoryIds?: (string | null)[];
 };
 
 export type BuildResult = {
@@ -39,16 +45,26 @@ export function buildItems(input: BuildInput): BuildResult {
   const countMismatch = input.llm !== null &&
     input.llm.items.length !== input.amounts.length;
   if (countMismatch) warnings.add("llm_reconciled");
-  if (input.llm === null) warnings.add("llm_unavailable");
 
   const items: NewTransaction[] = [];
+  let missingCategory = false;
+
   for (let index = 0; index < input.amounts.length; index++) {
     const amount = input.amounts[index];
     const llmItem = findLlmItem(input.llm, index);
-    const kind = llmItem?.kind === "income" ? "income" : "expense";
+    const forcedId = input.forcedCategoryIds?.[index] ?? null;
+    const forcedCategory = forcedId === null
+      ? null
+      : input.categories.find((candidate) => candidate.id === forcedId) ??
+        null;
+    const kind: "expense" | "income" = forcedCategory
+      ? forcedCategory.kind === "income" ? "income" : "expense"
+      : llmItem?.kind === "income"
+      ? "income"
+      : "expense";
 
-    let categoryId = llmItem?.category_id ?? null;
-    if (categoryId !== null) {
+    let categoryId = forcedCategory?.id ?? llmItem?.category_id ?? null;
+    if (categoryId !== null && forcedCategory === null) {
       const category = input.categories.find((candidate) =>
         candidate.id === categoryId && candidate.kind === kind
       );
@@ -74,12 +90,16 @@ export function buildItems(input: BuildInput): BuildResult {
       input.text).slice(0, 120);
     const occurredAt = validOccurredAt(llmItem?.occurred_at, input.now);
     const lowConfidence = (llmItem?.confidence ?? 0) < 0.7;
-    const status: "confirmed" | "needs_review" = input.llm !== null &&
-        !countMismatch &&
-        !lowConfidence &&
-        categoryId !== null
+    const status: "confirmed" | "needs_review" = forcedCategory !== null
+      ? "confirmed"
+      : input.llm !== null &&
+          !countMismatch &&
+          !lowConfidence &&
+          categoryId !== null
       ? "confirmed"
       : "needs_review";
+
+    if (status === "needs_review") missingCategory = true;
 
     items.push({
       item_index: index,
@@ -93,6 +113,8 @@ export function buildItems(input: BuildInput): BuildResult {
       source: input.source ?? "text",
     });
   }
+
+  if (input.llm === null && missingCategory) warnings.add("llm_unavailable");
 
   return { items, warnings: [...warnings] };
 }

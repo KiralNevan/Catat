@@ -145,6 +145,39 @@ Deno.test("buildItems meneruskan source voice", () => {
   assertEquals(result.items[0].amount, 18000);
 });
 
+Deno.test("buildItems memakai kategori rule tanpa memanggil LLM", () => {
+  const result = buildItems({
+    text: "indomaret 50rb",
+    segments: ["indomaret 50rb"],
+    amounts: [{ value: 50000, start: 0, end: 13, raw: "50rb" }],
+    llm: null,
+    categories,
+    wallets,
+    now,
+    forcedCategoryIds: [categories[0].id],
+  });
+
+  assertEquals(result.items[0].category_id, categories[0].id);
+  assertEquals(result.items[0].status, "confirmed");
+  assertEquals(result.warnings.includes("llm_unavailable"), false);
+});
+
+Deno.test("buildItems memakai kind income dari rule", () => {
+  const result = buildItems({
+    text: "gaji 5jt",
+    segments: ["gaji 5jt"],
+    amounts: [{ value: 5000000, start: 0, end: 8, raw: "5jt" }],
+    llm: null,
+    categories,
+    wallets,
+    now,
+    forcedCategoryIds: [categories[1].id],
+  });
+
+  assertEquals(result.items[0].kind, "income");
+  assertEquals(result.items[0].category_id, categories[1].id);
+});
+
 Deno.test("buildItems mengganti tanggal masa depan lebih dari 1 hari", () => {
   const result = buildItems({
     text: "makan 25rb",

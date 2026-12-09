@@ -6,6 +6,10 @@ import {
   HttpError,
   json,
 } from "../_shared/http.ts";
+import {
+  matchCategoryDetailed,
+  suggestCategoryCandidates,
+} from "../_shared/category_matcher.ts";
 import { callParseLlmWithUsage, type LlmInvocation } from "../_shared/llm.ts";
 import { toLlmRequestRecord } from "../_shared/llm_log.ts";
 import { extractAmounts, splitCaptureSegments } from "../_shared/parser.ts";
@@ -41,9 +45,6 @@ Deno.serve(async (req) => {
     const { user } = await requireUser(req);
     const admin = adminClient();
 
-    const allowed = await consumeQuota(admin, user.id, limitFor(user));
-    if (!allowed) throw new HttpError(429, "quota_exceeded");
-
     const amounts = extractAmounts(body.text);
     if (amounts.length === 0) {
       throw new HttpError(
@@ -62,7 +63,7 @@ Deno.serve(async (req) => {
 
     const { data: userCategories, error: categoryError } = await admin
       .from("categories")
-      .select("id,name,kind")
+      .select("id,name,kind,sort_order")
       .eq("user_id", user.id)
       .is("deleted_at", null);
     if (categoryError) throw new HttpError(500, "internal");
@@ -72,7 +73,7 @@ Deno.serve(async (req) => {
       const { data: defaultCategories, error: defaultCategoryError } =
         await admin
           .from("categories")
-          .select("id,name,kind")
+          .select("id,name,kind,sort_order")
           .is("user_id", null)
           .is("deleted_at", null);
       if (defaultCategoryError) throw new HttpError(500, "internal");
@@ -89,33 +90,57 @@ Deno.serve(async (req) => {
     const categoryRows = (categories ?? []) as CategoryRow[];
     const walletRows = (wallets ?? []) as WalletRow[];
 
+    const { data: ruleRows, error: ruleError } = await admin
+      .from("merchant_rules")
+      .select("pattern,category_id")
+      .eq("user_id", user.id);
+    if (ruleError) throw new HttpError(500, "internal");
+
+    const segments = splitCaptureSegments(body.text);
+    const matches = segments.map((segment) =>
+      matchCategoryDetailed(segment, ruleRows ?? [], categoryRows)
+    );
+    const forcedCategoryIds = amounts.map((_, index) =>
+      matches[index]?.categoryId ?? null
+    );
+    const allMatched = forcedCategoryIds.every((id) => id !== null);
+
     let llm: LlmParseResult | null = null;
     let invocation: LlmInvocation | null = null;
-    try {
-      invocation = await callParseLlmWithUsage({
-        text: body.text,
-        now: body.now,
-        categories: categoryRows,
-        wallets: walletRows,
-        sessionId: body.client_id,
-      });
-      llm = invocation.result;
-    } catch (error) {
-      console.error("llm_failed", {
-        requestId,
-        code: error instanceof Error ? error.message : "unknown",
-      });
+    let llmAttempted = false;
+
+    if (!allMatched) {
+      const allowed = await consumeQuota(admin, user.id, limitFor(user));
+      if (!allowed) throw new HttpError(429, "quota_exceeded");
+
+      llmAttempted = true;
+      try {
+        invocation = await callParseLlmWithUsage({
+          text: body.text,
+          now: body.now,
+          categories: categoryRows,
+          wallets: walletRows,
+          sessionId: body.client_id,
+        });
+        llm = invocation.result;
+      } catch (error) {
+        console.error("llm_failed", {
+          requestId,
+          code: error instanceof Error ? error.message : "unknown",
+        });
+      }
     }
 
     const built = buildItems({
       text: body.text,
-      segments: splitCaptureSegments(body.text),
+      segments,
       amounts,
       llm,
       categories: categoryRows,
       wallets: walletRows,
       now: body.now,
       source: body.source,
+      forcedCategoryIds,
     });
 
     const rows = built.items.map((item) => ({
@@ -152,7 +177,7 @@ Deno.serve(async (req) => {
         await admin.from("llm_requests").insert(
           toLlmRequestRecord(user.id, "parse-transaction", invocation, true),
         );
-      } else {
+      } else if (llmAttempted) {
         await admin.from("llm_requests").insert({
           user_id: user.id,
           fn: "parse-transaction",
@@ -171,7 +196,22 @@ Deno.serve(async (req) => {
       });
     }
 
-    return json({ items: saved, warnings: built.warnings }, 200);
+    const responseItems = saved.map((row) => {
+      const candidates = row.status === "needs_review"
+        ? suggestCategoryCandidates(
+          row.note ?? body.text,
+          row.kind,
+          categoryRows,
+          row.category_id,
+        ).map((candidate) => ({
+          id: candidate.id,
+          name: candidate.name,
+        }))
+        : [];
+      return { ...row, category_candidates: candidates };
+    });
+
+    return json({ items: responseItems, warnings: built.warnings }, 200);
   } catch (error) {
     return errorResponse(error, requestId);
   }
