@@ -261,6 +261,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - `flutter test` — 80 tests passed (termasuk list, edit, undo, konflik LWW, 200 item).
 - `deno test` — 35 tests passed.
 - `supabase test db` — 40 pgTAP tests passed (termasuk RLS edit/soft delete dua akun).
+- Smoke PostgREST lokal — insert 201, update 200, soft delete 200, reference 200.
 - Detail: `docs/test-reports/f4.md`.
 
 ---
