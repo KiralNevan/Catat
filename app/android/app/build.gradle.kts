@@ -41,7 +41,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        resValue("string", "app_name", "bilangaja Dev")
+        resValue("string", "app_name", "BilangAja Dev")
     }
 
     flavorDimensions += "env"
@@ -51,17 +51,17 @@ android {
             dimension = "env"
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
-            resValue("string", "app_name", "bilangaja Dev")
+            resValue("string", "app_name", "BilangAja Dev")
         }
         create("staging") {
             dimension = "env"
             applicationIdSuffix = ".staging"
             versionNameSuffix = "-staging"
-            resValue("string", "app_name", "bilangaja Staging")
+            resValue("string", "app_name", "BilangAja Staging")
         }
         create("prod") {
             dimension = "env"
-            resValue("string", "app_name", "bilangaja")
+            resValue("string", "app_name", "BilangAja")
         }
     }
 

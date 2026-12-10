@@ -37,14 +37,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Bilang aja, nanti aku catat.'), findsOneWidget);
+    expect(find.text('Bilang aja, nanti dicatat.'), findsOneWidget);
     expect(analytics.events.containsKey('onboarding_started'), isTrue);
 
-    await tester.fling(
-      find.byType(PageView),
-      const Offset(-600, 0),
-      1200,
-    );
+    await tester.fling(find.byType(PageView), const Offset(-600, 0), 1200);
     await tester.pumpAndSettle();
 
     expect(find.text('Coba dulu, santai aja.'), findsOneWidget);

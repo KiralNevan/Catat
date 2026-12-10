@@ -1,4 +1,4 @@
-# Verifikasi Rebranding — bilangaja.com
+# Verifikasi Rebranding — BilangAja
 
 **Tanggal:** 2026-12-10
 **Lingkungan:** Flutter 3.44.0, Android compileSdk 36, Infinix X678B (review visual pending)
@@ -6,7 +6,7 @@
 
 ## Cakupan
 
-- Merek: **bilangaja.com**, maskot **Aja**, tagline "Bilang aja, nanti aku catat."
+- Merek: **BilangAja** (domain bilangaja.com), maskot **Aja**, tagline "Bilang aja, nanti dicatat."
 - Palet glassy: gradien langit/lilac/persik, koin, mint, persik, tinta.
 - Nunito (OFL) sebagai font aplikasi; wordmark memakai teks + titik koin.
 - Aset maskot transparan (6 pose), logo, ikon Android adaptif, ikon iOS,
@@ -15,7 +15,7 @@
 - Layar capture dirombak: kartu total "Hari ini" + composer kaca di bawah.
 - Onboarding, ringkasan, transaksi, profil, sheet, dan dialog ikut tema baru.
 - Identitas platform: `applicationId` `com.bilangaja.app`
-  (dev `.dev`), scheme `bilangaja://`, label "bilangaja".
+  (dev `.dev`), scheme `bilangaja://`, label "BilangAja".
 
 ## Hasil Otomatis
 
@@ -27,8 +27,8 @@
 | Build AAB release | Lulus | `app-prod-release.aab` (signed release key) |
 | Obfuscate + symbols | Lulus | `app/build/symbols/*.symbols` |
 | Signing | Lulus | `jarsigner -verify` → jar verified |
-| Identitas APK debug | Lulus | `com.bilangaja.app.dev`, label `bilangaja Dev` |
-| Identitas APK release | Lulus | `com.bilangaja.app`, label `bilangaja` |
+| Identitas APK debug | Lulus | `com.bilangaja.app.dev`, label `BilangAja Dev` |
+| Identitas APK release | Lulus | `com.bilangaja.app`, label `BilangAja` |
 | Kotlin/Gradle | Lulus | hanya warning KGP `home_widget` (sudah ada sebelumnya) |
 
 ## Catatan Teknis

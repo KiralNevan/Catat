@@ -55,7 +55,7 @@ class TodayTotalCard extends ConsumerWidget {
                 const SizedBox(height: 2),
                 Text(
                   count == 0
-                      ? 'Bilang aja, nanti aku catat.'
+                      ? 'Bilang aja, nanti dicatat.'
                       : '$count catatan hari ini',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,

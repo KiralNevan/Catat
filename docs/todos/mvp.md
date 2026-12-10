@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟪 Rilis MVP — semua fitur ✅; rebranding bilangaja.com berjalan, berikutnya signing + closed testing
+**Status keseluruhan:** 🟪 Rilis MVP — semua fitur ✅; branding BilangAja selesai, berikutnya closed testing + produksi
 
 ---
 
@@ -625,7 +625,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ### Branding dan identitas
 
-- [x] R0.1 Nama produk `bilangaja.com`, maskot Aja, tagline, dan copy tone.
+- [x] R0.1 Nama produk **BilangAja** (domain `bilangaja.com`, cadangan `bilangaja.id`), maskot Aja, tagline "Bilang aja, nanti dicatat.", dan copy tone.
 - [x] R0.2 Palet glassy, tipografi Nunito, token kaca, mode hemat.
 - [x] R0.3 Ikon adaptif Android, ikon iOS, splash, widget, notifikasi.
 - [x] R0.4 `applicationId` `com.bilangaja.app`, deep link `bilangaja://`.

@@ -142,7 +142,7 @@ Aturan: **jangan centang tanpa bukti**. Tempel command/hasil atau catatan uji ma
 
 ### 2.4 Play Store
 
-- [ ] Branding bilangaja.com: ikon, nama, splash, widget, dark mode.
+- [ ] Branding BilangAja: ikon, nama, splash, widget, dark mode.
 - [ ] Checklist Play Store bagian 6 lulus.
 - [ ] Internal testing 5+ penguji.
 - [ ] Closed testing 12+ penguji / 14 hari (sesuai kebijakan terbaru).

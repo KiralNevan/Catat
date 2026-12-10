@@ -1,4 +1,4 @@
-# AGENTS.md — Proyek bilangaja.com (codename `catat`)
+# AGENTS.md — Proyek BilangAja (bilangaja.com, codename `catat`)
 
 Dokumen ini adalah aturan kerja untuk agent yang mengeksekusi proyek ini. Aturan global di `~/.config/opencode/AGENTS.md` tetap berlaku. Untuk urusan git, aturan global menang. Untuk alur kerja produk, dokumen ini menang.
 
@@ -6,7 +6,7 @@ Dokumen ini adalah aturan kerja untuk agent yang mengeksekusi proyek ini. Aturan
 
 ## 1. Konteks Proyek
 
-- **Produk:** bilangaja.com — aplikasi mobile pencatat keuangan Gen Z berbasis percakapan (teks, suara, foto), maskot **Aja**.
+- **Produk:** **BilangAja** (domain `bilangaja.com`, cadangan `bilangaja.id`) — aplikasi mobile pencatat keuangan Gen Z berbasis percakapan (teks, suara, foto), maskot **Aja**. Wordmark logo tetap huruf kecil `bilangaja.com` dengan titik koin.
 - **Codename internal:** `catat` (nama paket Dart dan namespace Android tetap `catat`; jangan disamakan dengan merek).
 - **Merek:** semua string merek ada di `app/lib/core/config/branding.dart`, token visual di `app/lib/core/theme/`, dan panduan di `docs/branding/bilangaja.md`. `applicationId` rilis: `com.bilangaja.app`; dev: `com.bilangaja.app.dev`; scheme deep link: `bilangaja://`.
 - **Status saat ini:** seluruh fitur MVP (F0–F8, F15, F18) selesai dan sudah masuk `main`. Sedang menyiapkan rilis MVP (rebranding bilangaja.com, signing, Play Console).

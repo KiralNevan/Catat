@@ -1,4 +1,4 @@
-# Rilis MVP — bilangaja.com
+# Rilis MVP — BilangAja
 
 **Status:** 🟪 Persiapan (belum siap unggah)
 **Tanggal:** 2026-12-10

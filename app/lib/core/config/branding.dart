@@ -1,11 +1,18 @@
 class Branding {
   Branding._();
 
-  static const appName = 'bilangaja.com';
-  static const shortName = 'bilangaja';
-  static const mascotName = 'Aja';
+  /// Nama yang diucapkan dan tampil sebagai nama aplikasi.
+  static const appName = 'BilangAja';
+  static const shortName = 'BilangAja';
+
+  /// Wordmark di logo tetap huruf kecil.
+  static const wordmark = 'bilangaja.com';
+  static const domain = 'bilangaja.com';
+  static const backupDomain = 'bilangaja.id';
+
   static const slug = 'bilangaja';
-  static const tagline = 'Bilang aja, nanti aku catat.';
+  static const tagline = 'Bilang aja, nanti dicatat.';
+  static const storeTitle = 'BilangAja: Catat Duit Lewat Suara';
   static const privacyUrl =
       'https://kiralnevan.github.io/Catat/privacy-policy.html';
 }

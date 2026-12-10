@@ -1,4 +1,4 @@
-# Kebijakan Privasi bilangaja.com
+# Kebijakan Privasi BilangAja
 
 **Versi:** 1.0 (draf MVP)
 **Berlaku:** 10 Desember 2026
@@ -7,11 +7,11 @@
 diperbarui sebelum rilis publik.
 
 > Ganti `[NAMA BADAN USAHA]`, `[ALAMAT]`, dan `[EMAIL PRIVASI]` sebelum
-> publikasi. Merek produk: **bilangaja.com** (maskot Aja).
+> publikasi. Merek produk: **BilangAja** (domain bilangaja.com, maskot Aja).
 
 ## 1. Ringkasan
 
-bilangaja.com adalah aplikasi pencatat keuangan yang bekerja di HP kamu. Data
+BilangAja (bilangaja.com) adalah aplikasi pencatat keuangan yang bekerja di HP kamu. Data
 transaksi disimpan secara lokal di perangkat. Saat kamu memakai akun
 tertaut dan online, data disinkronkan ke server agar bisa dipakai di
 perangkat lain. Teks catatan hanya dikirim ke penyedia AI pihak ketiga

@@ -161,7 +161,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   Text(
-                    'bilangaja terkunci',
+                    'BilangAja terkunci',
                     style: theme.textTheme.headlineMedium,
                   ),
                   const SizedBox(height: AppSpacing.sm),

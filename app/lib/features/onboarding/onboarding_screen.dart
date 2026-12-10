@@ -156,7 +156,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 children: [
                   IntroPage(
                     mascot: AjaPose.wave,
-                    title: 'Bilang aja, nanti aku catat.',
+                    title: 'Bilang aja, nanti dicatat.',
                     subtitle:
                         'Catat pengeluaran cukup lewat chat atau suara. Nominal dihitung di HP, kategori dibantu AI kalau kamu izinkan.',
                     onNext: _next,

@@ -1,8 +1,12 @@
-# Identitas bilangaja.com
+# Identitas BilangAja
 
-**Nama produk:** bilangaja.com
+**Nama produk:** BilangAja
+**Wordmark logo:** `bilangaja.com` (huruf kecil, titik koin kuning)
+**Domain:** bilangaja.com (cadangan: bilangaja.id)
 **Maskot:** Aja
-**Tagline:** "Bilang aja, nanti aku catat."
+**Tagline:** "Bilang aja, nanti dicatat."
+**Judul Play Store:** "BilangAja: Catat Duit Lewat Suara"
+**Nama di ikon HP:** BilangAja
 **Nada:** santai, tenang, tidak mengejar target. Pendek dan manusiawi.
 
 ## Palet
@@ -72,7 +76,7 @@ perangkat diambil dari build debug `com.bilangaja.app.dev`.
 
 - `applicationId`: `com.bilangaja.app` (dev: `.dev`, staging: `.staging`).
 - Deep link: `bilangaja://capture`, `bilangaja://login-callback`.
-- Label launcher: `bilangaja` (dev/staging diberi suffix).
+- Label launcher: `BilangAja` (dev/staging diberi suffix).
 - Widget Android: "Bilang aja" + tombol mic koin.
 - Notifikasi: judul "Aja", ikon status putih `ic_stat_bilangaja`.
 

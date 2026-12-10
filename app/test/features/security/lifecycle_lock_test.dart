@@ -48,7 +48,7 @@ void main() {
     await appLock.enableWithPin('123456');
     await pauseAndResume(tester, const Duration(seconds: 31));
 
-    expect(find.text('bilangaja terkunci'), findsOneWidget);
+    expect(find.text('BilangAja terkunci'), findsOneWidget);
     expect(find.text('APP'), findsNothing);
 
     await tester.enterText(find.byType(TextField), '123456');
@@ -64,7 +64,7 @@ void main() {
     await pauseAndResume(tester, const Duration(seconds: 5));
 
     expect(find.text('APP'), findsOneWidget);
-    expect(find.text('bilangaja terkunci'), findsNothing);
+    expect(find.text('BilangAja terkunci'), findsNothing);
   });
 
   testWidgets('timeout nol langsung mengunci saat resume', (tester) async {
@@ -75,7 +75,7 @@ void main() {
     await appLock.setTimeoutSeconds(0);
     await pauseAndResume(tester, Duration.zero);
 
-    expect(find.text('bilangaja terkunci'), findsOneWidget);
+    expect(find.text('BilangAja terkunci'), findsOneWidget);
   });
 
   testWidgets('biometrik berhasil membuka aplikasi', (tester) async {

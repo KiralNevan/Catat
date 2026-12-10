@@ -60,7 +60,7 @@ class LocalAuthBiometric implements BiometricAuth {
   Future<bool> authenticate() async {
     try {
       return await _auth.authenticate(
-        localizedReason: 'Buka bilangaja dengan biometrik',
+        localizedReason: 'Buka BilangAja dengan biometrik',
         biometricOnly: true,
         persistAcrossBackgrounding: true,
       );

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_description">Bilang aja dari layar utama</string>
-    <string name="shortcut_capture_short">bilangaja</string>
+    <string name="widget_description">BilangAja dari layar utama</string>
+    <string name="shortcut_capture_short">BilangAja</string>
     <string name="shortcut_capture_long">Bilang aja</string>
     <string name="shortcut_voice_short">Suara</string>
     <string name="shortcut_voice_long">Bilang pakai suara</string>
