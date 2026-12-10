@@ -7,14 +7,16 @@
 **TODO:** [docs/todos/mvp.md](../../../../todos/mvp.md)
 **PRD:** [PRD-pencatat-keuangan-llm.md](../../../../../PRD-pencatat-keuangan-llm.md)
 
-**Status:** 🟪 Validasi (kode + test + build APK PASS; uji notifikasi HP pending)
+**Status:** ✅ Selesai
 
 ---
 
 > **Urutan kerja:** FE dulu (task yang menyentuh `app/`, pakai mock/fake), lalu BE (migrasi/Edge Function di `supabase/`), lalu Validasi + DoD. Jangan mulai BE sebelum FE bisa dipakai dengan data mock.
 > **Gate:** jangan lanjut ke fitur berikutnya sebelum semua checkbox di TODO fitur dan checklist verifikasi selesai.
 
-**Depends on:** F1.`n`n> Catatan implementasi: reminder opt-in lewat Profil; default jam 20.00 dari onboarding. Plugin dipin ke 22.0.0 (23.x butuh compileSdk 37).
+**Depends on:** F1.
+
+> Catatan implementasi: reminder opt-in lewat Profil; default jam 20.00 dari onboarding. Plugin dipin ke 22.0.0 (23.x butuh compileSdk 37). Jadwal hari ini dilewati jika sudah ada transaksi; 7 slot berikutnya tetap dipasang.
 
 **Estimasi:** 1.5 dev-days.
 
@@ -99,6 +101,8 @@ git commit -m "feat: reduce reminder frequency after three ignored days"
 - [x] Tone sesuai profil.
 - [x] Tidak ada nominal di notifikasi.
 - [x] Bisa dimatikan dari Profil.
+
+**Bukti perangkat (2026-12-10):** 7 alarm 20.00 pada 11–17 Des; hari ini dilewati karena sudah ada transaksi; payload notifikasi hanya copy tone tanpa nominal; ubah jam 07.00 dan kembali 20.00 berhasil; capture baru tidak menduplikasi jadwal; toggle mati menghapus semua alarm. Detail: [docs/test-reports/f7.md](../../../../test-reports/f7.md).
 
 ---
 

@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, F5 ✅, F8 ✅, F15 ✅, F6 ✅, F7 validasi perangkat
+**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, F5 ✅, F8 ✅, F15 ✅, F6 ✅, F7 ✅, berikutnya F18
 
 ---
 
@@ -511,7 +511,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 10. F7 — Pengingat harian
 
-**Status:** 🟪 Validasi (kode + test + build APK PASS; uji notifikasi di HP pending — HP terkunci PIN sistem)
+**Status:** ✅ Selesai
 **Depends on:** F1
 **Plan:** [F7](../superpowers/plans/features/mvp/F7-pengingat-harian.md)
 > Catatan implementasi: pengingat opt-in lewat Profil (default mati sampai izin notifikasi diberikan); jam default tetap 20.00 dari onboarding. `flutter_local_notifications` dipin ke 22.0.0 karena 23.x membutuhkan compileSdk 37. Core library desugaring diaktifkan.
@@ -532,23 +532,32 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ### Validasi — F7
 
-- [ ] F7V.1 Notifikasi tidak muncul jika sudah mencatat hari itu.
-- [ ] F7V.2 Jam default & ubah jam berfungsi.
-- [ ] F7V.3 Tidak ada nominal di layar kunci.
-- [ ] F7V.4 Bisa dimatikan dari Profil.
-- [ ] F7V.5 Catat hasil di `docs/test-reports/f7.md`.
+- [x] F7V.1 Notifikasi tidak muncul jika sudah mencatat hari itu.
+- [x] F7V.2 Jam default & ubah jam berfungsi.
+- [x] F7V.3 Tidak ada nominal di layar kunci.
+- [x] F7V.4 Bisa dimatikan dari Profil.
+- [x] F7V.5 Catat hasil di `docs/test-reports/f7.md`.
 
 ### Gate F7
 
-- [ ] Semua FE, BE, Validasi tercentang.
-- [ ] Tidak ada notifikasi spam.
-- [ ] Status → `✅ Selesai`, baru mulai F18.
+- [x] Semua FE, BE, Validasi tercentang.
+- [x] Tidak ada notifikasi spam.
+- [x] Status → `✅ Selesai`, baru mulai F18.
 
 **Bukti otomatis (2026-12-10):**
 - `flutter analyze` — No issues found.
 - `flutter test` — 175 tests passed (15 test notifikasi).
 - `flutter build apk --debug --flavor dev` — sukses setelah core library desugaring.
 - Jadwal 7 hari, tone, skip hari ini, cooldown 3 hari, cancel setelah capture — test fake clock lulus.
+- Detail: `docs/test-reports/f7.md`.
+
+**Bukti perangkat (2026-12-10, Infinix X678B):**
+- Toggle Pengingat harian di Profil berhasil meminta izin dan aktif (default 20.00).
+- `dumpsys alarm`: 7 alarm `ScheduledNotificationReceiver` pada 20.00 tanggal 11–17 Des; hari ini (10 Des) sengaja tidak dijadwalkan karena sudah ada transaksi hari ini.
+- Payload `scheduled_notifications.xml`: title `Catat`, body tone santai tanpa nominal/teks transaksi, timezone `Asia/Jakarta`, mode `inexactAllowWhileIdle`.
+- Ubah jam ke 07.00: 7 alarm terjadwal ulang di 07.00; dikembalikan ke 20.00.
+- Capture baru (`kopi 5000`) tidak menduplikasi jadwal: tetap 7 notifikasi, 7 alarm.
+- Toggle dimatikan: 0 alarm aktif (semua `alarm_cancelled`); dinyalakan lagi: 7 alarm.
 - Detail: `docs/test-reports/f7.md`.
 
 ---
