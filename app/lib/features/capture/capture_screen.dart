@@ -215,6 +215,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
           Expanded(
             child: TransactionHistoryList(
               scrollController: _scroll,
+              hideTodayHeader: true,
               emptyTitle: 'Masih adem, belum ada catatan',
               emptyMessage: 'Bilang aja: "makan siang 25rb" atau "kopi 18rb".',
             ),

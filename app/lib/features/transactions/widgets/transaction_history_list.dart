@@ -25,11 +25,16 @@ class TransactionHistoryList extends ConsumerWidget {
     this.scrollController,
     this.emptyTitle = 'Belum ada transaksi',
     this.emptyMessage = 'Transaksi yang kamu bilang akan muncul di sini.',
+    this.hideTodayHeader = false,
   });
 
   final ScrollController? scrollController;
   final String emptyTitle;
   final String emptyMessage;
+
+  /// Kartu total di layar Catat sudah menampilkan ringkasan hari ini;
+  /// header hari ini tidak perlu diulang.
+  final bool hideTodayHeader;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,8 +69,10 @@ class TransactionHistoryList extends ConsumerWidget {
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
               for (final group in groups) ...[
-                _DayHeader(group: group, now: now),
-                const SizedBox(height: AppSpacing.md),
+                if (!(hideTodayHeader && _isToday(group.day, now)))
+                  _DayHeader(group: group, now: now),
+                if (!(hideTodayHeader && _isToday(group.day, now)))
+                  const SizedBox(height: AppSpacing.md),
                 for (final row in group.items) ...[
                   _DismissibleRow(row: row),
                   const SizedBox(height: AppSpacing.sm),
@@ -78,6 +85,10 @@ class TransactionHistoryList extends ConsumerWidget {
       },
     );
   }
+}
+
+bool _isToday(DateTime day, DateTime now) {
+  return day.year == now.year && day.month == now.month && day.day == now.day;
 }
 
 class _DayHeader extends StatelessWidget {
