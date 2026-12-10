@@ -16,7 +16,7 @@ final appRouter = GoRouter(
   initialLocation: '/capture',
   redirect: (context, state) {
     final uri = state.uri;
-    if (uri.scheme == 'catat') {
+    if (uri.scheme == 'bilangaja') {
       if (uri.host == 'login-callback') return '/login-callback';
       if (uri.host == 'capture') {
         return uri.queryParameters['mode'] == 'voice'

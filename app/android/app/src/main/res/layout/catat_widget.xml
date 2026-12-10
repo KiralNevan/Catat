@@ -19,8 +19,8 @@
             android:id="@+id/widget_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Catat…"
-            android:textColor="#F4F1EA"
+            android:text="bilangaja"
+            android:textColor="#23213A"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -29,7 +29,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:textColor="#D4F45B"
+            android:textColor="#5C4AC8"
             android:textSize="14sp"
             android:visibility="gone" />
     </LinearLayout>
@@ -38,7 +38,8 @@
         android:id="@+id/widget_mic"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:contentDescription="Catat suara"
-        android:padding="8dp"
+        android:background="@drawable/widget_mic_bg"
+        android:contentDescription="Bilang pakai suara"
+        android:padding="12dp"
         android:src="@drawable/ic_widget_mic" />
 </LinearLayout>

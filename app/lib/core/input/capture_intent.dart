@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 enum CaptureIntent { voice, keyboard }
 
 CaptureIntent? parseCaptureUri(Uri uri) {
-  if (uri.scheme.toLowerCase() != 'catat') return null;
+  if (uri.scheme.toLowerCase() != 'bilangaja') return null;
   if (uri.host.toLowerCase() != 'capture') return null;
   if (uri.path.isNotEmpty && uri.path != '/') return null;
   final mode = uri.queryParameters['mode']?.toLowerCase();
