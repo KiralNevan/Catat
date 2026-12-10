@@ -87,7 +87,7 @@ HP Infinix X678B, build debug terbaru, mode gelap.
   Sekarang ringkasan terakhir di-cache per bulan: saat data baru dimuat,
   angka lama langsung tampil tanpa spinner. Screenshot 250 ms setelah tap
   sudah menunjukkan konten lengkap.
-- `flutter analyze` bersih; **202 tests passed**.
+- `flutter analyze` bersih; **203 tests passed**.
 
 ## Sisa
 
