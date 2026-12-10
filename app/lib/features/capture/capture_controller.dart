@@ -9,6 +9,7 @@ import '../../core/parser/category_matcher.dart';
 import '../../core/parser/wallet_matcher.dart';
 import '../../core/sync/sync_providers.dart';
 import '../../core/widgets/widget_service.dart';
+import '../notifications/reminder_service.dart';
 
 class CaptureViewState {
   const CaptureViewState({this.sending = false, this.error});
@@ -108,6 +109,7 @@ class CaptureController extends Notifier<CaptureViewState> {
       }
       await database.transactionDao.insertAll(rows);
       unawaited(ref.read(widgetServiceProvider).refreshToday());
+      unawaited(ref.read(reminderServiceProvider).onCapture(now));
       await sync.pushPending();
       state = const CaptureViewState();
       return true;

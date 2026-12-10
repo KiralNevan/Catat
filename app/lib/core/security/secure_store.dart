@@ -21,6 +21,14 @@ abstract class SecureStore {
 
   Future<void> setWidgetShowTotal(bool value);
 
+  Future<bool> reminderEnabled();
+
+  Future<void> setReminderEnabled(bool value);
+
+  Future<DateTime?> reminderStartDate();
+
+  Future<void> setReminderStartDate(DateTime value);
+
   Future<void> clear();
 }
 
@@ -35,6 +43,8 @@ class FlutterSecureStore implements SecureStore {
   static const _toneKey = 'local_tone';
   static const _upgradeKey = 'upgrade_prompted';
   static const _widgetTotalKey = 'widget_show_total';
+  static const _reminderEnabledKey = 'reminder_enabled';
+  static const _reminderStartKey = 'reminder_start_date';
 
   @override
   Future<bool> onboardingDone() async {
@@ -86,6 +96,30 @@ class FlutterSecureStore implements SecureStore {
   @override
   Future<void> setWidgetShowTotal(bool value) {
     return _storage.write(key: _widgetTotalKey, value: value.toString());
+  }
+
+  @override
+  Future<bool> reminderEnabled() async {
+    return (await _storage.read(key: _reminderEnabledKey)) == 'true';
+  }
+
+  @override
+  Future<void> setReminderEnabled(bool value) {
+    return _storage.write(key: _reminderEnabledKey, value: value.toString());
+  }
+
+  @override
+  Future<DateTime?> reminderStartDate() async {
+    final raw = await _storage.read(key: _reminderStartKey);
+    return raw == null ? null : DateTime.tryParse(raw);
+  }
+
+  @override
+  Future<void> setReminderStartDate(DateTime value) {
+    return _storage.write(
+      key: _reminderStartKey,
+      value: value.toIso8601String(),
+    );
   }
 
   @override

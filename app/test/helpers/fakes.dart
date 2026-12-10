@@ -15,6 +15,8 @@ class InMemorySecureStore implements SecureStore {
   String? _tone;
   bool _upgradePrompted = false;
   bool _widgetShowTotal = false;
+  bool _reminderEnabled = false;
+  DateTime? _reminderStartDate;
 
   @override
   Future<bool> onboardingDone() async => _onboardingDone;
@@ -57,12 +59,30 @@ class InMemorySecureStore implements SecureStore {
   }
 
   @override
+  Future<bool> reminderEnabled() async => _reminderEnabled;
+
+  @override
+  Future<void> setReminderEnabled(bool value) async {
+    _reminderEnabled = value;
+  }
+
+  @override
+  Future<DateTime?> reminderStartDate() async => _reminderStartDate;
+
+  @override
+  Future<void> setReminderStartDate(DateTime value) async {
+    _reminderStartDate = value;
+  }
+
+  @override
   Future<void> clear() async {
     _onboardingDone = false;
     _reminderHour = 20;
     _tone = null;
     _upgradePrompted = false;
     _widgetShowTotal = false;
+    _reminderEnabled = false;
+    _reminderStartDate = null;
   }
 }
 
