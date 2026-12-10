@@ -36,6 +36,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Akun anonim'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Keluar'), 300);
     expect(find.text('Keluar'), findsOneWidget);
 
     await tester.tap(find.text('Keluar'));
