@@ -77,11 +77,12 @@ class SettingsScreen extends ConsumerWidget {
           onTap: () => context.push('/wallets'),
         ),
         const Divider(),
-        const ListTile(
+        ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: Icon(Icons.lock_outline),
-          title: Text('Kunci aplikasi'),
-          subtitle: Text('Segera hadir di F15.'),
+          leading: const Icon(Icons.lock_outline),
+          title: const Text('Kunci aplikasi'),
+          subtitle: const Text('PIN dan biometrik'),
+          onTap: () => context.push('/security'),
         ),
         const Divider(),
         ListTile(
