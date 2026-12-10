@@ -82,7 +82,7 @@ HP Infinix X678B, build debug terbaru, mode gelap.
 - Widget **BilangAja** ditambahkan dari widget picker, menampilkan total
   `Rp70.900`, dan ikut ter-update setelah transaksi baru. Tap mic membuka
   sheet suara.
-- `flutter analyze` bersih; **192 tests passed**.
+- `flutter analyze` bersih; **199 tests passed**.
 
 ## Sisa
 

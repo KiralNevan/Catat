@@ -694,7 +694,7 @@ Bilang | Ringkasan | Dompet | Kategori
 - [x] U5.2 Terang/gelap dan Appearance (Terang/Gelap/Ikut sistem) tetap benar
       di shell baru.
 - [x] U5.3 Regression F4 (edit transaksi), F5 (ringkasan), F8 (dompet), F18
-      (hapus akun), app lock, widget, dan deep link. *(192 test otomatis;
+      (hapus akun), app lock, widget, dan deep link. *(199 test otomatis;
       regression penuh di HP masuk R1)*
 - [x] U5.4 Uji perangkat dan catat hasil di `docs/test-reports/ux-restructure.md`.
 
@@ -708,7 +708,7 @@ Bilang | Ringkasan | Dompet | Kategori
 
 **Bukti (2026-12-10):**
 - `flutter analyze` — No issues found.
-- `flutter test` — 192 tests passed.
+- `flutter test` — 199 tests passed.
 - Perangkat X678B: kartu profil di Ringkasan, Settings terpisah, footer 4 tab,
   FAB Dompet/Kategori, `Jajan` tersimpan + sync.
 - Widget baru terpasang, total ikut berubah, dan tap mic membuka sheet suara.
