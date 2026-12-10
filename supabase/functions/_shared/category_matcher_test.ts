@@ -65,6 +65,12 @@ Deno.test("matcher memakai kamus bawaan tanpa rule", () => {
   assertEquals(matchCategory("kopi sore", [], categories), "nongkrong");
 });
 
+Deno.test("matcher tidak menganggap gopay sebagai transportasi", () => {
+  assertEquals(matchCategory("es teh manis hangat", [], categories), "makan");
+  assertEquals(matchCategory("tempe 1000 gopay", [], categories), "makan");
+  assertEquals(matchCategory("top up gopay 50000", [], categories), null);
+});
+
 Deno.test("matcher mengenali pemasukan", () => {
   const match = matchCategoryDetailed("gaji bulan ini", [], categories);
   assertEquals(match?.categoryId, "gaji");

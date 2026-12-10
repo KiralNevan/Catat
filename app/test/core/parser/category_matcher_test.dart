@@ -83,6 +83,12 @@ void main() {
     expect(matchCategory('kopi sore', const [], categories), 'nongkrong');
   });
 
+  test('minuman dan makanan tidak jatuh ke transportasi', () {
+    expect(matchCategory('es teh manis hangat', const [], categories), 'makan');
+    expect(matchCategory('tempe 1000 gopay', const [], categories), 'makan');
+    expect(matchCategory('top up gopay 50000', const [], categories), isNull);
+  });
+
   test('kata pemasukan menghasilkan kategori income', () {
     final match = matchCategoryDetailed('gaji bulan ini', const [], categories);
     expect(match?.categoryId, 'gaji');
