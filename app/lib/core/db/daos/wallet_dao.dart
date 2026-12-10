@@ -42,8 +42,12 @@ class WalletDao extends DatabaseAccessor<AppDatabase> with _$WalletDaoMixin {
   }
 
   Future<Wallet?> defaultWallet() {
+    // Data lama/edge case bisa punya lebih dari satu default. Ambil satu
+    // secara deterministik daripada melempar "Too many elements".
     return (select(wallets)
-          ..where((w) => w.isDefault.equals(true) & w.deletedAt.isNull()))
+          ..where((w) => w.isDefault.equals(true) & w.deletedAt.isNull())
+          ..orderBy([(w) => OrderingTerm.asc(w.name)])
+          ..limit(1))
         .getSingleOrNull();
   }
 
