@@ -6,7 +6,10 @@ import 'core/auth/bootstrap_controller.dart';
 import 'core/config/branding.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/glass.dart';
+import 'core/widgets/brand.dart';
 import 'core/widgets/empty_state.dart';
+import 'core/widgets/gradient_background.dart';
 import 'core/widgets/primary_button.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/security/lock_gate.dart';
@@ -27,6 +30,8 @@ class CatatApp extends StatelessWidget {
       supportedLocales: _supportedLocales,
       localizationsDelegates: _localizationsDelegates,
       routerConfig: appRouter,
+      builder: (context, child) =>
+          GradientBackground(child: child ?? const SizedBox.shrink()),
     );
   }
 }
@@ -41,8 +46,9 @@ class AppRoot extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bootstrap = ref.watch(bootstrapProvider);
+    final effects = ref.watch(glassEffectsProvider).value ?? true;
 
-    return bootstrap.when(
+    final content = bootstrap.when(
       loading: () => const _AppFrame(child: _BootstrapSplash()),
       error: (error, stack) => _AppFrame(
         child: EmptyState(
@@ -62,6 +68,8 @@ class AppRoot extends ConsumerWidget {
         return const _AppFrame(child: OnboardingScreen());
       },
     );
+
+    return GlassEffectsScope(enabled: effects, child: content);
   }
 }
 
@@ -81,6 +89,8 @@ class _AppFrame extends StatelessWidget {
       locale: _locale,
       supportedLocales: _supportedLocales,
       localizationsDelegates: _localizationsDelegates,
+      builder: (context, inner) =>
+          GradientBackground(child: inner ?? const SizedBox.shrink()),
       home: child,
     );
   }
@@ -97,21 +107,9 @@ class _BootstrapSplash extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Icon(
-                Icons.bolt,
-                size: 32,
-                color: theme.colorScheme.onPrimary,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text('Catat', style: theme.textTheme.headlineMedium),
+            const AjaMascot(pose: AjaPose.happy, height: 150),
+            const SizedBox(height: 8),
+            const BrandWordmark(fontSize: 26),
             const SizedBox(height: 8),
             Text(
               Branding.tagline,
