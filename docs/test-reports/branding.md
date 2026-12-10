@@ -27,6 +27,8 @@
 | Build AAB release | Lulus | `app-prod-release.aab` (signed release key) |
 | Obfuscate + symbols | Lulus | `app/build/symbols/*.symbols` |
 | Signing | Lulus | `jarsigner -verify` → jar verified |
+| Identitas APK debug | Lulus | `com.bilangaja.app.dev`, label `bilangaja Dev` |
+| Identitas APK release | Lulus | `com.bilangaja.app`, label `bilangaja` |
 | Kotlin/Gradle | Lulus | hanya warning KGP `home_widget` (sudah ada sebelumnya) |
 
 ## Catatan Teknis
