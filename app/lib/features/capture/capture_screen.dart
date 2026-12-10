@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/input/capture_intent.dart';
 import '../../core/sync/sync_engine.dart';
@@ -26,6 +27,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   final _scroll = ScrollController();
   final _focus = FocusNode();
   String _inputSource = 'text';
+  String? _lastLinkMode;
 
   @override
   void initState() {
@@ -35,6 +37,15 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
       final intent = ref.read(captureIntentProvider);
       if (intent != null) _handleIntent(intent);
     });
+  }
+
+  String? _currentLinkMode(BuildContext context) {
+    try {
+      return GoRouterState.of(context).uri.queryParameters['mode'];
+    } catch (_) {
+      // CaptureScreen juga dipakai di widget test tanpa GoRouter.
+      return null;
+    }
   }
 
   void _handleIntent(CaptureIntent intent) {
@@ -97,6 +108,17 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     ref.listen(captureIntentProvider, (previous, next) {
       if (next != null) _handleIntent(next);
     });
+
+    final linkMode = _currentLinkMode(context);
+    if (linkMode != null && linkMode != _lastLinkMode) {
+      _lastLinkMode = linkMode;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _handleIntent(
+          linkMode == 'voice' ? CaptureIntent.voice : CaptureIntent.keyboard,
+        );
+      });
+    }
 
     return SafeArea(
       child: Column(

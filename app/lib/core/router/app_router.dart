@@ -13,6 +13,15 @@ import '../../features/wallets/wallet_list_screen.dart';
 final appRouter = GoRouter(
   initialLocation: '/capture',
   redirect: (context, state) {
+    final uri = state.uri;
+    if (uri.scheme == 'catat') {
+      if (uri.host == 'login-callback') return '/login-callback';
+      if (uri.host == 'capture') {
+        return uri.queryParameters['mode'] == 'voice'
+            ? '/capture?mode=voice'
+            : '/capture';
+      }
+    }
     if (state.uri.path == '/login-callback/') return '/login-callback';
     return null;
   },
