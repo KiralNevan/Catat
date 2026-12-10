@@ -32,13 +32,13 @@ void main() {
     await tester.pumpWidget(_app(database));
     await tester.pumpAndSettle();
 
-    expect(find.text('Belum ada catatan hari ini'), findsOneWidget);
-    expect(find.text('Catat'), findsWidgets);
+    expect(find.text('Masih adem, belum ada catatan'), findsOneWidget);
+    expect(find.text('Bilang'), findsWidgets);
 
-    await tester.tap(find.text('Ringkasan'));
+    await tester.tap(find.text('Ringkasan').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Belum ada catatan bulan ini'), findsOneWidget);
+    expect(find.text('Bulan ini masih lengang'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 10));

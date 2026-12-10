@@ -20,6 +20,7 @@ class InMemorySecureStore implements SecureStore {
   bool _reminderEnabled = false;
   DateTime? _reminderStartDate;
   String? _llmConsentChoice;
+  bool _glassEffects = true;
 
   @override
   Future<bool> onboardingDone() async => _onboardingDone;
@@ -78,6 +79,14 @@ class InMemorySecureStore implements SecureStore {
   }
 
   @override
+  Future<bool> glassEffects() async => _glassEffects;
+
+  @override
+  Future<void> setGlassEffects(bool value) async {
+    _glassEffects = value;
+  }
+
+  @override
   Future<String?> llmConsentChoice() async => _llmConsentChoice;
 
   @override
@@ -95,6 +104,7 @@ class InMemorySecureStore implements SecureStore {
     _reminderEnabled = false;
     _reminderStartDate = null;
     _llmConsentChoice = null;
+    _glassEffects = true;
   }
 }
 

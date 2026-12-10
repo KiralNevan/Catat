@@ -10,7 +10,9 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/fakes.dart';
 
 void main() {
-  testWidgets('onboarding tiga halaman, contoh, tone, dan selesai', (tester) async {
+  testWidgets('onboarding tiga halaman, contoh, tone, dan selesai', (
+    tester,
+  ) async {
     final auth = FakeAuthService();
     final profiles = TestProfileRepository();
     final store = InMemorySecureStore();
@@ -35,13 +37,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Catat 5 detik, cukup ngomong.'), findsOneWidget);
+    expect(find.text('Bilang aja, nanti aku catat.'), findsOneWidget);
     expect(analytics.events.containsKey('onboarding_started'), isTrue);
 
     await tester.drag(find.byType(PageView), const Offset(-400, 0));
     await tester.pumpAndSettle();
 
-    expect(find.text('Coba dulu, nggak perlu daftar.'), findsOneWidget);
+    expect(find.text('Coba dulu, santai aja.'), findsOneWidget);
     await tester.tap(find.text('makan siang 25rb'));
     await tester.pump();
 
@@ -49,19 +51,17 @@ void main() {
     expect(field.controller?.text, 'makan siang 25rb');
 
     await tester.pumpAndSettle();
-    await tester.fling(
-      find.byType(PageView),
-      const Offset(-600, 0),
-      1200,
-    );
+    await tester.fling(find.byType(PageView), const Offset(-600, 0), 1200);
     await tester.pumpAndSettle();
 
     expect(find.text('Mau diajak ngomong kayak gimana?'), findsOneWidget);
+    await tester.ensureVisible(find.text('Galak'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Galak'));
     await tester.pump();
-    await tester.ensureVisible(find.text('Mulai catat'));
+    await tester.ensureVisible(find.text('Mulai bilang'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mulai catat'));
+    await tester.tap(find.text('Mulai bilang'));
     await tester.pumpAndSettle();
 
     expect(await store.onboardingDone(), isTrue);

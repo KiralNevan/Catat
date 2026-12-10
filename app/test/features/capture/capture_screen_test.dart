@@ -32,7 +32,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Belum ada catatan hari ini'), findsOneWidget);
+    expect(find.text('Masih adem, belum ada catatan'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'makan siang 25rb');
     await tester.tap(find.text('Simpan'));
@@ -65,7 +65,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Catat suara'));
+    await tester.tap(find.byTooltip('Bilang pakai suara'));
     await tester.pumpAndSettle();
 
     expect(find.text('Mendengarkan…'), findsOneWidget);
@@ -76,7 +76,7 @@ void main() {
 
     final field = tester.widget<TextField>(find.byType(TextField));
     expect(field.controller?.text, 'ojol 18 ribu');
-    expect(find.text('Belum ada catatan hari ini'), findsOneWidget);
+    expect(find.text('Masih adem, belum ada catatan'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 10));

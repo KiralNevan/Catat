@@ -10,7 +10,7 @@ void main() {
     expect(slots, hasLength(7));
     expect(slots.first.date, DateTime(2026, 12, 10, 20));
     expect(slots.last.date, DateTime(2026, 12, 16, 20));
-    expect(slots.first.body, contains('Receh hari ini'));
+    expect(slots.first.body, contains('Bilang aja'));
     expect(slots.map((slot) => slot.id).toSet(), hasLength(7));
   });
 
@@ -34,7 +34,7 @@ void main() {
     );
 
     expect(slots.first.date, DateTime(2026, 12, 11, 20));
-    expect(slots.first.body, contains('Nanti uangnya ke mana'));
+    expect(slots.first.body, contains('Yuk, sempatin sebentar'));
   });
 
   test('interval dua hari dipakai saat cooldown', () {

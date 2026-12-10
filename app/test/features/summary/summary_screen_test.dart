@@ -92,9 +92,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Desember 2026'), findsOneWidget);
-    expect(find.text('Pemasukan'), findsOneWidget);
-    expect(find.text('Pengeluaran'), findsOneWidget);
-    expect(find.text('Sisa'), findsOneWidget);
+    expect(find.text('Masuk'), findsOneWidget);
+    expect(find.text('Keluar'), findsOneWidget);
+    expect(find.text('Sisa bulan ini'), findsOneWidget);
     expect(find.text('Rp100.000'), findsOneWidget);
     expect(find.text('Rp25.000'), findsWidgets);
     expect(find.text('Makanan'), findsWidgets);
@@ -113,13 +113,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('November 2026'), findsOneWidget);
-    expect(find.text('Belum ada catatan bulan ini'), findsOneWidget);
+    expect(find.text('Bulan ini masih lengang'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Bulan berikutnya'));
     await tester.pumpAndSettle();
 
     expect(find.text('Desember 2026'), findsOneWidget);
-    expect(find.text('Pemasukan'), findsOneWidget);
+    expect(find.text('Masuk'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 10));
@@ -132,8 +132,8 @@ void main() {
     await tester.pumpWidget(wrap());
     await tester.pumpAndSettle();
 
-    expect(find.text('Belum ada catatan bulan ini'), findsOneWidget);
-    expect(find.text('Catat sekarang'), findsOneWidget);
+    expect(find.text('Bulan ini masih lengang'), findsOneWidget);
+    expect(find.text('Bilang sekarang'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 10));
