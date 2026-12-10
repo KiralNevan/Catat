@@ -1,6 +1,7 @@
 import 'package:catat/core/auth/llm_consent.dart';
 import 'package:catat/core/auth/llm_consent_provider.dart';
 import 'package:catat/core/db/app_database.dart';
+import 'package:catat/core/input/capture_intent.dart';
 import 'package:catat/core/sync/sync_providers.dart';
 import 'package:catat/features/capture/capture_screen.dart';
 import 'package:catat/features/capture/speech_service.dart';
@@ -76,6 +77,44 @@ void main() {
 
     expect(find.text('-Rp18.000'), findsWidgets);
     expect(find.text('Masih adem, belum ada catatan'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 10));
+  });
+
+  testWidgets('trigger suara ganda hanya membuka satu sheet', (tester) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+    final speech = FakeSpeechService();
+    final container = ProviderContainer(
+      overrides: [
+        databaseProvider.overrideWithValue(database),
+        connectivityProvider.overrideWithValue(FakeConnectivity()),
+        speechServiceProvider.overrideWithValue(speech),
+        llmConsentProvider.overrideWithValue(LlmConsent.granted),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: Scaffold(body: CaptureScreen())),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    container.read(captureIntentProvider.notifier).set(CaptureIntent.voice);
+    await tester.pumpAndSettle();
+    expect(find.text('Bilang pakai suara'), findsOneWidget);
+
+    container.read(captureIntentProvider.notifier).set(CaptureIntent.voice);
+    await tester.pumpAndSettle();
+    expect(find.text('Bilang pakai suara'), findsOneWidget);
+    expect(speech.startCalls, 1);
+
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 10));

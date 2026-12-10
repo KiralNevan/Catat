@@ -108,17 +108,27 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     await maybeShowUpgradeSheet(context, ref, transactionCount: count);
   }
 
+  bool _voiceSheetOpen = false;
+
   Future<void> _openVoice() async {
-    final text = await showVoiceSheet(context);
-    if (!mounted || text == null || text.trim().isEmpty) return;
-    _inputSource = 'voice';
-    _input.value = TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: text.length),
-    );
-    // Satu tap dari sheet suara langsung menyimpan; tidak perlu tekan
-    // Simpan lagi di layar Catat.
-    await _submit();
+    // Deep link widget bisa masuk lewat dua jalur (initial link dan stream),
+    // jadi jaga agar sheet suara tidak terbuka dua kali berturut-turut.
+    if (_voiceSheetOpen) return;
+    _voiceSheetOpen = true;
+    try {
+      final text = await showVoiceSheet(context);
+      if (!mounted || text == null || text.trim().isEmpty) return;
+      _inputSource = 'voice';
+      _input.value = TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      );
+      // Satu tap dari sheet suara langsung menyimpan; tidak perlu tekan
+      // Simpan lagi di layar Catat.
+      await _submit();
+    } finally {
+      _voiceSheetOpen = false;
+    }
   }
 
   void _scrollToLatest() {
