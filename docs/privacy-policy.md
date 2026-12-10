@@ -2,6 +2,7 @@
 
 **Versi:** 1.0 (draf MVP)
 **Berlaku:** 10 Desember 2026
+**URL publik:** https://kiralnevan.github.io/Catat/privacy-policy.html
 **Status:** Draf untuk closed testing. Wajib ditinjau ahli hukum dan
 diperbarui sebelum rilis publik.
 

@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, F5 ✅, F8 ✅, F15 ✅, F6 ✅, F7 ✅, F18 validasi perangkat
+**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, F5 ✅, F8 ✅, F15 ✅, F6 ✅, F7 ✅, F18 ✅, berikutnya Rilis MVP
 
 ---
 
@@ -564,10 +564,10 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 11. F18 — Hapus akun dan privasi
 
-**Status:** 🟪 Validasi (kode + test + integrasi Supabase lokal PASS; uji hapus di HP pending)
+**Status:** ✅ Selesai
 **Depends on:** F0, F1
 **Plan:** [F18](../superpowers/plans/features/mvp/F18-hapus-akun-dan-privasi.md)
-> Catatan: akun anonim dikecualikan dari re-auth 10 menit karena tidak punya kredensial; akun tertaut wajib sesi baru. Kebijakan privasi ada di `docs/privacy-policy.md`, URL publik pending.
+> Catatan: akun anonim dikecualikan dari re-auth 10 menit karena tidak punya kredensial; akun tertaut wajib sesi baru. Kebijakan privasi: https://kiralnevan.github.io/Catat/privacy-policy.html
 
 ### FE — Privacy & delete
 
@@ -582,22 +582,30 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - [x] F18B.1 Edge Function `delete-account`: JWT, re-auth < 10 menit, body `confirm`.
 - [x] F18B.2 Hapus file Storage user + `auth.admin.deleteUser`; cascade semua tabel.
 - [x] F18B.3 Test: user lain tidak terhapus; data user hilang; file hilang.
-- [x] F18B.4 Kebijakan privasi publik + URL; sebut penyedia LLM dan retensi. *(naskah siap; URL publik pending hosting)*
+- [x] F18B.4 Kebijakan privasi publik + URL; sebut penyedia LLM dan retensi. *(https://kiralnevan.github.io/Catat/privacy-policy.html)*
 - [x] F18B.5 Pastikan `service_role` hanya di function.
 
 ### Validasi — F18
 
-- [ ] F18V.1 Setelah hapus, tidak ada baris data user di tabel mana pun. *(lulus di Supabase lokal via pgTAP + integrasi; HP pending)*
-- [ ] F18V.2 File Storage user terhapus. *(lulus di Supabase lokal; HP pending)*
-- [ ] F18V.3 User lain tidak terpengaruh. *(lulus dua akun di Supabase lokal)*
-- [x] F18V.4 Menolak consent tetap bisa mencatat lokal. *(test widget + APK; uji HP lanjut)*
-- [ ] F18V.5 Catat hasil di `docs/test-reports/f18.md`. *(otomatis sudah; menunggu uji HP)*
+- [x] F18V.1 Setelah hapus, tidak ada baris data user di tabel mana pun.
+- [x] F18V.2 File Storage user terhapus.
+- [x] F18V.3 User lain tidak terpengaruh.
+- [x] F18V.4 Menolak consent tetap bisa mencatat lokal.
+- [x] F18V.5 Catat hasil di `docs/test-reports/f18.md`.
 
 ### Gate F18
 
-- [ ] Semua FE, BE, Validasi tercentang.
-- [ ] Uji hapus dengan akun nyata + akun kedua.
-- [ ] Status → `✅ Selesai`, baru mulai Rilis MVP.
+- [x] Semua FE, BE, Validasi tercentang.
+- [x] Uji hapus dengan akun nyata + akun kedua.
+- [x] Status → `✅ Selesai`, baru mulai Rilis MVP.
+
+**Bukti perangkat (2026-12-10, Infinix X678B):**
+- Akun dummy anonim baru; sheet consent muncul di capture pertama.
+- "Nanti" menyimpan `dummy 1000` lokal dengan status **Perlu dicek**.
+- Consent diaktifkan dari Privasi; server `llm_consent_at` terisi.
+- `parkir 2000` tersimpan sebagai Transportasi dan tersinkron ke server (2 transaksi dummy).
+- Hapus akun: onboarding muncul, auth user 404, profil/transaksi 0, SQLite lokal 0, alarm 0.
+- Detail: `docs/test-reports/f18.md`.
 
 **Bukti otomatis (2026-12-10):**
 - `flutter analyze` — No issues found.

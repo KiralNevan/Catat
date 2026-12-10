@@ -7,7 +7,7 @@
 **TODO:** [docs/todos/mvp.md](../../../../todos/mvp.md)
 **PRD:** [PRD-pencatat-keuangan-llm.md](../../../../../PRD-pencatat-keuangan-llm.md)
 
-**Status:** 🟪 Validasi (kode, unit test, integrasi Supabase lokal, dan build APK lulus; uji hapus di HP pending)
+**Status:** ✅ Selesai
 
 ---
 
@@ -112,10 +112,10 @@ Konfirmasi dua langkah: penjelasan konsekuensi + ketik "HAPUS". Tawarkan ekspor 
 
 - [ ] **Step 3: Verifikasi manual**
 
-- [ ] Hapus akun → tidak bisa login lagi dengan akun itu.
-- [ ] Data di dashboard Supabase kosong.
-- [ ] Storage user kosong.
-- [ ] Aplikasi mulai dari onboarding.
+- [x] Hapus akun → tidak bisa login lagi dengan akun itu.
+- [x] Data di dashboard Supabase kosong.
+- [x] Storage user kosong.
+- [x] Aplikasi mulai dari onboarding.
 
 - [x] **Step 4: Commit**
 
@@ -129,7 +129,7 @@ git commit -m "feat: add delete-account UI and local wipe"
 - [x] Setelah hapus, tidak ada baris data user di tabel mana pun dalam 24 jam.
 - [x] File Storage user terhapus.
 - [x] Persetujuan LLM eksplisit dan bisa ditolak.
-- [ ] Kebijakan privasi tersedia di URL publik sebelum rilis. *(Naskah siap; publikasi pending.)*
+- [x] Kebijakan privasi tersedia di URL publik sebelum rilis. *(GitHub Pages: https://kiralnevan.github.io/Catat/privacy-policy.html)*
 
 **Bukti otomatis (2026-12-10):**
 - `flutter analyze` — bersih.
@@ -138,6 +138,7 @@ git commit -m "feat: add delete-account UI and local wipe"
 - `supabase db reset` + `supabase test db` — 72 pgTAP tests passed (11 test cascade dua akun).
 - Integrasi Supabase lokal: user A dihapus → profil/transaksi/auth hilang, file Storage hilang; user B tetap; sesi tertaut >10 menit → 403 `reauth_required`; akun anonim bisa dihapus.
 - Consent gate server: tanpa `llm_consent_at` tidak ada panggilan LLM (usage_log kosong); setelah consent terisi, kuota LLM terpakai.
+- Uji HP: consent sheet muncul, "Nanti" menyimpan lokal `needs_review`, consent aktif menyinkronkan 2 transaksi, hapus akun mengosongkan server + SQLite lokal + alarm, onboarding muncul.
 - Detail: `docs/test-reports/f18.md`.
 
 ---
