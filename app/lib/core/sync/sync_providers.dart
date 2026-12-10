@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import '../auth/llm_consent.dart';
+import '../auth/llm_consent_provider.dart';
 import '../config/env.dart';
 import '../db/app_database.dart';
 import 'connectivity_service.dart';
@@ -31,6 +33,7 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
     db: ref.watch(databaseProvider),
     api: ref.watch(edgeClientProvider),
     connectivity: ref.watch(connectivityProvider),
+    canUseLlm: () async => ref.read(llmConsentProvider) == LlmConsent.granted,
   );
   ref.onDispose(() => unawaited(engine.dispose()));
   return engine;

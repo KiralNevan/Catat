@@ -9,6 +9,7 @@ import '../../core/theme/spacing.dart';
 import '../../core/widgets/widget_service.dart';
 import '../notifications/reminder_service.dart';
 import '../onboarding/upgrade_account_sheet.dart';
+import 'privacy_tiles.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -87,6 +88,7 @@ class SettingsScreen extends ConsumerWidget {
           subtitle: const Text('PIN dan biometrik'),
           onTap: () => context.push('/security'),
         ),
+        const PrivacyTile(),
         const _WidgetPrivacyTile(),
         const _ReminderTile(),
         const Divider(),
@@ -99,6 +101,7 @@ class SettingsScreen extends ConsumerWidget {
           ),
           onTap: () => _confirmSignOut(context, ref),
         ),
+        const DeleteAccountTile(),
         const Divider(),
         const ListTile(
           contentPadding: EdgeInsets.zero,

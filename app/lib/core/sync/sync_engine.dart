@@ -16,12 +16,17 @@ class SyncEngine {
     required this.db,
     required this.api,
     required this.connectivity,
+    this.canUseLlm,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
   final AppDatabase db;
   final EdgeClient api;
   final ConnectivityService connectivity;
+
+  /// Kalau diisi dan mengembalikan false, antrean tidak dikirim ke Edge
+  /// supaya teks tidak pernah sampai ke penyedia LLM tanpa persetujuan.
+  final Future<bool> Function()? canUseLlm;
   final DateTime Function() _clock;
 
   final _statusController = StreamController<SyncStatus>.broadcast();
@@ -49,6 +54,10 @@ class SyncEngine {
 
   Future<void> pushPending() async {
     if (!await _isOnline()) return;
+    if (canUseLlm != null && !await canUseLlm!()) {
+      _emit(SyncStatus.idle);
+      return;
+    }
 
     _emit(SyncStatus.syncing);
     var failed = false;
@@ -88,6 +97,22 @@ class SyncEngine {
     }
 
     _emit(failed ? SyncStatus.error : SyncStatus.idle);
+  }
+
+  /// Saat persetujuan AI dicabut: jangan pernah kirim teks yang masih
+  /// mengantre. Baris lokal ditandai perlu dicek dan tetap di HP.
+  Future<void> releaseUnsyncedCaptures() async {
+    final pending = await db.pendingCaptureDao.all();
+    if (pending.isEmpty) return;
+    final now = _clock();
+    for (final capture in pending) {
+      await db.transactionDao.markStatusByClientId(
+        capture.clientId,
+        'needs_review',
+        now,
+      );
+      await db.pendingCaptureDao.deleteCapture(capture.clientId);
+    }
   }
 
   /// Kirim hasil edit dan soft delete lokal lewat PostgREST.

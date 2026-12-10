@@ -6,16 +6,16 @@ enum ProfileTone {
   String get dbValue => name;
 
   String get label => switch (this) {
-        ProfileTone.serius => 'Serius',
-        ProfileTone.santai => 'Santai',
-        ProfileTone.galak => 'Galak',
-      };
+    ProfileTone.serius => 'Serius',
+    ProfileTone.santai => 'Santai',
+    ProfileTone.galak => 'Galak',
+  };
 
   String get description => switch (this) {
-        ProfileTone.serius => 'Jelas, singkat, tanpa basa-basi.',
-        ProfileTone.santai => 'Kayak teman yang bantu ingat.',
-        ProfileTone.galak => 'Tegas, tapi tetap sayang.',
-      };
+    ProfileTone.serius => 'Jelas, singkat, tanpa basa-basi.',
+    ProfileTone.santai => 'Kayak teman yang bantu ingat.',
+    ProfileTone.galak => 'Tegas, tapi tetap sayang.',
+  };
 
   static ProfileTone fromDb(String? value) {
     return switch (value) {
@@ -56,14 +56,19 @@ class UserProfile {
     );
   }
 
-  UserProfile copyWith({ProfileTone? tone, int? paydayDay}) {
+  UserProfile copyWith({
+    ProfileTone? tone,
+    int? paydayDay,
+    DateTime? llmConsentAt,
+    bool clearLlmConsent = false,
+  }) {
     return UserProfile(
       id: id,
       plan: plan,
       timezone: timezone,
       tone: tone ?? this.tone,
       paydayDay: paydayDay ?? this.paydayDay,
-      llmConsentAt: llmConsentAt,
+      llmConsentAt: clearLlmConsent ? null : llmConsentAt ?? this.llmConsentAt,
     );
   }
 }

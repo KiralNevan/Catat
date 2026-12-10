@@ -50,6 +50,21 @@ class AppDatabase extends _$AppDatabase {
   @override
   int get schemaVersion => 3;
 
+  /// Menghapus seluruh data lokal setelah akun dihapus di server.
+  /// Urutan mengikuti foreign key: anak dulu, induk belakangan.
+  Future<void> wipeAllData() async {
+    await batch((batch) {
+      batch.deleteAll(merchantRules);
+      batch.deleteAll(transactions);
+      batch.deleteAll(pendingCaptures);
+      batch.deleteAll(syncOutbox);
+      batch.deleteAll(syncMeta);
+      batch.deleteAll(categories);
+      batch.deleteAll(wallets);
+    });
+    await customStatement('VACUUM');
+  }
+
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
