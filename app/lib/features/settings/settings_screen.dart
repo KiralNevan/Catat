@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/auth/auth_providers.dart';
 import '../../core/auth/bootstrap_controller.dart';
 import '../../core/config/branding.dart';
 import '../../core/theme/spacing.dart';
+import '../../core/widgets/widget_service.dart';
 import '../onboarding/upgrade_account_sheet.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -84,6 +86,7 @@ class SettingsScreen extends ConsumerWidget {
           subtitle: const Text('PIN dan biometrik'),
           onTap: () => context.push('/security'),
         ),
+        const _WidgetPrivacyTile(),
         const Divider(),
         ListTile(
           contentPadding: EdgeInsets.zero,
@@ -128,5 +131,52 @@ class SettingsScreen extends ConsumerWidget {
     if (confirmed == true && context.mounted) {
       await ref.read(bootstrapProvider.notifier).signOut();
     }
+  }
+}
+
+class _WidgetPrivacyTile extends ConsumerStatefulWidget {
+  const _WidgetPrivacyTile();
+
+  @override
+  ConsumerState<_WidgetPrivacyTile> createState() => _WidgetPrivacyTileState();
+}
+
+class _WidgetPrivacyTileState extends ConsumerState<_WidgetPrivacyTile> {
+  bool? _showTotal;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    var value = false;
+    try {
+      value = await ref.read(secureStoreProvider).widgetShowTotal();
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() => _showTotal = value);
+  }
+
+  Future<void> _toggle(bool value) async {
+    setState(() => _showTotal = value);
+    try {
+      await ref.read(widgetServiceProvider).setShowTotal(value);
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      secondary: const Icon(Icons.widgets_outlined),
+      title: const Text('Tampilkan total di widget'),
+      subtitle: const Text(
+        'Nominal pengeluaran hari ini. Disembunyikan saat kunci aplikasi aktif.',
+      ),
+      value: _showTotal ?? false,
+      onChanged: _showTotal == null ? null : _toggle,
+    );
   }
 }

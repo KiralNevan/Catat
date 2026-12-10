@@ -17,12 +17,16 @@ abstract class SecureStore {
 
   Future<void> setUpgradePrompted(bool value);
 
+  Future<bool> widgetShowTotal();
+
+  Future<void> setWidgetShowTotal(bool value);
+
   Future<void> clear();
 }
 
 class FlutterSecureStore implements SecureStore {
   FlutterSecureStore({FlutterSecureStorage? storage})
-      : _storage = storage ?? const FlutterSecureStorage();
+    : _storage = storage ?? const FlutterSecureStorage();
 
   final FlutterSecureStorage _storage;
 
@@ -30,6 +34,7 @@ class FlutterSecureStore implements SecureStore {
   static const _reminderKey = 'reminder_hour';
   static const _toneKey = 'local_tone';
   static const _upgradeKey = 'upgrade_prompted';
+  static const _widgetTotalKey = 'widget_show_total';
 
   @override
   Future<bool> onboardingDone() async {
@@ -71,6 +76,16 @@ class FlutterSecureStore implements SecureStore {
   @override
   Future<void> setUpgradePrompted(bool value) {
     return _storage.write(key: _upgradeKey, value: value.toString());
+  }
+
+  @override
+  Future<bool> widgetShowTotal() async {
+    return (await _storage.read(key: _widgetTotalKey)) == 'true';
+  }
+
+  @override
+  Future<void> setWidgetShowTotal(bool value) {
+    return _storage.write(key: _widgetTotalKey, value: value.toString());
   }
 
   @override

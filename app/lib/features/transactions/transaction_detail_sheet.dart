@@ -13,6 +13,7 @@ import '../../../core/sync/sync_providers.dart';
 import '../../../core/theme/spacing.dart';
 import '../../../core/widgets/error_banner.dart';
 import '../../../core/widgets/primary_button.dart';
+import '../../../core/widgets/widget_service.dart';
 import 'amount_input_formatter.dart';
 import 'transaction_providers.dart';
 import 'undo_controller.dart';
@@ -162,6 +163,7 @@ class _TransactionDetailSheetState
       }
 
       if (!mounted) return;
+      unawaited(ref.read(widgetServiceProvider).refreshToday());
       navigator.pop();
       messenger.hideCurrentSnackBar();
       messenger.showSnackBar(

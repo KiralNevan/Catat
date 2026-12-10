@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/analytics/analytics.dart';
 import '../../core/db/app_database.dart';
 import '../../core/sync/sync_providers.dart';
+import '../../core/widgets/widget_service.dart';
 
 final undoWindowProvider = Provider<Duration>(
   (ref) => const Duration(seconds: 5),
@@ -37,6 +38,7 @@ class UndoController extends Notifier<UndoEntry?> {
 
     final now = ref.read(clockProvider)();
     await dao.softDeleteMany(rows.map((row) => row.id).toList(), now);
+    unawaited(ref.read(widgetServiceProvider).refreshToday());
 
     final entry = UndoEntry(rows: rows, clientId: transaction.clientId);
     _timer?.cancel();
@@ -58,6 +60,7 @@ class UndoController extends Notifier<UndoEntry?> {
     final database = ref.read(databaseProvider);
     final now = ref.read(clockProvider)();
     await database.transactionDao.restoreRows(entry.rows, now);
+    unawaited(ref.read(widgetServiceProvider).refreshToday());
     await ref
         .read(analyticsProvider)
         .capture('capture_edited', properties: const {'action': 'undo_delete'});

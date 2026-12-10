@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +8,7 @@ import '../../core/parser/amount_parser.dart';
 import '../../core/parser/category_matcher.dart';
 import '../../core/parser/wallet_matcher.dart';
 import '../../core/sync/sync_providers.dart';
+import '../../core/widgets/widget_service.dart';
 
 class CaptureViewState {
   const CaptureViewState({this.sending = false, this.error});
@@ -104,6 +107,7 @@ class CaptureController extends Notifier<CaptureViewState> {
         );
       }
       await database.transactionDao.insertAll(rows);
+      unawaited(ref.read(widgetServiceProvider).refreshToday());
       await sync.pushPending();
       state = const CaptureViewState();
       return true;
