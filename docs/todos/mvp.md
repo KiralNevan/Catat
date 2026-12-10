@@ -629,7 +629,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - [x] R0.2 Palet glassy, tipografi Nunito, token kaca, mode hemat.
 - [x] R0.3 Ikon adaptif Android, ikon iOS, splash, widget, notifikasi.
 - [x] R0.4 `applicationId` `com.bilangaja.app`, deep link `bilangaja://`.
-- [ ] R0.5 Review visual di HP terang/gelap; screenshot store.
+- [ ] R0.5 Review visual di HP terang/gelap; screenshot store. *(screenshot internal lulus; konfirmasi pengguna + store pending)*
 - [ ] R0.6 Nama badan usaha, email privasi, dan penyedia AI produksi di kebijakan.
 
 ### Verifikasi rilis
@@ -637,7 +637,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - [ ] R1 Regression semua fitur MVP (F0–F8, F15, F18).
 - [ ] R2 RLS audit dua akun + Supabase Security Advisor.
 - [ ] R3 Checklist keamanan PRD 9.6 tercentang.
-- [ ] R4 Performa: cold start < 2 dtk, 10.000 transaksi < 100 ms, scroll 200 kartu.
+- [ ] R4 Performa: cold start < 2 dtk, 10.000 transaksi < 100 ms, scroll 200 kartu. *(1,18–1,49 dtk; 10k = 22 ms; scroll 200 kartu pending)*
 - [ ] R5 Ukuran AAB wajar; build obfuscate + simbol Sentry. *(build + tanda tangan lulus; final menunggu env produksi)*
 - [ ] R6 Play Console: listing, privacy URL, Data safety, content rating.
 - [ ] R7 Internal testing 5+ penguji; closed testing 12+ penguji / 14 hari (sesuai kebijakan terbaru).

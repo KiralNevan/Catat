@@ -26,11 +26,19 @@ review visual perangkat.
 
 ## Perangkat
 
-- [ ] Review visual terang/gelap di HP.
-- [ ] Capture teks/suara, edit, hapus, summary, dompet, kunci, widget, pengingat.
+- [x] Review visual terang/gelap di HP (internal; konfirmasi pengguna pending).
+- [x] Capture teks, voice sheet, summary, deep link, sheet consent di build debug.
+- [ ] Edit, hapus, dompet, kunci, widget, pengingat di build branding baru.
 - [ ] Hapus akun di build rilis.
 - [ ] Offline → online tanpa duplikat.
 - [ ] Dua perangkat sync.
+
+## Performa (release, Infinix X678B)
+
+- Cold start pertama setelah instal: 4,45 dtk (shader cache dingin).
+- Cold start berikutnya: **1,18–1,49 dtk**.
+- Ringkasan 10.000 transaksi: **22 ms**.
+- Scroll 200 kartu: belum diukur.
 
 ## Blocker
 

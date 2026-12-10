@@ -44,10 +44,33 @@
 - Aset sumber pengguna disimpan di `docs/branding/icon-1024.png` dan
   `app/assets/branding/`.
 
+## Hasil Perangkat (Infinix X678B)
+
+| Uji | Hasil | Bukti |
+|---|---|---|
+| Capture terang | Lulus | hero Rp25.000, kartu, composer, nav |
+| Capture gelap | Lulus | gradien indigo, kaca tipis, teks terang |
+| Ringkasan terang | Lulus | sisa bulan, kategori, top pengeluaran |
+| Consent sheet | Lulus | maskot thinking, aksi koin, nav tertutup |
+| Voice sheet | Lulus | root navigator, error manusiawi |
+| Splash | Lulus | maskot penuh di latar lavender |
+| Privasi dan AI | Lulus | maskot, switch, teks kontras |
+| Deep link | Lulus | `bilangaja://capture?mode=voice` membuka voice sheet |
+| Data capture | Lulus | `makan siang 25rb` → Makanan, Rp25.000 |
+
+Screenshot: `docs/branding/previews/device_*.png`.
+
+## Performa
+
+- Cold start release setelah instal pertama: 4,45 dtk (shader cache dingin).
+- Cold start berikutnya: **1,18–1,49 dtk** (target < 2 dtk).
+- Query ringkasan 10.000 transaksi: **22 ms** (target < 100 ms).
+- Scroll 200 kartu dan mode hemat kaca belum diukur terpisah.
+
 ## Sisa Manual
 
-- [ ] Review visual di HP: onboarding, capture, summary, profil, dark mode.
-- [ ] Uji performa kaca di HP mid-range; coba switch "Efek kaca" mati.
+- [ ] Konfirmasi visual final dari pengguna.
+- [ ] Uji widget baru `com.bilangaja.app.dev` di home screen.
 - [ ] Cek kontras teks kecil di atas blob (WCAG AA).
 - [ ] Screenshot store (phone) dan feature graphic.
 - [ ] Pastikan ikon adaptif tidak terpotong di launcher Infinix.
