@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/config/branding.dart';
 import '../../core/sync/sync_providers.dart';
+import '../../core/widgets/widget_service.dart';
 
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key, required this.child});
@@ -23,6 +24,7 @@ class _MainShellState extends ConsumerState<MainShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       unawaited(ref.read(syncEngineProvider).sync());
+      unawaited(ref.read(widgetServiceProvider).refreshToday());
     });
   }
 

@@ -10,6 +10,7 @@ import 'core/widgets/empty_state.dart';
 import 'core/widgets/primary_button.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/security/lock_gate.dart';
+import 'features/widget_bridge/deep_link_listener.dart';
 
 class CatatApp extends StatelessWidget {
   const CatatApp({super.key});
@@ -56,7 +57,7 @@ class AppRoot extends ConsumerWidget {
       ),
       data: (data) {
         if (data.onboardingDone) {
-          return const LockGate(child: CatatApp());
+          return const DeepLinkListener(child: LockGate(child: CatatApp()));
         }
         return const _AppFrame(child: OnboardingScreen());
       },

@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/security/app_lock.dart';
 import '../../core/theme/spacing.dart';
+import '../../core/widgets/widget_service.dart';
 
 class SecuritySettingsScreen extends ConsumerStatefulWidget {
   const SecuritySettingsScreen({super.key});
@@ -125,6 +128,7 @@ class _SecuritySettingsScreenState
     );
     if (result == null) return;
     await _lock.enableWithPin(result.pin);
+    unawaited(ref.read(widgetServiceProvider).refreshToday());
     await _load();
     if (!mounted) return;
     ScaffoldMessenger.of(
@@ -171,6 +175,7 @@ class _SecuritySettingsScreenState
       return;
     }
     await _lock.disable();
+    unawaited(ref.read(widgetServiceProvider).refreshToday());
     await _load();
   }
 

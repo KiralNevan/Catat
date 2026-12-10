@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/input/capture_intent.dart';
 import '../../core/sync/sync_engine.dart';
 import '../../core/sync/sync_providers.dart';
 import '../../core/theme/spacing.dart';
@@ -21,12 +24,34 @@ class CaptureScreen extends ConsumerStatefulWidget {
 class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   final _input = TextEditingController();
   final _scroll = ScrollController();
+  final _focus = FocusNode();
   String _inputSource = 'text';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final intent = ref.read(captureIntentProvider);
+      if (intent != null) _handleIntent(intent);
+    });
+  }
+
+  void _handleIntent(CaptureIntent intent) {
+    ref.read(captureIntentProvider.notifier).clear();
+    if (!mounted) return;
+    if (intent == CaptureIntent.voice) {
+      unawaited(_openVoice());
+    } else {
+      _focus.requestFocus();
+    }
+  }
 
   @override
   void dispose() {
     _input.dispose();
     _scroll.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -69,6 +94,9 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   Widget build(BuildContext context) {
     final captureState = ref.watch(captureControllerProvider);
     final syncStatus = ref.watch(syncEngineProvider).status;
+    ref.listen(captureIntentProvider, (previous, next) {
+      if (next != null) _handleIntent(next);
+    });
 
     return SafeArea(
       child: Column(
@@ -82,6 +110,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
             ),
             child: _Composer(
               input: _input,
+              focusNode: _focus,
               sending: captureState.sending,
               onSubmit: _submit,
               onVoice: _openVoice,
@@ -156,12 +185,14 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
 class _Composer extends StatelessWidget {
   const _Composer({
     required this.input,
+    required this.focusNode,
     required this.sending,
     required this.onSubmit,
     required this.onVoice,
   });
 
   final TextEditingController input;
+  final FocusNode focusNode;
   final bool sending;
   final VoidCallback onSubmit;
   final VoidCallback onVoice;
@@ -182,6 +213,7 @@ class _Composer extends StatelessWidget {
           children: [
             TextField(
               controller: input,
+              focusNode: focusNode,
               maxLength: 500,
               maxLines: 3,
               minLines: 1,
