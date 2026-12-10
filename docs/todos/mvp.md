@@ -311,6 +311,8 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - `deno test` — 47 tests passed.
 - `supabase test db` — 51 pgTAP tests passed.
 - Smoke server: rule `indomaret` → confirmed, 0 `llm_requests`, 0 quota; input ambigu → `needs_review` + 3 kandidat.
+- Uji HP: chip kandidat tampil; koreksi + “Selalu” menyimpan rule `indomie`; capture berikutnya langsung Belanja/Tersimpan.
+- Bug HP ditemukan & diperbaiki: dialog memakai `rawText` lama; sekarang memprioritaskan note (`merchant_pattern.dart`).
 - Detail: `docs/test-reports/f3.md`.
 
 ---
@@ -356,6 +358,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - `flutter test` — 114 tests passed (termasuk 12 test summary).
 - `timezone` IANA dipakai untuk batas bulan; transaksi 23.59 WIB masuk, 00.01 WIB bulan berikutnya tidak.
 - `paydayDay=25` diuji untuk periode 25 Nov–24 Des.
+- Uji HP: Ringkasan Desember menampilkan total, bar kategori, top 5; pindah ke November menampilkan empty state.
 - Detail: `docs/test-reports/f5.md`.
 
 ---
@@ -405,6 +408,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - `deno test` — 53 tests passed.
 - `supabase test db` — 61 pgTAP tests passed.
 - Smoke server: `gajian 5jt` → income + dompet default; `pakai gopay makan 25rb` → E-wallet; `makan 25rb` → default; `dapat transferan 200rb` → income; **0 llm_requests** (semua tertangani rule).
+- Uji HP: daftar dompet + saldo tampil; default bisa dipindah dan dikembalikan; `gajian 1rb` → Gaji +Rp1.000 Tersimpan.
 - Detail: `docs/test-reports/f8.md`.
 
 ---
