@@ -1,3 +1,5 @@
+import 'package:catat/core/auth/llm_consent.dart';
+import 'package:catat/core/auth/llm_consent_provider.dart';
 import 'package:catat/core/db/app_database.dart';
 import 'package:catat/core/sync/sync_engine.dart';
 import 'package:catat/core/sync/sync_models.dart';
@@ -41,6 +43,7 @@ void main() {
         syncEngineProvider.overrideWithValue(sync),
         uuidProvider.overrideWithValue(const Uuid()),
         clockProvider.overrideWithValue(() => now),
+        llmConsentProvider.overrideWithValue(LlmConsent.granted),
       ],
     );
   }
@@ -168,7 +171,10 @@ void main() {
     expect(await controller.submit('makan siang'), isFalse);
     expect(await controller.submit('a' * 501), isFalse);
 
-    final many = List.generate(11, (index) => 'item${index + 1} 1rb').join(', ');
+    final many = List.generate(
+      11,
+      (index) => 'item${index + 1} 1rb',
+    ).join(', ');
     expect(await controller.submit(many), isFalse);
     expect(await db.transactionDao.recent(), isEmpty);
   });

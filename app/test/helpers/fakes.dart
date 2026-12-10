@@ -1,4 +1,5 @@
 import 'package:catat/core/analytics/analytics.dart';
+import 'package:catat/core/auth/account_service.dart';
 import 'package:catat/core/auth/auth_service.dart';
 import 'package:catat/core/auth/profile.dart';
 import 'package:catat/core/auth/profile_repository.dart';
@@ -8,6 +9,7 @@ import 'package:catat/core/sync/connectivity_service.dart';
 import 'package:catat/core/sync/edge_client.dart';
 import 'package:catat/core/sync/sync_models.dart';
 import 'package:catat/features/capture/speech_service.dart';
+import 'package:catat/features/notifications/notification_scheduler.dart';
 
 class InMemorySecureStore implements SecureStore {
   bool _onboardingDone = false;
@@ -17,6 +19,7 @@ class InMemorySecureStore implements SecureStore {
   bool _widgetShowTotal = false;
   bool _reminderEnabled = false;
   DateTime? _reminderStartDate;
+  String? _llmConsentChoice;
 
   @override
   Future<bool> onboardingDone() async => _onboardingDone;
@@ -75,6 +78,14 @@ class InMemorySecureStore implements SecureStore {
   }
 
   @override
+  Future<String?> llmConsentChoice() async => _llmConsentChoice;
+
+  @override
+  Future<void> setLlmConsentChoice(String? value) async {
+    _llmConsentChoice = value;
+  }
+
+  @override
   Future<void> clear() async {
     _onboardingDone = false;
     _reminderHour = 20;
@@ -83,6 +94,7 @@ class InMemorySecureStore implements SecureStore {
     _widgetShowTotal = false;
     _reminderEnabled = false;
     _reminderStartDate = null;
+    _llmConsentChoice = null;
   }
 }
 
@@ -118,6 +130,34 @@ class TestProfileRepository implements ProfileRepository {
     int? paydayDay,
   }) async {
     profile = profile.copyWith(tone: tone, paydayDay: paydayDay);
+  }
+
+  @override
+  Future<void> updateLlmConsent({
+    required String userId,
+    required bool granted,
+  }) async {
+    profile = profile.copyWith(
+      llmConsentAt: granted ? DateTime.now() : null,
+      clearLlmConsent: !granted,
+    );
+  }
+}
+
+class FakeAccountService implements AccountService {
+  bool fail = false;
+  String failCode = 'delete_failed';
+  String failMessage = 'Gagal menghapus akun.';
+  int calls = 0;
+  String? lastConfirm;
+
+  @override
+  Future<void> deleteAccount({required String confirm}) async {
+    calls++;
+    lastConfirm = confirm;
+    if (fail) {
+      throw AccountDeleteException(failCode, failMessage);
+    }
   }
 }
 
@@ -325,6 +365,39 @@ class FakeBiometricAuth implements BiometricAuth {
     calls++;
     return result;
   }
+}
+
+class TestNotificationScheduler implements NotificationScheduler {
+  bool permissionResult = true;
+  int cancelAllCalls = 0;
+  int cancelTodayCalls = 0;
+  int scheduleCalls = 0;
+
+  @override
+  Future<bool> requestPermission() async => permissionResult;
+
+  @override
+  Future<void> scheduleDaily({
+    required int hour,
+    required String tone,
+    int intervalDays = 1,
+    bool includeToday = true,
+  }) async {
+    scheduleCalls++;
+  }
+
+  @override
+  Future<void> cancelToday() async {
+    cancelTodayCalls++;
+  }
+
+  @override
+  Future<void> cancelAll() async {
+    cancelAllCalls++;
+  }
+
+  @override
+  Future<void> rescheduleAfterCapture(DateTime capturedAt) async {}
 }
 
 class RecordingAnalytics implements Analytics {
