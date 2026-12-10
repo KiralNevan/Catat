@@ -46,6 +46,14 @@ Deno.serve(async (req) => {
     const { user } = await requireUser(req);
     const admin = adminClient();
 
+    const { data: profile, error: profileError } = await admin
+      .from("profiles")
+      .select("llm_consent_at")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (profileError) throw new HttpError(500, "internal");
+    const llmAllowed = profile?.llm_consent_at != null;
+
     const amounts = extractAmounts(body.text);
     if (amounts.length === 0) {
       throw new HttpError(
@@ -120,7 +128,7 @@ Deno.serve(async (req) => {
     let invocation: LlmInvocation | null = null;
     let llmAttempted = false;
 
-    if (!allMatched) {
+    if (!allMatched && llmAllowed) {
       const allowed = await consumeQuota(admin, user.id, limitFor(user));
       if (!allowed) throw new HttpError(429, "quota_exceeded");
 
