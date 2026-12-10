@@ -5,8 +5,7 @@
 **Domain:** bilangaja.com (cadangan: bilangaja.id)
 **Maskot:** Aja
 **Tagline:** "Bilang aja, nanti dicatat."
-**Judul Play Store:** "BilangAja: Catat Duit Lewat Suara" (33 karakter;
-gunakan varian ≤30 di `store-listing.md`)
+**Judul Play Store:** "BilangAja: Catat Duit Suara" (27 karakter)
 **Nama di ikon HP:** BilangAja
 **Nada:** santai, tenang, tidak mengejar target. Pendek dan manusiawi.
 

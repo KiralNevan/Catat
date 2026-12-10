@@ -7,12 +7,9 @@
 
 ## Google Play
 
-**Judul yang diminta:** `BilangAja: Catat Duit Lewat Suara` (33 karakter)
-**Catatan:** Google Play membatasi nama aplikasi **30 karakter**. Gunakan
-varian aman berikut, atau pendekkan judul yang diminta:
-
-- `BilangAja: Catat Duit Suara` — 27 karakter
-- `BilangAja: Catat Duit` — 22 karakter
+**Judul final:** `BilangAja: Catat Duit Suara` (27 karakter, batas Play 30)
+**Catatan:** Judul awal `BilangAja: Catat Duit Lewat Suara` (33 karakter)
+tidak dipakai karena melebihi batas Google Play.
 
 **Short description (≤80 karakter):**
 > Catat duit cukup bilang. Nominal dihitung di HP, kategori dibantu AI.

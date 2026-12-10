@@ -72,8 +72,8 @@ flutter build appbundle --release --flavor prod \
 
 ## 4. Play Console
 
-- Listing: judul Play Store **BilangAja: Catat Duit Suara** (27 karakter;
-  judul usulan 33 karakter melebihi batas 30), nama aplikasi **BilangAja**,
+- Listing: judul Play Store **BilangAja: Catat Duit Suara** (27 karakter),
+  nama aplikasi **BilangAja**,
   deskripsi, screenshot, feature graphic, ikon 512×512
   (`docs/branding/icon-1024.png`). Domain utama bilangaja.com, cadangan
   bilangaja.id. Detail: `docs/branding/store-listing.md`.
