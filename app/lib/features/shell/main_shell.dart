@@ -75,6 +75,7 @@ class _MainShellState extends ConsumerState<MainShell> {
         ),
         child: GlassCard(
           radius: 24,
+          blur: false,
           child: NavigationBar(
             backgroundColor: Colors.transparent,
             selectedIndex: selectedIndex,

@@ -107,6 +107,7 @@ class _ProfileCard extends StatelessWidget {
     final isAnonymous = data.session.isAnonymous;
     return GlassCard(
       padding: const EdgeInsets.all(AppSpacing.md),
+      blur: false,
       child: Row(
         children: [
           CircleAvatar(
@@ -385,6 +386,7 @@ class _CategoryChart extends StatelessWidget {
 
     return GlassCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
+      blur: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -435,6 +437,7 @@ class _TopExpenses extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
     return GlassCard(
+      blur: false,
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.lg,

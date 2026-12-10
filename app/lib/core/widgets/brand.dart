@@ -84,7 +84,7 @@ class _CoinPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-enum AjaPose { wave, happy, thinking, sleepy, star, cool }
+enum AjaPose { wave, happy, thinking, sleepy, star }
 
 class AjaMascot extends StatelessWidget {
   const AjaMascot({
@@ -100,10 +100,14 @@ class AjaMascot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cacheWidth = (height * MediaQuery.devicePixelRatioOf(context))
+        .round()
+        .clamp(120, 720);
     return Image.asset(
       'assets/branding/aja_${pose.name}.png',
       height: height,
       fit: BoxFit.contain,
+      cacheWidth: cacheWidth,
       filterQuality: FilterQuality.medium,
       semanticLabel: semanticLabel,
       excludeFromSemantics: semanticLabel == null,

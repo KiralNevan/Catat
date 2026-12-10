@@ -114,8 +114,10 @@ class CaptureController extends Notifier<CaptureViewState> {
       await database.transactionDao.insertAll(rows);
       unawaited(ref.read(widgetServiceProvider).refreshToday());
       unawaited(ref.read(reminderServiceProvider).onCapture(now));
+      // Simpan lokal dulu supaya UI langsung responsif. Sinkronisasi/AI
+      // berjalan di belakang; kartu berubah saat hasil server datang.
       if (allowLlm) {
-        await sync.pushPending();
+        unawaited(sync.pushPending());
       } else {
         unawaited(sync.pushEdits());
       }

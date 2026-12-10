@@ -36,6 +36,13 @@ void main() {
     await db.close();
   });
 
+  Future<void> waitForSync() async {
+    for (var i = 0; i < 50; i++) {
+      if ((await db.pendingCaptureDao.all()).isEmpty) return;
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+  }
+
   ProviderContainer makeContainer() {
     return ProviderContainer(
       overrides: [
@@ -71,6 +78,7 @@ void main() {
     final ok = await container
         .read(captureControllerProvider.notifier)
         .submit('makan siang 25rb');
+    await waitForSync();
 
     expect(ok, isTrue);
     final rows = await db.transactionDao.recent();
@@ -104,6 +112,7 @@ void main() {
     final ok = await container
         .read(captureControllerProvider.notifier)
         .submit('ojol 18rb', source: 'voice');
+    await waitForSync();
 
     expect(ok, isTrue);
     expect(edge.lastSource, 'voice');

@@ -44,6 +44,7 @@ class AppearanceScreen extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           GlassCard(
+            blur: false,
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             child: RadioGroup<AppAppearance>(
               groupValue: current,
