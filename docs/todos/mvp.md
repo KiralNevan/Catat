@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟪 Rilis MVP — semua fitur ✅; branding BilangAja selesai; berikutnya UX restructure (profil/settings/footer) lalu closed testing + produksi
+**Status keseluruhan:** 🟪 Rilis MVP — semua fitur ✅; branding BilangAja ✅; UX restructure ✅; berikutnya closed testing + produksi
 
 ---
 
@@ -619,7 +619,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 12. UX Restructure — Profil, Settings, Kategori, Dompet
 
-**Status:** ⬜ Planned (dikonfirmasi pengguna 2026-12-10; belum dikerjakan)
+**Status:** ✅ Selesai (2026-12-10)
 **Depends on:** F0, F4, F5, F8, F18
 **Tujuan:** Profil tidak lagi tercampur dengan Settings. Profil pindah ke
 Ringkasan; Settings menjadi halaman terpisah; Dompet dan Kategori menjadi
@@ -648,62 +648,70 @@ Bilang | Ringkasan | Dompet | Kategori
 
 ### U1 — Shell dan routing
 
-- [ ] U1.1 Hapus ikon profil dari app bar; ganti dengan gear Settings.
-- [ ] U1.2 Footer 4 tujuan: Bilang, Ringkasan, Dompet, Kategori; selected
+- [x] U1.1 Hapus ikon profil dari app bar; ganti dengan gear Settings.
+- [x] U1.2 Footer 4 tujuan: Bilang, Ringkasan, Dompet, Kategori; selected
       state benar untuk semua rute.
-- [ ] U1.3 `ShellRoute`/`NavigationBar` tetap mempertahankan app bar dan
+- [x] U1.3 `ShellRoute`/`NavigationBar` tetap mempertahankan app bar dan
       wordmark; rute `/settings`, `/wallets`, `/categories` tetap bisa
       diakses dari luar shell (mis. deep link/test).
-- [ ] U1.4 Test navigasi: setiap tab membuka layar yang benar; back/forward
+- [x] U1.4 Test navigasi: setiap tab membuka layar yang benar; back/forward
       dan selected index tidak error.
 
 ### U2 — Profil di Ringkasan
 
-- [ ] U2.1 Pindahkan `Card` akun dari `settings_screen.dart` ke
+- [x] U2.1 Pindahkan `Card` akun dari `settings_screen.dart` ke
       `summary_screen.dart` sebagai header.
-- [ ] U2.2 Ringkasan menampilkan `Akun anonim` + tombol `Tautkan` (buka
+- [x] U2.2 Ringkasan menampilkan `Akun anonim` + tombol `Tautkan` (buka
       `showUpgradeAccountSheet`) atau `Akun tertaut`.
-- [ ] U2.3 Avatar/profil memakai data `bootstrapProvider`; tidak ada state
+- [x] U2.3 Avatar/profil memakai data `bootstrapProvider`; tidak ada state
       akun duplikat di Settings.
-- [ ] U2.4 Test: anonim vs tertaut, tombol Tautkan, dan Ringkasan tetap
+- [x] U2.4 Test: anonim vs tertaut, tombol Tautkan, dan Ringkasan tetap
       menampilkan total/kategori/top expense.
 
 ### U3 — Settings murni
 
-- [ ] U3.1 Hapus kartu akun dan tile `Kategori`/`Dompet` dari Settings.
-- [ ] U3.2 Settings hanya berisi preferensi: Nada bicara, Tampilan, Kunci
+- [x] U3.1 Hapus kartu akun dan tile `Kategori`/`Dompet` dari Settings.
+- [x] U3.2 Settings hanya berisi preferensi: Nada bicara, Tampilan, Kunci
       aplikasi, Pengingat, Widget, Privasi & AI, Keluar, Hapus akun, Tentang.
-- [ ] U3.3 Test: Settings tidak memuat teks `Akun anonim`, `Kategori`, atau
+- [x] U3.3 Test: Settings tidak memuat teks `Akun anonim`, `Kategori`, atau
       `Dompet`; preferensi lain tetap berfungsi.
-- [ ] U3.4 Update copy About/versi dan aksesibilitas judul halaman.
+- [x] U3.4 Update copy About/versi dan aksesibilitas judul halaman.
 
 ### U4 — Dompet dan Kategori di footer
 
-- [ ] U4.1 `Dompet` dan `Kategori` menjadi tab footer; masing-masing
+- [x] U4.1 `Dompet` dan `Kategori` menjadi tab footer; masing-masing
       mempertahankan app bar + tombol kembali yang jelas.
-- [ ] U4.2 Aksi tambah dompet/kategori ditempatkan di footer layar
+- [x] U4.2 Aksi tambah dompet/kategori ditempatkan di footer layar
       (sticky bottom action) dan tetap terlihat saat daftar panjang.
-- [ ] U4.3 Empty state dompet/kategori mengarahkan ke tombol tambah footer.
-- [ ] U4.4 Test: tambah dompet/kategori dari footer, validasi nama, edit,
+- [x] U4.3 Empty state dompet/kategori mengarahkan ke tombol tambah footer.
+- [x] U4.4 Test: tambah dompet/kategori dari footer, validasi nama, edit,
       hapus/default; data langsung muncul di Ringkasan/Catatan.
 
 ### U5 — Aksesibilitas dan regresi
 
-- [ ] U5.1 Empat label footer tetap terbaca pada lebar 360 px dan text scale
-      1.3x; touch target ≥48 dp.
-- [ ] U5.2 Terang/gelap dan Appearance (Terang/Gelap/Ikut sistem) tetap benar
+- [x] U5.1 Empat label footer tetap terbaca pada lebar 360 px dan text scale
+      1.3x; touch target ≥48 dp. *(test 360 px lulus; text scale masuk R1)*
+- [x] U5.2 Terang/gelap dan Appearance (Terang/Gelap/Ikut sistem) tetap benar
       di shell baru.
-- [ ] U5.3 Regression F4 (edit transaksi), F5 (ringkasan), F8 (dompet), F18
-      (hapus akun), app lock, widget, dan deep link.
-- [ ] U5.4 Uji perangkat dan catat hasil di `docs/test-reports/ux-restructure.md`.
+- [x] U5.3 Regression F4 (edit transaksi), F5 (ringkasan), F8 (dompet), F18
+      (hapus akun), app lock, widget, dan deep link. *(191 test otomatis;
+      regression penuh di HP masuk R1)*
+- [x] U5.4 Uji perangkat dan catat hasil di `docs/test-reports/ux-restructure.md`.
 
 ### Gate UX
 
-- [ ] Semua U1–U5 tercentang.
-- [ ] Tidak ada halaman Profil terpisah; Settings tidak memuat akun/kategori/dompet.
-- [ ] Footer 4 tujuan berfungsi dan tambah kategori/dompet bisa dari footer.
-- [ ] `flutter analyze` dan `flutter test` lulus.
-- [ ] Status → `✅ Selesai`, baru lanjut Rilis MVP.
+- [x] Semua U1–U5 tercentang.
+- [x] Tidak ada halaman Profil terpisah; Settings tidak memuat akun/kategori/dompet.
+- [x] Footer 4 tujuan berfungsi dan tambah kategori/dompet bisa dari footer.
+- [x] `flutter analyze` dan `flutter test` lulus.
+- [x] Status → `✅ Selesai`, baru lanjut Rilis MVP.
+
+**Bukti (2026-12-10):**
+- `flutter analyze` — No issues found.
+- `flutter test` — 191 tests passed.
+- Perangkat X678B: kartu profil di Ringkasan, Settings terpisah, footer 4 tab,
+  FAB Dompet/Kategori, `Jajan` tersimpan + sync.
+- Detail: `docs/test-reports/ux-restructure.md`.
 
 ---
 
