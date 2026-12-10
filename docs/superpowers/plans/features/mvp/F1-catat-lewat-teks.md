@@ -153,7 +153,7 @@ Deno.serve(async (req) => {
 Aturan:
 - Jumlah item mengikuti jumlah nominal yang terdeteksi, maksimal 10.
 - Jika LLM mengembalikan jumlah item berbeda, pakai item LLM yang indeksnya valid, isi sisanya dengan `category_id=null`, `status='needs_review'`.
-- `note` diambil dari segmen teks di sekitar nominal, dipotong 120 karakter.
+- `note` diambil dari segmen teks di sekitar nominal, dibersihkan dari nominal dan penyebutan dompet (mis. `bca`, `gopay`, `tunai`), lalu dipotong 120 karakter.
 - `occurred_at` dari LLM; jika tidak valid, pakai `now`.
 - `category_id`/`wallet_id` hanya diterima jika ada di daftar; jika tidak, null.
 - `amount` selalu dari `ParsedAmount`.
