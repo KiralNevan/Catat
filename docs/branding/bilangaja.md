@@ -47,6 +47,14 @@ Hindari teks kecil di atas blob terang; target kontras minimal 4,5:1.
 Implementasi: `core/widgets/glass_card.dart`, `gradient_background.dart`,
 `core/theme/glass.dart`, `core/theme/app_theme.dart`, `core/theme/colors.dart`.
 
+## Preview
+
+- `docs/branding/previews/capture_light.png`
+- `docs/branding/previews/capture_dark.png`
+- `docs/branding/previews/summary_light.png`
+
+Dirender dari widget test dengan font dan maskot asli (390×844).
+
 ## Aset
 
 - `app/assets/branding/logo.png` — logo lengkap transparan.
