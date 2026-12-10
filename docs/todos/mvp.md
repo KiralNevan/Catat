@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟪 Rilis MVP — semua fitur ✅; branding BilangAja selesai, berikutnya closed testing + produksi
+**Status keseluruhan:** 🟪 Rilis MVP — semua fitur ✅; branding BilangAja selesai; berikutnya UX restructure (profil/settings/footer) lalu closed testing + produksi
 
 ---
 
@@ -597,7 +597,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 - [x] Semua FE, BE, Validasi tercentang.
 - [x] Uji hapus dengan akun nyata + akun kedua.
-- [x] Status → `✅ Selesai`, baru mulai Rilis MVP.
+- [x] Status → `✅ Selesai`, baru mulai UX Restructure.
 
 **Bukti perangkat (2026-12-10, Infinix X678B):**
 - Akun dummy anonim baru; sheet consent muncul di capture pertama.
@@ -617,7 +617,97 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ---
 
-## 12. Rilis MVP
+## 12. UX Restructure — Profil, Settings, Kategori, Dompet
+
+**Status:** ⬜ Planned (dikonfirmasi pengguna 2026-12-10; belum dikerjakan)
+**Depends on:** F0, F4, F5, F8, F18
+**Tujuan:** Profil tidak lagi tercampur dengan Settings. Profil pindah ke
+Ringkasan; Settings menjadi halaman terpisah; Dompet dan Kategori menjadi
+tujuan footer, bukan menu di Settings.
+
+### Keputusan IA (information architecture)
+
+Footer navigasi final:
+
+```
+Bilang | Ringkasan | Dompet | Kategori
+```
+
+- **Ringkasan** memuat kartu profil di bagian atas: avatar, status
+  `Akun anonim`/`Akun tertaut`, dan aksi `Tautkan`/`Kelola akun`.
+- **Settings** dibuka dari ikon gear di app bar (bukan tab footer), berisi
+  preferensi aplikasi saja: Nada bicara, Tampilan, Kunci aplikasi,
+  Pengingat harian, Widget, Privasi & AI, Keluar, Hapus akun, Tentang.
+- **Dompet** dan **Kategori** punya aksi tambah di footer layarnya
+  (sticky bottom action / FAB), sehingga user tidak perlu masuk Settings.
+- Tidak ada halaman `Profil` terpisah; `/settings` berubah menjadi Settings
+  murni, dan kartu profil hidup di `/summary`.
+
+> Catatan: asumsi footer 4 tujuan. Kalau ingin 3 tujuan + sheet "Kelola",
+> putuskan sebelum U1; jangan campur dua pola.
+
+### U1 — Shell dan routing
+
+- [ ] U1.1 Hapus ikon profil dari app bar; ganti dengan gear Settings.
+- [ ] U1.2 Footer 4 tujuan: Bilang, Ringkasan, Dompet, Kategori; selected
+      state benar untuk semua rute.
+- [ ] U1.3 `ShellRoute`/`NavigationBar` tetap mempertahankan app bar dan
+      wordmark; rute `/settings`, `/wallets`, `/categories` tetap bisa
+      diakses dari luar shell (mis. deep link/test).
+- [ ] U1.4 Test navigasi: setiap tab membuka layar yang benar; back/forward
+      dan selected index tidak error.
+
+### U2 — Profil di Ringkasan
+
+- [ ] U2.1 Pindahkan `Card` akun dari `settings_screen.dart` ke
+      `summary_screen.dart` sebagai header.
+- [ ] U2.2 Ringkasan menampilkan `Akun anonim` + tombol `Tautkan` (buka
+      `showUpgradeAccountSheet`) atau `Akun tertaut`.
+- [ ] U2.3 Avatar/profil memakai data `bootstrapProvider`; tidak ada state
+      akun duplikat di Settings.
+- [ ] U2.4 Test: anonim vs tertaut, tombol Tautkan, dan Ringkasan tetap
+      menampilkan total/kategori/top expense.
+
+### U3 — Settings murni
+
+- [ ] U3.1 Hapus kartu akun dan tile `Kategori`/`Dompet` dari Settings.
+- [ ] U3.2 Settings hanya berisi preferensi: Nada bicara, Tampilan, Kunci
+      aplikasi, Pengingat, Widget, Privasi & AI, Keluar, Hapus akun, Tentang.
+- [ ] U3.3 Test: Settings tidak memuat teks `Akun anonim`, `Kategori`, atau
+      `Dompet`; preferensi lain tetap berfungsi.
+- [ ] U3.4 Update copy About/versi dan aksesibilitas judul halaman.
+
+### U4 — Dompet dan Kategori di footer
+
+- [ ] U4.1 `Dompet` dan `Kategori` menjadi tab footer; masing-masing
+      mempertahankan app bar + tombol kembali yang jelas.
+- [ ] U4.2 Aksi tambah dompet/kategori ditempatkan di footer layar
+      (sticky bottom action) dan tetap terlihat saat daftar panjang.
+- [ ] U4.3 Empty state dompet/kategori mengarahkan ke tombol tambah footer.
+- [ ] U4.4 Test: tambah dompet/kategori dari footer, validasi nama, edit,
+      hapus/default; data langsung muncul di Ringkasan/Catatan.
+
+### U5 — Aksesibilitas dan regresi
+
+- [ ] U5.1 Empat label footer tetap terbaca pada lebar 360 px dan text scale
+      1.3x; touch target ≥48 dp.
+- [ ] U5.2 Terang/gelap dan Appearance (Terang/Gelap/Ikut sistem) tetap benar
+      di shell baru.
+- [ ] U5.3 Regression F4 (edit transaksi), F5 (ringkasan), F8 (dompet), F18
+      (hapus akun), app lock, widget, dan deep link.
+- [ ] U5.4 Uji perangkat dan catat hasil di `docs/test-reports/ux-restructure.md`.
+
+### Gate UX
+
+- [ ] Semua U1–U5 tercentang.
+- [ ] Tidak ada halaman Profil terpisah; Settings tidak memuat akun/kategori/dompet.
+- [ ] Footer 4 tujuan berfungsi dan tambah kategori/dompet bisa dari footer.
+- [ ] `flutter analyze` dan `flutter test` lulus.
+- [ ] Status → `✅ Selesai`, baru lanjut Rilis MVP.
+
+---
+
+## 13. Rilis MVP
 
 **Status:** 🟪 Berjalan (rebranding + hardening)
 **Depends on:** Semua fitur MVP
@@ -648,6 +738,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ### Gate Rilis MVP
 
+- [ ] Semua task UX Restructure (U1–U5) selesai.
 - [ ] Semua R0.5–R11 tercentang.
 - [ ] Catatan rilis di `docs/test-reports/mvp-release.md`.
 - [ ] Status keseluruhan → `✅ MVP Selesai`.
