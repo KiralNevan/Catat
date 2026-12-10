@@ -2,6 +2,7 @@ import 'package:catat/core/analytics/analytics.dart';
 import 'package:catat/core/auth/auth_service.dart';
 import 'package:catat/core/auth/profile.dart';
 import 'package:catat/core/auth/profile_repository.dart';
+import 'package:catat/core/security/app_lock.dart';
 import 'package:catat/core/security/secure_store.dart';
 import 'package:catat/core/sync/connectivity_service.dart';
 import 'package:catat/core/sync/edge_client.dart';
@@ -259,6 +260,40 @@ class FakeSpeechService implements SpeechService {
     cancelled = true;
     currentText = '';
     _onPartial = null;
+  }
+}
+
+class InMemoryLockStore implements LockStore {
+  final values = <String, String>{};
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async {
+    values[key] = value;
+  }
+
+  @override
+  Future<void> delete(String key) async {
+    values.remove(key);
+  }
+}
+
+class FakeBiometricAuth implements BiometricAuth {
+  FakeBiometricAuth({this.available = true, this.result = true});
+
+  bool available;
+  bool result;
+  int calls = 0;
+
+  @override
+  Future<bool> isAvailable() async => available;
+
+  @override
+  Future<bool> authenticate() async {
+    calls++;
+    return result;
   }
 }
 
