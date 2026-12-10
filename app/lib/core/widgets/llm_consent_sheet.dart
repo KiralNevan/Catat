@@ -12,6 +12,7 @@ Future<LlmConsent?> showLlmConsentSheet(BuildContext context) {
   return showModalBottomSheet<LlmConsent>(
     context: context,
     isScrollControlled: true,
+    useRootNavigator: true,
     builder: (context) => const GlassSheet(child: LlmConsentSheet()),
   );
 }

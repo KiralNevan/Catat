@@ -12,6 +12,7 @@ Future<void> showUpgradeAccountSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    useRootNavigator: true,
     builder: (context) => const GlassSheet(child: UpgradeAccountSheet()),
   );
 }

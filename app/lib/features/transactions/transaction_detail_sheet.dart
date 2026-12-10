@@ -27,6 +27,7 @@ Future<void> showTransactionDetailSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    useRootNavigator: true,
     builder: (context) =>
         GlassSheet(child: TransactionDetailSheet(transaction: transaction)),
   );

@@ -12,6 +12,7 @@ Future<String?> showVoiceSheet(BuildContext context) {
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
+    useRootNavigator: true,
     builder: (context) => const GlassSheet(child: VoiceSheet()),
   );
 }
@@ -85,9 +86,7 @@ class _VoiceSheetState extends ConsumerState<VoiceSheet>
           setState(() {
             _listening = false;
             _hasError = true;
-            _error = message.isEmpty
-                ? 'Suara tidak dikenali. Coba lagi.'
-                : message;
+            _error = _friendlySpeechError(message);
           });
         },
       );
@@ -117,6 +116,21 @@ class _VoiceSheetState extends ConsumerState<VoiceSheet>
         });
       }
     }
+  }
+
+  String _friendlySpeechError(String message) {
+    final code = message.toLowerCase();
+    if (code.contains('timeout')) return 'Nggak kedengeran. Coba lagi, ya.';
+    if (code.contains('no_match') ||
+        code.contains('not_recognized') ||
+        code.contains('no match')) {
+      return 'Belum kedengeran. Coba bicara lebih dekat.';
+    }
+    if (code.contains('network')) return 'Sinyalnya lagi ngadat. Coba lagi.';
+    if (code.contains('permission')) {
+      return 'Izin mikrofon belum aktif. Aktifkan di pengaturan HP.';
+    }
+    return 'Suara belum kebaca. Coba lagi, ya.';
   }
 
   Future<void> _useText() async {
