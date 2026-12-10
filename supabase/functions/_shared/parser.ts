@@ -296,3 +296,23 @@ export function splitCaptureSegments(text: string): string[] {
 
   return segments.slice(0, 10);
 }
+
+/** Membersihkan nominal dari catatan, mis. "kopi 30rb" menjadi "kopi". */
+export function stripAmounts(text: string): string {
+  const amounts = extractAmounts(text);
+  let cleaned = text;
+  if (amounts.length > 0) {
+    let cursor = 0;
+    let buffer = "";
+    for (const amount of amounts) {
+      buffer += text.slice(cursor, amount.start);
+      cursor = amount.end;
+    }
+    buffer += text.slice(cursor);
+    cleaned = buffer;
+  }
+  return cleaned
+    .replace(/\s+/g, " ")
+    .replace(/^[\s,.;:+&-]+|[\s,.;:+&-]+$/g, "")
+    .trim();
+}

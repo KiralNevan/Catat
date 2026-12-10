@@ -88,7 +88,11 @@ class CaptureController extends Notifier<CaptureViewState> {
         final segment = segments.length == amounts.length
             ? segments[index]
             : text;
-        final note = segment.length > 120 ? segment.substring(0, 120) : segment;
+        final cleaned = noteFromText(segment);
+        final noteSource = cleaned.isEmpty ? segment : cleaned;
+        final note = noteSource.length > 120
+            ? noteSource.substring(0, 120)
+            : noteSource;
         final match = matchCategoryDetailed(segment, rules, categories);
         final walletId = matchWallet(segment, wallets) ?? defaultWallet?.id;
         rows.add(

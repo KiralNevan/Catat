@@ -21,4 +21,31 @@ void main() {
       });
     }
   });
+
+  group('noteFromText', () {
+    test('membuang nominal satuan', () {
+      expect(noteFromText('kopi 30rb'), 'kopi');
+      expect(noteFromText('teh 5rb'), 'teh');
+    });
+
+    test('membuang nominal rupiah di tengah kalimat', () {
+      expect(
+        noteFromText('tisu rp30.900 pakai blue by BCA'),
+        'tisu pakai blue by BCA',
+      );
+    });
+
+    test('membuang nominal angka kata', () {
+      expect(noteFromText('ojol delapan belas ribu'), 'ojol');
+    });
+
+    test('merapikan spasi dan tanda baca sisa', () {
+      expect(noteFromText('kopi, 30rb'), 'kopi');
+      expect(noteFromText('makan siang 25rb.'), 'makan siang');
+    });
+
+    test('tetap kosong kalau isinya hanya nominal', () {
+      expect(noteFromText('25rb'), '');
+    });
+  });
 }

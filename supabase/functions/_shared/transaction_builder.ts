@@ -1,5 +1,5 @@
 import type { LlmParseResult } from "./schema.ts";
-import type { ParsedAmount } from "./parser.ts";
+import { type ParsedAmount, stripAmounts } from "./parser.ts";
 
 export type TransactionSource = "text" | "voice";
 
@@ -99,9 +99,11 @@ export function buildItems(input: BuildInput): BuildResult {
       if (fallback) walletId = fallback.id;
     }
 
-    const note = (llmItem?.note?.trim() ||
+    const rawNote = llmItem?.note?.trim() ||
       input.segments[index] ||
-      input.text).slice(0, 120);
+      input.text;
+    const cleanedNote = stripAmounts(rawNote);
+    const note = (cleanedNote || rawNote).slice(0, 120);
     const occurredAt = validOccurredAt(llmItem?.occurred_at, input.now);
     const lowConfidence = (llmItem?.confidence ?? 0) < 0.7;
     const status: "confirmed" | "needs_review" = forcedCategory !== null

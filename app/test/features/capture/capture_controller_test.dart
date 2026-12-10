@@ -88,6 +88,21 @@ void main() {
     expect(await db.pendingCaptureDao.all(), isEmpty);
   });
 
+  test('submit menyimpan catatan tanpa nominal walau offline', () async {
+    connectivity.online = false;
+    final container = makeContainer();
+    addTearDown(container.dispose);
+
+    final ok = await container
+        .read(captureControllerProvider.notifier)
+        .submit('kopi 30rb');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(ok, isTrue);
+    final rows = await db.transactionDao.recent();
+    expect(rows.single.note, 'kopi');
+  });
+
   test('source voice diteruskan ke edge dan baris lokal', () async {
     edge.parseResult = ParseResult(
       items: [
