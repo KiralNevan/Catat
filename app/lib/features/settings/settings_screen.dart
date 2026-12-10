@@ -7,6 +7,7 @@ import '../../core/auth/bootstrap_controller.dart';
 import '../../core/config/branding.dart';
 import '../../core/theme/spacing.dart';
 import '../../core/widgets/widget_service.dart';
+import '../notifications/reminder_service.dart';
 import '../onboarding/upgrade_account_sheet.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -87,6 +88,7 @@ class SettingsScreen extends ConsumerWidget {
           onTap: () => context.push('/security'),
         ),
         const _WidgetPrivacyTile(),
+        const _ReminderTile(),
         const Divider(),
         ListTile(
           contentPadding: EdgeInsets.zero,
@@ -131,6 +133,135 @@ class SettingsScreen extends ConsumerWidget {
     if (confirmed == true && context.mounted) {
       await ref.read(bootstrapProvider.notifier).signOut();
     }
+  }
+}
+
+class _ReminderTile extends ConsumerStatefulWidget {
+  const _ReminderTile();
+
+  @override
+  ConsumerState<_ReminderTile> createState() => _ReminderTileState();
+}
+
+class _ReminderTileState extends ConsumerState<_ReminderTile> {
+  bool? _enabled;
+  bool _cooldown = false;
+  int _hour = 20;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final enabled = await ref.read(secureStoreProvider).reminderEnabled();
+      final hour = await ref.read(secureStoreProvider).reminderHour();
+      final cooldown = await ref.read(reminderServiceProvider).inCooldown();
+      if (!mounted) return;
+      setState(() {
+        _enabled = enabled;
+        _hour = hour;
+        _cooldown = cooldown;
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _toggle(bool value) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final service = ref.read(reminderServiceProvider);
+    if (value) {
+      final granted = await service.enable();
+      if (!mounted) return;
+      if (!granted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Izin notifikasi ditolak. Aktifkan di pengaturan HP.',
+            ),
+          ),
+        );
+      }
+      setState(() {
+        _enabled = granted;
+        _busy = false;
+        _cooldown = false;
+      });
+      return;
+    }
+
+    await service.disable();
+    if (!mounted) return;
+    setState(() {
+      _enabled = false;
+      _busy = false;
+      _cooldown = false;
+    });
+  }
+
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: _hour, minute: 0),
+      helpText: 'Jam pengingat',
+    );
+    if (picked == null) return;
+    await ref.read(reminderServiceProvider).setHour(picked.hour);
+    if (!mounted) return;
+    setState(() => _hour = picked.hour);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = _enabled ?? false;
+    final time = '${_hour.toString().padLeft(2, '0')}.00';
+    return Column(
+      children: [
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          secondary: const Icon(Icons.notifications_active_outlined),
+          title: const Text('Pengingat harian'),
+          subtitle: Text(enabled ? 'Setiap hari pukul $time' : 'Mati'),
+          value: enabled,
+          onChanged: _enabled == null || _busy ? null : _toggle,
+        ),
+        if (enabled)
+          ListTile(
+            contentPadding: const EdgeInsets.only(left: 56),
+            title: const Text('Jam pengingat'),
+            subtitle: Text(time),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: _busy ? null : _pickTime,
+          ),
+        if (enabled && _cooldown)
+          Container(
+            margin: const EdgeInsets.only(left: 56, bottom: AppSpacing.sm),
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.info_outline, size: 18),
+                const SizedBox(width: AppSpacing.sm),
+                const Expanded(
+                  child: Text(
+                    'Pengingat dikurangi otomatis karena 3 hari belum mencatat.',
+                  ),
+                ),
+                TextButton(
+                  onPressed: _busy ? null : () => _toggle(false),
+                  child: const Text('Matikan'),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
   }
 }
 
