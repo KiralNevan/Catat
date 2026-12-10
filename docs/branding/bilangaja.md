@@ -70,9 +70,9 @@ Pilihan Gelap tetap gelap walaupun HP sedang mode terang.
 
 ## Aset
 
-- `app/assets/branding/logo.png` — logo lengkap transparan.
-- `app/assets/branding/aja_{wave,happy,thinking,sleepy,star,cool}.png` —
-  pose maskot transparan.
+- `docs/branding/logo.png` — logo lengkap transparan (sumber, tidak dibundel).
+- `app/assets/branding/aja_{wave,happy,thinking,sleepy,star}.png` —
+  pose maskot transparan (hanya yang dipakai; `cool` dihapus).
 - `app/assets/fonts/Nunito-*.ttf` + `OFL.txt`.
 - Ikon Android adaptif: `res/drawable/ic_launcher_foreground.png`,
   `ic_launcher_background.png`, `res/mipmap-anydpi-v26/ic_launcher*.xml`.

@@ -735,7 +735,7 @@ Bilang | Ringkasan | Dompet | Kategori
 - [ ] R1 Regression semua fitur MVP (F0–F8, F15, F18).
 - [ ] R2 RLS audit dua akun + Supabase Security Advisor.
 - [ ] R3 Checklist keamanan PRD 9.6 tercentang.
-- [ ] R4 Performa: cold start < 2 dtk, 10.000 transaksi < 100 ms, scroll 200 kartu. *(1,18–1,49 dtk; 10k = 22 ms; scroll 200 kartu pending)*
+- [ ] R4 Performa: cold start < 2 dtk, 10.000 transaksi < 100 ms, scroll 200 kartu. *(1,18–1,49 dtk; 10k = 22 ms; simpan tidak lagi menunggu server; aset brand 1,88 MB → 0,83 MB; scroll 200 kartu pending — lihat `docs/test-reports/performance.md`)*
 - [ ] R5 Ukuran AAB wajar; build obfuscate + simbol Sentry. *(build + tanda tangan lulus; final menunggu env produksi)*
 - [ ] R6 Play Console: listing, privacy URL, Data safety, content rating.
 - [ ] R7 Internal testing 5+ penguji; closed testing 12+ penguji / 14 hari (sesuai kebijakan terbaru).

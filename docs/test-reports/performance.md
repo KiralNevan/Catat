@@ -1,0 +1,74 @@
+# Audit Performa — Respons Catat, Backend, dan Aset
+
+**Tanggal:** 2026-12-10
+**Lingkungan:** Flutter 3.44.0, Supabase lokal, Android debug (Infinix X678B)
+**Branch:** `feat/branding-bilangaja`
+
+## Keluhan
+
+Aplikasi terasa lemot, terutama setelah mencatat lewat suara dan saat membuka
+Ringkasan. Istilah “lemot” bisa berasal dari tiga lapisan: tunggu jaringan,
+render UI, atau dekode aset. Ketiganya diperiksa.
+
+## Temuan
+
+### 1. Simpan menunggu server (penyebab utama)
+
+`CaptureController.submit` menunggu `sync.pushPending()` selesai sebelum
+mengembalikan hasil. Pengukuran `parse-transaction` di Supabase lokal:
+
+| Kasus | Waktu | Jalur |
+|---|---|---|
+| `makan siang 25rb` | 2.096 ms | LLM |
+| `zzz 1000` | 299 ms | fallback `llm_unavailable` |
+
+Artinya setiap simpan bisa tertahan ~2 detik hanya untuk menunggu LLM,
+padahal baris lokal sudah tersimpan. Ini yang paling terasa setelah suara.
+
+**Perbaikan:** baris lokal ditulis dulu, lalu `pushPending`/`pushEdits`
+dijalankan di belakang (`unawaited`). UI langsung reset dan kartu muncul;
+status `pending` berubah saat hasil server datang. Test controller diberi
+`waitForSync()` agar tetap memverifikasi hasil akhir.
+
+### 2. Backdrop blur saat scroll
+
+Footer dan kartu Ringkasan memakai `BackdropFilter`. Beberapa lapisan blur
+di dalam `ListView` mahal saat rasterisasi.
+
+**Perbaikan:** blur dimatikan pada footer, kartu profil, kartu kategori, dan
+kartu top expense. Kartu saldo utama tetap memakai blur sebagai aksen.
+
+### 3. Aset tidak terpakai dan dekode gambar penuh
+
+- `logo.png` (408 KB) masih dibundel padahal tidak dipakai di UI.
+- `aja_cool.png` (110 KB) tidak dipakai pose mana pun.
+- Mascot didekode pada resolusi penuh meski tampil 76–180 dp.
+
+**Perbaikan:**
+- `logo.png` dipindah ke `docs/branding/logo.png` (sumber, tidak dibundel).
+- `aja_cool.png` dan enum `AjaPose.cool` dihapus.
+- `AjaMascot` memakai `cacheWidth` = tinggi tampilan × DPR, dibatasi
+  120–720 px.
+
+| Metrik | Sebelum | Sesudah |
+|---|---|---|
+| Aset branding di APK | 1.884.010 B | 832.086 B |
+| File branding | 7 | 5 |
+
+Font Nunito tetap 529 KB (dipakai seluruh UI).
+
+## Yang Sudah Diukur Sebelumnya
+
+| Metrik | Hasil |
+|---|---|
+| Cold start | 1,18–1,49 dtk |
+| Ringkasan 10.000 transaksi | 22 ms |
+| `flutter analyze` | No issues found |
+| `flutter test` | 191 tests passed |
+
+## Sisa
+
+- Scroll 200 kartu di perangkat belum diukur (R4).
+- Perlu rebuild + cek HP setelah perangkat tersambung lagi.
+- Latensi LLM produksi perlu dipantau di Sentry/PostHog; UI tidak lagi
+  menunggu, tetapi status `pending` tetap terlihat sampai server menjawab.
