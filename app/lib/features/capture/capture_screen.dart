@@ -116,6 +116,9 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
     );
+    // Satu tap dari sheet suara langsung menyimpan; tidak perlu tekan
+    // Simpan lagi di layar Catat.
+    await _submit();
   }
 
   void _scrollToLatest() {

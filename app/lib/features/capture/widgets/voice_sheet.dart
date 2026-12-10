@@ -245,7 +245,7 @@ class _VoiceSheetState extends ConsumerState<VoiceSheet>
               PrimaryButton(
                 label: _hasError && _text.text.trim().isEmpty
                     ? 'Coba lagi'
-                    : 'Gunakan teks',
+                    : 'Simpan',
                 onPressed: _hasError && _text.text.trim().isEmpty
                     ? _start
                     : _useText,

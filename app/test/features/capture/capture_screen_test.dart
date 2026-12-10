@@ -45,7 +45,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 10));
   });
 
-  testWidgets('mic mengisi input dengan transkrip, tidak langsung kirim', (
+  testWidgets('mic langsung menyimpan transkrip tanpa tekan Simpan lagi', (
     tester,
   ) async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
@@ -71,12 +71,11 @@ void main() {
     expect(find.text('Mendengarkan…'), findsOneWidget);
     expect(find.text('ojol 18 ribu'), findsWidgets);
 
-    await tester.tap(find.text('Gunakan teks'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Simpan').last);
     await tester.pumpAndSettle();
 
-    final field = tester.widget<TextField>(find.byType(TextField));
-    expect(field.controller?.text, 'ojol 18 ribu');
-    expect(find.text('Masih adem, belum ada catatan'), findsOneWidget);
+    expect(find.text('-Rp18.000'), findsWidgets);
+    expect(find.text('Masih adem, belum ada catatan'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 10));

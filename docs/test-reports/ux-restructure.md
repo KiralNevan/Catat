@@ -15,6 +15,8 @@
 - Kategori baru bisa ditambah (nama + pengeluaran/pemasukan) dan disinkronkan
   ke server lewat upsert kategori.
 - FAB memakai aksen koin; footer tetap 4 label pada lebar 360 px.
+- Voice sheet memakai satu tombol **Simpan**; transkrip langsung disimpan
+  tanpa kembali menekan Simpan di layar Catat.
 
 ## Bukti Otomatis
 
