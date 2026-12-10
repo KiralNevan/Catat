@@ -36,24 +36,35 @@ class _MainShellState extends ConsumerState<MainShell> {
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
     final isSummary = location.startsWith('/summary');
-    final selectedIndex = isSummary ? 1 : 0;
+    final isWallets = location.startsWith('/wallets');
+    final isCategories = location.startsWith('/categories');
+    final isManagedTab = isWallets || isCategories;
+    final selectedIndex = isSummary
+        ? 1
+        : isWallets
+        ? 2
+        : isCategories
+        ? 3
+        : 0;
 
     return Scaffold(
-      appBar: AppBar(
-        title: isSummary
-            ? const Text('Ringkasan')
-            : const BrandWordmark(fontSize: 20),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.md),
-            child: IconButton(
-              onPressed: () => context.go('/settings'),
-              icon: const Icon(Icons.person_outline),
-              tooltip: 'Profil',
+      appBar: isManagedTab
+          ? null
+          : AppBar(
+              title: isSummary
+                  ? const Text('Ringkasan')
+                  : const BrandWordmark(fontSize: 20),
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.md),
+                  child: IconButton(
+                    onPressed: () => context.push('/settings'),
+                    icon: const Icon(Icons.settings_outlined),
+                    tooltip: 'Pengaturan',
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
       body: widget.child,
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(
@@ -68,7 +79,12 @@ class _MainShellState extends ConsumerState<MainShell> {
             backgroundColor: Colors.transparent,
             selectedIndex: selectedIndex,
             onDestinationSelected: (index) {
-              context.go(index == 0 ? '/capture' : '/summary');
+              context.go(switch (index) {
+                0 => '/capture',
+                1 => '/summary',
+                2 => '/wallets',
+                _ => '/categories',
+              });
             },
             destinations: const [
               NavigationDestination(
@@ -80,6 +96,16 @@ class _MainShellState extends ConsumerState<MainShell> {
                 icon: Icon(Icons.bar_chart_outlined),
                 selectedIcon: Icon(Icons.bar_chart),
                 label: 'Ringkasan',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.account_balance_wallet_outlined),
+                selectedIcon: Icon(Icons.account_balance_wallet),
+                label: 'Dompet',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.category_outlined),
+                selectedIcon: Icon(Icons.category),
+                label: 'Kategori',
               ),
             ],
           ),

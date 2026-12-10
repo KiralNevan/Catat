@@ -19,7 +19,7 @@ class WalletListScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _add(context, ref),
         icon: const Icon(Icons.add),
-        label: const Text('Tambah'),
+        label: const Text('Tambah dompet'),
       ),
       body: balances.when(
         loading: () => const Center(child: CircularProgressIndicator()),

@@ -288,6 +288,8 @@ class SyncEngine {
                 (row) => RemoteCategoryEdit(
                   id: row.id,
                   name: row.name,
+                  kind: row.kind,
+                  sortOrder: row.sortOrder,
                   deletedAt: row.deletedAt,
                 ),
               )

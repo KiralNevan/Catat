@@ -97,7 +97,7 @@ void main() {
     await tester.pumpWidget(wrap());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Tambah'));
+    await tester.tap(find.text('Tambah dompet'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Dompet kampus');
     FocusManager.instance.primaryFocus?.unfocus();

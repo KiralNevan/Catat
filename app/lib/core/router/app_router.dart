@@ -38,12 +38,8 @@ final appRouter = GoRouter(
       builder: (context, state) => const AuthCallbackScreen(),
     ),
     GoRoute(
-      path: '/categories',
-      builder: (context, state) => const CategoryManagementScreen(),
-    ),
-    GoRoute(
-      path: '/wallets',
-      builder: (context, state) => const WalletListScreen(),
+      path: '/settings',
+      builder: (context, state) => const SettingsScreen(),
     ),
     GoRoute(
       path: '/appearance',
@@ -73,8 +69,12 @@ final appRouter = GoRouter(
           builder: (context, state) => const SummaryScreen(),
         ),
         GoRoute(
-          path: '/settings',
-          builder: (context, state) => const SettingsScreen(),
+          path: '/wallets',
+          builder: (context, state) => const WalletListScreen(),
+        ),
+        GoRoute(
+          path: '/categories',
+          builder: (context, state) => const CategoryManagementScreen(),
         ),
       ],
     ),

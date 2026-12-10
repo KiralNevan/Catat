@@ -9,6 +9,7 @@ import '../../core/sync/sync_providers.dart';
 import '../../core/theme/spacing.dart';
 import '../../core/widgets/empty_state.dart';
 import '../transactions/transaction_providers.dart';
+import 'category_controller.dart';
 
 class CategoryManagementScreen extends ConsumerWidget {
   const CategoryManagementScreen({super.key});
@@ -19,6 +20,11 @@ class CategoryManagementScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Kategori')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _add(context, ref),
+        icon: const Icon(Icons.add),
+        label: const Text('Tambah kategori'),
+      ),
       body: categories.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) =>
@@ -49,10 +55,101 @@ class CategoryManagementScreen extends ConsumerWidget {
                 for (final category in income)
                   _CategoryTile(category: category),
               ],
+              const SizedBox(height: 120),
             ],
           );
         },
       ),
+    );
+  }
+
+  Future<void> _add(BuildContext context, WidgetRef ref) async {
+    final result = await showDialog<({String name, String kind})>(
+      context: context,
+      builder: (dialogContext) => const _AddCategoryDialog(),
+    );
+    if (result == null) return;
+    try {
+      await ref
+          .read(categoryControllerProvider)
+          .add(name: result.name, kind: result.kind);
+    } on FormatException catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.message)));
+    }
+  }
+}
+
+class _AddCategoryDialog extends StatefulWidget {
+  const _AddCategoryDialog();
+
+  @override
+  State<_AddCategoryDialog> createState() => _AddCategoryDialogState();
+}
+
+class _AddCategoryDialogState extends State<_AddCategoryDialog> {
+  final _name = TextEditingController();
+  String _kind = 'expense';
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final name = _name.text.trim();
+    if (name.isEmpty) return;
+    Navigator.of(context).pop((name: name, kind: _kind));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Tambah kategori'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _name,
+              autofocus: true,
+              maxLength: 40,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Nama kategori',
+                hintText: 'Contoh: Nongkrong',
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.sm,
+              children: [
+                ChoiceChip(
+                  label: const Text('Pengeluaran'),
+                  selected: _kind == 'expense',
+                  onSelected: (_) => setState(() => _kind = 'expense'),
+                ),
+                ChoiceChip(
+                  label: const Text('Pemasukan'),
+                  selected: _kind == 'income',
+                  onSelected: (_) => setState(() => _kind = 'income'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Batal'),
+        ),
+        FilledButton(onPressed: _submit, child: const Text('Simpan')),
+      ],
     );
   }
 }

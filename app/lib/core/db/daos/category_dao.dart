@@ -21,6 +21,10 @@ class CategoryDao extends DatabaseAccessor<AppDatabase>
     return (select(categories)..where((c) => c.deletedAt.isNull())).get();
   }
 
+  Future<void> insertCategory(CategoriesCompanion entry) {
+    return into(categories).insert(entry);
+  }
+
   Future<void> upsertAll(List<CategoriesCompanion> rows) {
     return batch((batch) {
       for (final row in rows) {

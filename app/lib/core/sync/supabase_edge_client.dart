@@ -160,15 +160,22 @@ class SupabaseEdgeClient implements EdgeClient {
 
   @override
   Future<void> pushCategoryEdits(List<RemoteCategoryEdit> edits) async {
-    for (final edit in edits) {
-      await _client
-          .from('categories')
-          .update({
+    if (edits.isEmpty) return;
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return;
+    final rows = edits
+        .map(
+          (edit) => {
+            'id': edit.id,
+            'user_id': userId,
             'name': edit.name,
+            'kind': edit.kind,
+            'sort_order': edit.sortOrder,
             'deleted_at': edit.deletedAt?.toUtc().toIso8601String(),
-          })
-          .eq('id', edit.id);
-    }
+          },
+        )
+        .toList();
+    await _client.from('categories').upsert(rows, onConflict: 'id');
   }
 
   @override

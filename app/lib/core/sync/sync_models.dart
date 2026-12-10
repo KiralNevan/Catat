@@ -213,11 +213,15 @@ class RemoteCategoryEdit {
   const RemoteCategoryEdit({
     required this.id,
     required this.name,
+    this.kind = 'expense',
+    this.sortOrder = 0,
     this.deletedAt,
   });
 
   final String id;
   final String name;
+  final String kind;
+  final int sortOrder;
   final DateTime? deletedAt;
 }
 

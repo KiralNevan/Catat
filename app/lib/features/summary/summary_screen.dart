@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/auth/bootstrap_controller.dart';
 import '../../core/theme/colors.dart';
 import '../../core/theme/spacing.dart';
 import '../../core/widgets/brand.dart';
@@ -11,6 +12,7 @@ import '../../core/widgets/error_banner.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/money_text.dart';
 import '../../core/widgets/primary_button.dart';
+import '../onboarding/upgrade_account_sheet.dart';
 import 'summary_controller.dart';
 import 'summary_queries.dart';
 
@@ -23,6 +25,7 @@ class SummaryScreen extends ConsumerWidget {
     final timezone = ref.watch(summaryTimezoneProvider);
     final payday = ref.watch(summaryPaydayProvider);
     final summary = ref.watch(summaryProvider);
+    final account = ref.watch(bootstrapProvider).value;
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -33,6 +36,10 @@ class SummaryScreen extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
+          if (account != null) ...[
+            _ProfileCard(data: account),
+            const SizedBox(height: AppSpacing.lg),
+          ],
           _MonthSelector(
             month: month,
             timezone: timezone,
@@ -85,6 +92,62 @@ class SummaryScreen extends ConsumerWidget {
     );
     if (selected == null) return;
     ref.read(summaryMonthProvider.notifier).setPeriod(selected);
+  }
+}
+
+class _ProfileCard extends StatelessWidget {
+  const _ProfileCard({required this.data});
+
+  final BootstrapData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isAnonymous = data.session.isAnonymous;
+    return GlassCard(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 22,
+            backgroundColor: AppColors.lilac.withValues(alpha: 0.20),
+            child: Icon(
+              isAnonymous ? Icons.person_outline : Icons.verified_user_outlined,
+              color: AppColors.lilacDeep,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isAnonymous ? 'Akun anonim' : 'Akun tertaut',
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  isAnonymous
+                      ? 'Tautkan supaya data aman kalau ganti HP.'
+                      : 'Data bisa dipakai di perangkat lain.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (isAnonymous)
+            TextButton(
+              onPressed: () => showUpgradeAccountSheet(context),
+              child: const Text('Tautkan'),
+            )
+          else
+            Icon(Icons.check_circle_outline, color: scheme.tertiary),
+        ],
+      ),
+    );
   }
 }
 

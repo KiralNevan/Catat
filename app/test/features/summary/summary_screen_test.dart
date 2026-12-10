@@ -1,3 +1,5 @@
+import 'package:catat/core/auth/auth_providers.dart';
+import 'package:catat/core/auth/bootstrap_controller.dart';
 import 'package:catat/core/db/app_database.dart';
 import 'package:catat/core/sync/sync_providers.dart';
 import 'package:catat/features/summary/summary_controller.dart';
@@ -10,6 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/timezone.dart' as tz;
+
+import '../../helpers/fakes.dart';
 
 void main() {
   late AppDatabase db;
@@ -84,6 +88,36 @@ void main() {
       child: const MaterialApp(home: Scaffold(body: SummaryScreen())),
     );
   }
+
+  testWidgets('ringkasan menampilkan kartu profil akun', (tester) async {
+    final container = ProviderContainer(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        clockProvider.overrideWithValue(() => now),
+        summaryTimezoneProvider.overrideWithValue('Asia/Jakarta'),
+        summaryPaydayProvider.overrideWithValue(null),
+        authServiceProvider.overrideWithValue(FakeAuthService()),
+        profileRepositoryProvider.overrideWithValue(TestProfileRepository()),
+        secureStoreProvider.overrideWithValue(InMemorySecureStore()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(bootstrapProvider.future);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: Scaffold(body: SummaryScreen())),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Akun anonim'), findsOneWidget);
+    expect(find.text('Tautkan'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 10));
+  });
 
   testWidgets('menampilkan total, kategori, dan top pengeluaran', (
     tester,

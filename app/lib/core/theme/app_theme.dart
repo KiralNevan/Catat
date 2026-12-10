@@ -172,6 +172,18 @@ class AppTheme {
           ),
         ),
       ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: AppColors.coin,
+        foregroundColor: AppColors.ink,
+        elevation: 0,
+        shape: const StadiumBorder(),
+        extendedTextStyle: const TextStyle(
+          fontFamily: AppTypography.fontFamily,
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
+          color: AppColors.ink,
+        ),
+      ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: Colors.white.withValues(alpha: isDark ? 0.12 : 0.58),
         surfaceTintColor: Colors.transparent,
