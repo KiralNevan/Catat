@@ -7,7 +7,7 @@
 **TODO:** [docs/todos/mvp.md](../../../../todos/mvp.md)
 **PRD:** [PRD-pencatat-keuangan-llm.md](../../../../../PRD-pencatat-keuangan-llm.md)
 
-**Status:** ⬜ Belum mulai
+**Status:** 🟪 Validasi (kode, unit test, integrasi Supabase lokal, dan build APK lulus; uji hapus di HP pending)
 
 ---
 
@@ -15,6 +15,12 @@
 > **Gate:** jangan lanjut ke fitur berikutnya sebelum semua checkbox di TODO fitur dan checklist verifikasi selesai.
 
 **Depends on:** F0, F1.
+
+> **Catatan implementasi:**
+> - Consent disimpan lokal (tri-state) dan dicerminkan ke `profiles.llm_consent_at`; server juga menolak LLM bila consent null.
+> - Akun anonim dikecualikan dari aturan re-auth 10 menit karena tidak punya kredensial untuk autentikasi ulang. Akun tertaut tetap wajib sesi < 10 menit.
+> - `delete-account` menghapus Storage `receipts` secara best-effort (bucket baru ada di V1.2), lalu `auth.admin.deleteUser`.
+> - Kebijakan privasi ada di `docs/privacy-policy.md`; URL publik belum dipasang.
 
 **Estimasi:** 1.5 dev-days.
 
@@ -26,19 +32,19 @@
 - Create: `app/test/features/settings/privacy_test.dart`
 - Create: `docs/privacy-policy.md`
 
-- [ ] **Step 1: Tulis test**
+- [x] **Step 1: Tulis test**
 
 Test: sebelum capture pertama, persetujuan LLM diminta; menolak → capture tetap bisa disimpan lokal tapi tidak dikirim ke LLM (status `needs_review`); menyetujui → `profiles.llm_consent_at` terisi; halaman privasi menjelaskan data yang dikirim.
 
-- [ ] **Step 2: Implementasi**
+- [x] **Step 2: Implementasi**
 
 Sheet singkat: "Teks catatanmu dikirim ke penyedia AI untuk menebak kategori. Nominal dihitung di HP. Kamu bisa mengubahnya kapan saja." Tombol "Setuju" dan "Nanti". Jangan memblokir pencatatan lokal.
 
-- [ ] **Step 3: Tulis kebijakan privasi**
+- [x] **Step 3: Tulis kebijakan privasi**
 
-Sebutkan: data yang dikumpulkan, tujuan, penyedia LLM, retensi, hak hapus, kontak. Tandai bagian hukum yang perlu ditinjau. Simpan di `docs/privacy-policy.md` dan unggah ke URL publik sebelum rilis.
+Sebutkan: data yang dikumpulkan, tujuan, penyedia LLM, retensi, hak hapus, kontak. Tandai bagian hukum yang perlu ditinjau. Simpan di `docs/privacy-policy.md` dan unggah ke URL publik sebelum rilis. *(URL publik masih pending.)*
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add app/lib/features/settings app/test/features/settings docs/privacy-policy.md
@@ -55,11 +61,11 @@ git commit -m "feat: add LLM consent and privacy screen"
 **Interfaces:**
 - Produces `POST /functions/v1/delete-account` dengan body `{ confirm: "HAPUS" }`.
 
-- [ ] **Step 1: Tulis test**
+- [x] **Step 1: Tulis test**
 
 Test: tanpa JWT → 401; body salah → 400; sesi lebih dari 10 menit → 403 `reauth_required`; sukses → `auth.users` hilang, semua tabel turunan kosong, file Storage user hilang; user lain tidak terhapus.
 
-- [ ] **Step 2: Implementasi**
+- [x] **Step 2: Implementasi**
 
 ```ts
 const user = await requireUser(req);
@@ -77,13 +83,13 @@ return json({ deleted: true });
 
 Catatan: `user` di sini adalah hasil `auth.getUser(jwt)`, bukan service role. `deleteUser` memakai service role client.
 
-- [ ] **Step 3: Verifikasi**
+- [x] **Step 3: Verifikasi**
 
 ```bash
 deno test --allow-env --allow-net supabase/functions/delete-account
 ```
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add supabase/functions/delete-account supabase/config.jsonc
@@ -96,11 +102,11 @@ git commit -m "feat: add account deletion edge function"
 - Create: `app/lib/features/settings/delete_account_screen.dart`
 - Create: `app/test/features/settings/delete_account_test.dart`
 
-- [ ] **Step 1: Tulis test**
+- [x] **Step 1: Tulis test**
 
 Test: tombol hapus meminta ketik "HAPUS"; setelah sukses → database lokal di-wipe, onboarding muncul lagi; jika gagal → data lokal tetap dan pesan error.
 
-- [ ] **Step 2: Implementasi**
+- [x] **Step 2: Implementasi**
 
 Konfirmasi dua langkah: penjelasan konsekuensi + ketik "HAPUS". Tawarkan ekspor sebelum hapus (placeholder sampai F14; tombol disabled dengan copy "Ekspor belum tersedia"). Setelah sukses: tutup sesi, hapus secure storage, `AppDatabase.deleteAll()`, restart app.
 
@@ -111,7 +117,7 @@ Konfirmasi dua langkah: penjelasan konsekuensi + ketik "HAPUS". Tawarkan ekspor 
 - [ ] Storage user kosong.
 - [ ] Aplikasi mulai dari onboarding.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add app/lib/features/settings app/test/features/settings
@@ -120,10 +126,19 @@ git commit -m "feat: add delete-account UI and local wipe"
 
 ## DoD F18
 
-- [ ] Setelah hapus, tidak ada baris data user di tabel mana pun dalam 24 jam.
-- [ ] File Storage user terhapus.
-- [ ] Persetujuan LLM eksplisit dan bisa ditolak.
-- [ ] Kebijakan privasi tersedia di URL publik sebelum rilis.
+- [x] Setelah hapus, tidak ada baris data user di tabel mana pun dalam 24 jam.
+- [x] File Storage user terhapus.
+- [x] Persetujuan LLM eksplisit dan bisa ditolak.
+- [ ] Kebijakan privasi tersedia di URL publik sebelum rilis. *(Naskah siap; publikasi pending.)*
+
+**Bukti otomatis (2026-12-10):**
+- `flutter analyze` — bersih.
+- `flutter test` — 185 tests passed.
+- `deno fmt/lint/test` — 59 tests passed (6 test delete-account).
+- `supabase db reset` + `supabase test db` — 72 pgTAP tests passed (11 test cascade dua akun).
+- Integrasi Supabase lokal: user A dihapus → profil/transaksi/auth hilang, file Storage hilang; user B tetap; sesi tertaut >10 menit → 403 `reauth_required`; akun anonim bisa dihapus.
+- Consent gate server: tanpa `llm_consent_at` tidak ada panggilan LLM (usage_log kosong); setelah consent terisi, kuota LLM terpakai.
+- Detail: `docs/test-reports/f18.md`.
 
 ---
 
