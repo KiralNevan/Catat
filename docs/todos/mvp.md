@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, F5 ✅, F8 ✅, F15 ✅, F6 ✅, berikutnya F7
+**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, F5 ✅, F8 ✅, F15 ✅, F6 ✅, F7 validasi perangkat
 
 ---
 
@@ -511,23 +511,24 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 10. F7 — Pengingat harian
 
-**Status:** ⬜ Belum mulai
+**Status:** 🟪 Validasi (kode + test + build APK PASS; uji notifikasi di HP pending — HP terkunci PIN sistem)
 **Depends on:** F1
 **Plan:** [F7](../superpowers/plans/features/mvp/F7-pengingat-harian.md)
+> Catatan implementasi: pengingat opt-in lewat Profil (default mati sampai izin notifikasi diberikan); jam default tetap 20.00 dari onboarding. `flutter_local_notifications` dipin ke 22.0.0 karena 23.x membutuhkan compileSdk 37. Core library desugaring diaktifkan.
 
 ### FE — Notifications
 
-- [ ] F7F.1 Notification service + permission Android 13 dengan penjelasan.
-- [ ] F7F.2 Jadwal 7 hari ke depan, default 20.00, tone sesuai profil.
-- [ ] F7F.3 Cancel hari ini setelah capture; reschedule besok.
-- [ ] F7F.4 Cooldown setelah 3 hari diabaikan + tawaran matikan.
-- [ ] F7F.5 Test fake clock: skip, reschedule, cooldown.
+- [x] F7F.1 Notification service + permission Android 13 dengan penjelasan.
+- [x] F7F.2 Jadwal 7 hari ke depan, default 20.00, tone sesuai profil.
+- [x] F7F.3 Cancel hari ini setelah capture; reschedule besok.
+- [x] F7F.4 Cooldown setelah 3 hari diabaikan + tawaran matikan.
+- [x] F7F.5 Test fake clock: skip, reschedule, cooldown.
 
 ### BE — Tidak ada backend baru
 
-- [ ] F7B.1 Pastikan `tone` profil tersinkron.
-- [ ] F7B.2 Pastikan notifikasi tidak memuat nominal/teks transaksi.
-- [ ] F7B.3 Tidak ada FCM/token baru di MVP.
+- [x] F7B.1 Pastikan `tone` profil tersinkron. *(pakai `localTone` dari onboarding)*
+- [x] F7B.2 Pastikan notifikasi tidak memuat nominal/teks transaksi.
+- [x] F7B.3 Tidak ada FCM/token baru di MVP.
 
 ### Validasi — F7
 
@@ -542,6 +543,13 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - [ ] Semua FE, BE, Validasi tercentang.
 - [ ] Tidak ada notifikasi spam.
 - [ ] Status → `✅ Selesai`, baru mulai F18.
+
+**Bukti otomatis (2026-12-10):**
+- `flutter analyze` — No issues found.
+- `flutter test` — 175 tests passed (15 test notifikasi).
+- `flutter build apk --debug --flavor dev` — sukses setelah core library desugaring.
+- Jadwal 7 hari, tone, skip hari ini, cooldown 3 hari, cancel setelah capture — test fake clock lulus.
+- Detail: `docs/test-reports/f7.md`.
 
 ---
 

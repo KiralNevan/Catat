@@ -7,14 +7,14 @@
 **TODO:** [docs/todos/mvp.md](../../../../todos/mvp.md)
 **PRD:** [PRD-pencatat-keuangan-llm.md](../../../../../PRD-pencatat-keuangan-llm.md)
 
-**Status:** ⬜ Belum mulai
+**Status:** 🟪 Validasi (kode + test + build APK PASS; uji notifikasi HP pending)
 
 ---
 
 > **Urutan kerja:** FE dulu (task yang menyentuh `app/`, pakai mock/fake), lalu BE (migrasi/Edge Function di `supabase/`), lalu Validasi + DoD. Jangan mulai BE sebelum FE bisa dipakai dengan data mock.
 > **Gate:** jangan lanjut ke fitur berikutnya sebelum semua checkbox di TODO fitur dan checklist verifikasi selesai.
 
-**Depends on:** F1.
+**Depends on:** F1.`n`n> Catatan implementasi: reminder opt-in lewat Profil; default jam 20.00 dari onboarding. Plugin dipin ke 22.0.0 (23.x butuh compileSdk 37).
 
 **Estimasi:** 1.5 dev-days.
 
@@ -36,15 +36,15 @@ abstract class NotificationScheduler {
 }
 ```
 
-- [ ] **Step 1: Tulis test dengan fake clock**
+- [x] **Step 1: Tulis test dengan fake clock**
 
 Test: jadwal 20.00 membuat notifikasi untuk 7 hari; capture pukul 19.00 membatalkan notifikasi hari itu; capture pukul 21.00 tidak membatalkan besok; setelah 3 hari tanpa transaksi, jadwal menjadi selang-seling.
 
-- [ ] **Step 2: Implementasi**
+- [x] **Step 2: Implementasi**
 
 `flutter_local_notifications` + `timezone`. Gunakan `AndroidScheduleMode.inexactAllowWhileIdle` agar tidak butuh izin exact alarm. ID notifikasi = `1000 + dayOfYear % 7`. Minta izin POST_NOTIFICATIONS di Android 13 saat onboarding, dengan penjelasan.
 
-- [ ] **Step 3: Copy nada**
+- [x] **Step 3: Copy nada**
 
 Tabel copy:
 - `santai`: "Udah catat belum? Receh hari ini jangan hilang, ya."
@@ -52,13 +52,13 @@ Tabel copy:
 - `galak`: "Hari ini belum catat. Nanti uangnya ke mana, hah?"
 Tidak ada nominal di notifikasi.
 
-- [ ] **Step 4: Verifikasi**
+- [x] **Step 4: Verifikasi**
 
 ```bash
 cd app && flutter test test/features/notifications
 ```
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/lib/features/notifications app/test/features/notifications app/android/app/src/main/AndroidManifest.xml
@@ -71,21 +71,21 @@ git commit -m "feat: add daily local reminder with tone-aware copy"
 - Modify: `app/lib/features/notifications/notification_scheduler.dart`
 - Create: `app/test/features/notifications/cooldown_test.dart`
 
-- [ ] **Step 1: Tulis test**
+- [x] **Step 1: Tulis test**
 
 Test: 3 hari berturut-turut tidak ada transaksi → frekuensi turun ke 2 hari sekali; muncul penawaran mematikan di Profil; jika pengguna mencatat lagi → kembali harian.
 
-- [ ] **Step 2: Implementasi**
+- [x] **Step 2: Implementasi**
 
 Simpan `lastCaptureDate`, `ignoredDays`, `reminderMode` di preferensi lokal. Hitung saat app dibuka (bukan saat notifikasi dikirim). Tampilkan banner halus, bukan dialog memaksa.
 
-- [ ] **Step 3: Verifikasi**
+- [x] **Step 3: Verifikasi**
 
 ```bash
 cd app && flutter test test/features/notifications
 ```
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add app/lib/features/notifications app/test/features/notifications
@@ -94,11 +94,11 @@ git commit -m "feat: reduce reminder frequency after three ignored days"
 
 ## DoD F7
 
-- [ ] Notifikasi tidak muncul jika sudah mencatat hari itu.
-- [ ] Jam default 20.00 dan bisa diubah.
-- [ ] Tone sesuai profil.
-- [ ] Tidak ada nominal di notifikasi.
-- [ ] Bisa dimatikan dari Profil.
+- [x] Notifikasi tidak muncul jika sudah mencatat hari itu.
+- [x] Jam default 20.00 dan bisa diubah.
+- [x] Tone sesuai profil.
+- [x] Tidak ada nominal di notifikasi.
+- [x] Bisa dimatikan dari Profil.
 
 ---
 
