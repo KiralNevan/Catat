@@ -638,11 +638,11 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - [ ] R2 RLS audit dua akun + Supabase Security Advisor.
 - [ ] R3 Checklist keamanan PRD 9.6 tercentang.
 - [ ] R4 Performa: cold start < 2 dtk, 10.000 transaksi < 100 ms, scroll 200 kartu.
-- [ ] R5 Ukuran AAB wajar; build obfuscate + simbol Sentry.
+- [ ] R5 Ukuran AAB wajar; build obfuscate + simbol Sentry. *(build + tanda tangan lulus; final menunggu env produksi)*
 - [ ] R6 Play Console: listing, privacy URL, Data safety, content rating.
 - [ ] R7 Internal testing 5+ penguji; closed testing 12+ penguji / 14 hari (sesuai kebijakan terbaru).
 - [ ] R8 Sentry/PostHog menerima event; alert biaya LLM & 5xx.
-- [ ] R9 Backup DB + uji restore; runbook rollback/matikan LLM/rotasi kunci.
+- [ ] R9 Backup DB + uji restore; runbook rollback/matikan LLM/rotasi kunci. *(runbook ada; uji restore di cloud pending)*
 - [ ] R10 Tidak ada crash blocker 7 hari terakhir.
 - [ ] R11 Biaya LLM < Rp3.000/pengguna aktif/bulan pada data uji.
 
@@ -652,5 +652,13 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - [ ] Catatan rilis di `docs/test-reports/mvp-release.md`.
 - [ ] Status keseluruhan → `✅ MVP Selesai`.
 - [ ] Baru mulai V1.1.
+
+**Status 2026-12-10:**
+- Automated lulus: analyze, 185 Flutter tests, 59 Deno tests, 72 pgTAP tests.
+- Rebranding + signing selesai; AAB release terverifikasi tetapi dibangun
+  dengan `env/prod.json` kosong — **jangan diunggah**.
+- Blocked: Supabase cloud + secret LLM produksi, Play Console, review hukum,
+  screenshot store, dan review visual HP (adb terputus).
+- Runbook: `docs/runbook-release.md`; laporan: `docs/test-reports/mvp-release.md`.
 
 
