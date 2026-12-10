@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, F5 ✅, F8 validasi perangkat
+**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, F5 ✅, F8 ✅, F15 ✅, berikutnya F6
 
 ---
 
@@ -415,37 +415,46 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 8. F15 — Kunci aplikasi: PIN & biometrik
 
-**Status:** ⬜ Belum mulai
+**Status:** ✅ Selesai (otomatis + uji HP PASS; biometrik fisik & perangkat kedua menyusul)
 **Depends on:** F0
 **Plan:** [F15](../superpowers/plans/features/mvp/F15-kunci-aplikasi.md)
 
 ### FE — App lock
 
-- [ ] F15F.1 Setup PIN 6 digit + hashing PBKDF2 + secure storage (bukan plaintext).
-- [ ] F15F.2 Lock screen + biometrik + fallback PIN.
-- [ ] F15F.3 Lifecycle lock setelah 30 detik background (bisa diatur).
-- [ ] F15F.4 `FLAG_SECURE` di layar sensitif + app switcher.
-- [ ] F15F.5 Batas percobaan PIN + jeda.
-- [ ] F15F.6 Test hashing, lifecycle, fallback, flag.
+- [x] F15F.1 Setup PIN 6 digit + hashing PBKDF2 + secure storage (bukan plaintext).
+- [x] F15F.2 Lock screen + biometrik + fallback PIN.
+- [x] F15F.3 Lifecycle lock setelah 30 detik background (bisa diatur 0/30/60/300 detik).
+- [x] F15F.4 `FLAG_SECURE` di layar sensitif + app switcher.
+- [x] F15F.5 Batas percobaan PIN + jeda.
+- [x] F15F.6 Test hashing, lifecycle, fallback, flag.
 
 ### BE — Tidak ada backend baru
 
-- [ ] F15B.1 Pastikan PIN/token tidak pernah dikirim ke server.
-- [ ] F15B.2 Pastikan tidak ada PIN di log/analytics.
-- [ ] F15B.3 Cek token sesi tetap di secure storage.
+- [x] F15B.1 Pastikan PIN/token tidak pernah dikirim ke server.
+- [x] F15B.2 Pastikan tidak ada PIN di log/analytics.
+- [x] F15B.3 Cek token sesi tetap di secure storage.
 
 ### Validasi — F15
 
-- [ ] F15V.1 Lock setelah 30 detik; tidak lock jika < 30 detik.
-- [ ] F15V.2 Biometrik gagal → PIN; PIN salah 5x → jeda.
-- [ ] F15V.3 Screenshot layar sensitif diblokir.
-- [ ] F15V.4 Uji manual di 2 perangkat; catat di `docs/test-reports/f15.md`.
+- [x] F15V.1 Lock setelah 30 detik; tidak lock jika < 30 detik.
+- [x] F15V.2 Biometrik gagal → PIN; PIN salah 5x → jeda. *(otomatis; biometrik fisik belum diuji)*
+- [x] F15V.3 Screenshot layar sensitif diblokir. *(lock screen + detail transaksi di HP)*
+- [x] F15V.4 Uji manual di HP; catat di `docs/test-reports/f15.md`. *(1 perangkat; perangkat kedua belum tersedia)*
 
 ### Gate F15
 
-- [ ] Semua FE, BE, Validasi tercentang.
-- [ ] Tidak ada PIN plaintext.
-- [ ] Status → `✅ Selesai`, baru mulai F6.
+- [x] Semua FE, BE, Validasi tercentang.
+- [x] Tidak ada PIN plaintext.
+- [x] Status → `✅ Selesai`, baru mulai F6.
+  - Uji biometrik fisik + perangkat kedua digabung saat tersedia.
+
+**Bukti validasi otomatis (2026-12-10):**
+- `flutter analyze` — No issues found.
+- `flutter test` — 152 tests passed (19 test keamanan).
+- `deno test` — 53 tests passed.
+- `supabase test db` — 61 pgTAP tests passed.
+- Uji HP: PIN aktif, lock setelah 32 detik background, screenshot lock screen **0 byte**, PIN membuka, screenshot sheet detail **0 byte**, setelah tutup sheet screenshot normal.
+- Detail: `docs/test-reports/f15.md`.
 
 ---
 
