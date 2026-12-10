@@ -49,9 +49,11 @@ Test: jadwal 20.00 membuat notifikasi untuk 7 hari; capture pukul 19.00 membatal
 - [x] **Step 3: Copy nada**
 
 Tabel copy:
-- `santai`: "Udah catat belum? Receh hari ini jangan hilang, ya."
+- `santai`: "Ada yang belum dicatat? Bilang aja."
 - `serius`: "Waktunya mencatat pengeluaran hari ini."
-- `galak`: "Hari ini belum catat. Nanti uangnya ke mana, hah?"
+- `galak`: "Hari ini belum catat. Yuk, sempatin sebentar."
+
+Judul notifikasi: "Aja" (maskot bilangaja).
 Tidak ada nominal di notifikasi.
 
 - [x] **Step 4: Verifikasi**

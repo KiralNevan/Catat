@@ -1,4 +1,4 @@
-# Kebijakan Privasi Catat
+# Kebijakan Privasi bilangaja.com
 
 **Versi:** 1.0 (draf MVP)
 **Berlaku:** 10 Desember 2026
@@ -6,13 +6,12 @@
 **Status:** Draf untuk closed testing. Wajib ditinjau ahli hukum dan
 diperbarui sebelum rilis publik.
 
-> Catat adalah codename; nama produk final belum ditetapkan. Ganti
-> `[NAMA PRODUK]`, `[NAMA BADAN USAHA]`, `[ALAMAT]`, dan `[EMAIL PRIVASI]`
-> sebelum publikasi.
+> Ganti `[NAMA BADAN USAHA]`, `[ALAMAT]`, dan `[EMAIL PRIVASI]` sebelum
+> publikasi. Merek produk: **bilangaja.com** (maskot Aja).
 
 ## 1. Ringkasan
 
-Catat adalah aplikasi pencatat keuangan yang bekerja di HP kamu. Data
+bilangaja.com adalah aplikasi pencatat keuangan yang bekerja di HP kamu. Data
 transaksi disimpan secara lokal di perangkat. Saat kamu memakai akun
 tertaut dan online, data disinkronkan ke server agar bisa dipakai di
 perangkat lain. Teks catatan hanya dikirim ke penyedia AI pihak ketiga

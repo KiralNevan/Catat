@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, F5 ✅, F8 ✅, F15 ✅, F6 ✅, F7 ✅, F18 ✅, berikutnya Rilis MVP
+**Status keseluruhan:** 🟪 Rilis MVP — semua fitur ✅; rebranding bilangaja.com berjalan, berikutnya signing + closed testing
 
 ---
 
@@ -619,9 +619,18 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 12. Rilis MVP
 
-**Status:** ⬜ Belum mulai
+**Status:** 🟪 Berjalan (rebranding + hardening)
 **Depends on:** Semua fitur MVP
 **Plan:** [Hardening MVP](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md#hardening-mvp)
+
+### Branding dan identitas
+
+- [x] R0.1 Nama produk `bilangaja.com`, maskot Aja, tagline, dan copy tone.
+- [x] R0.2 Palet glassy, tipografi Nunito, token kaca, mode hemat.
+- [x] R0.3 Ikon adaptif Android, ikon iOS, splash, widget, notifikasi.
+- [x] R0.4 `applicationId` `com.bilangaja.app`, deep link `bilangaja://`.
+- [ ] R0.5 Review visual di HP terang/gelap; screenshot store.
+- [ ] R0.6 Nama badan usaha, email privasi, dan penyedia AI produksi di kebijakan.
 
 ### Verifikasi rilis
 
@@ -639,7 +648,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ### Gate Rilis MVP
 
-- [ ] Semua R1–R11 tercentang.
+- [ ] Semua R0.5–R11 tercentang.
 - [ ] Catatan rilis di `docs/test-reports/mvp-release.md`.
 - [ ] Status keseluruhan → `✅ MVP Selesai`.
 - [ ] Baru mulai V1.1.
