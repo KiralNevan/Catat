@@ -82,12 +82,18 @@ HP Infinix X678B, build debug terbaru, mode gelap.
 - Widget **BilangAja** ditambahkan dari widget picker, menampilkan total
   `Rp70.900`, dan ikut ter-update setelah transaksi baru. Tap mic membuka
   sheet suara.
-- `flutter analyze` bersih; **199 tests passed**.
+- Pindah tab Ringkasan sempat menampilkan spinner ~300 ms karena
+  `summaryProvider` memakai `autoDispose` dan memuat ulang tiap kunjungan.
+  Sekarang ringkasan terakhir di-cache per bulan: saat data baru dimuat,
+  angka lama langsung tampil tanpa spinner. Screenshot 250 ms setelah tap
+  sudah menunjukkan konten lengkap.
+- `flutter analyze` bersih; **200 tests passed**.
 
 ## Sisa
 
 - Scroll 200 kartu di perangkat belum diukur (R4).
 - Latensi LLM produksi perlu dipantau di Sentry/PostHog; UI tidak lagi
   menunggu, tetapi status `pending` tetap terlihat sampai server menjawab.
-- Klasifikasi LLM untuk `tempe 1000 gopay` masih memilih Transportasi;
-  perlu ditinjau di prompt/kategori, bukan perf.
+- Kunjungan pertama Ringkasan dalam satu sesi masih memuat tanpa cache;
+  kunjungan berikutnya langsung menampilkan data terakhir.
+- Kategori hasil LLM tetap perlu ditinjau; pengguna bisa mengoreksi satu tap.
