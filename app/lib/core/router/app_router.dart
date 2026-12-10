@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/capture/capture_screen.dart';
 import '../../features/onboarding/auth_callback_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
+import '../../features/security/security_settings_screen.dart';
 import '../../features/settings/category_management_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/shell/main_shell.dart';
@@ -31,6 +32,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/wallets',
       builder: (context, state) => const WalletListScreen(),
+    ),
+    GoRoute(
+      path: '/security',
+      builder: (context, state) => const SecuritySettingsScreen(),
     ),
     ShellRoute(
       builder: (context, state, child) => MainShell(child: child),

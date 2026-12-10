@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../../core/analytics/analytics.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/parser/merchant_pattern.dart';
+import '../../../core/security/secure_screen.dart';
 import '../../../core/sync/sync_providers.dart';
 import '../../../core/theme/spacing.dart';
 import '../../../core/widgets/error_banner.dart';
@@ -237,128 +238,137 @@ class _TransactionDetailSheetState
         ? _walletId!
         : '';
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
-        AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Text('Ubah transaksi', style: theme.textTheme.titleLarge),
-                const Spacer(),
-                IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close),
-                  tooltip: 'Tutup',
-                ),
+    return SecureScreenScope(
+      enabled: true,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.md,
+          AppSpacing.lg,
+          AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Text('Ubah transaksi', style: theme.textTheme.titleLarge),
+                  const Spacer(),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close),
+                    tooltip: 'Tutup',
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              if (_error != null) ...[
+                ErrorBanner(message: _error!),
+                const SizedBox(height: AppSpacing.md),
               ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            if (_error != null) ...[
-              ErrorBanner(message: _error!),
+              TextField(
+                controller: _amount,
+                enabled: !_saving,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  const ThousandsInputFormatter(),
+                  LengthLimitingTextInputFormatter(15),
+                ],
+                decoration: const InputDecoration(
+                  labelText: 'Nominal',
+                  prefixText: 'Rp ',
+                ),
+              ),
               const SizedBox(height: AppSpacing.md),
+              DropdownButtonFormField<String>(
+                initialValue: categoryValue,
+                decoration: const InputDecoration(labelText: 'Kategori'),
+                items: [
+                  const DropdownMenuItem(
+                    value: '',
+                    child: Text('Tanpa kategori'),
+                  ),
+                  for (final category in visibleCategories)
+                    DropdownMenuItem(
+                      value: category.id,
+                      child: Text(category.name),
+                    ),
+                ],
+                onChanged: _saving
+                    ? null
+                    : (value) => setState(
+                        () => _categoryId = value == null || value.isEmpty
+                            ? null
+                            : value,
+                      ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              DropdownButtonFormField<String>(
+                initialValue: walletValue,
+                decoration: const InputDecoration(labelText: 'Dompet'),
+                items: [
+                  const DropdownMenuItem(
+                    value: '',
+                    child: Text('Tanpa dompet'),
+                  ),
+                  for (final wallet in wallets)
+                    DropdownMenuItem(
+                      value: wallet.id,
+                      child: Text(wallet.name),
+                    ),
+                ],
+                onChanged: _saving
+                    ? null
+                    : (value) => setState(
+                        () => _walletId = value == null || value.isEmpty
+                            ? null
+                            : value,
+                      ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.calendar_today_outlined),
+                title: const Text('Tanggal'),
+                subtitle: Text(
+                  DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(_date),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _saving ? null : _pickDate,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              TextField(
+                controller: _note,
+                enabled: !_saving,
+                maxLength: 120,
+                maxLines: 2,
+                minLines: 1,
+                decoration: const InputDecoration(labelText: 'Catatan'),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  TextButton.icon(
+                    onPressed: _saving ? null : _delete,
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Hapus'),
+                    style: TextButton.styleFrom(foregroundColor: scheme.error),
+                  ),
+                  const Spacer(),
+                  SizedBox(
+                    width: 152,
+                    child: PrimaryButton(
+                      label: 'Simpan',
+                      loading: _saving,
+                      onPressed: _save,
+                    ),
+                  ),
+                ],
+              ),
             ],
-            TextField(
-              controller: _amount,
-              enabled: !_saving,
-              keyboardType: TextInputType.number,
-              inputFormatters: [
-                const ThousandsInputFormatter(),
-                LengthLimitingTextInputFormatter(15),
-              ],
-              decoration: const InputDecoration(
-                labelText: 'Nominal',
-                prefixText: 'Rp ',
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            DropdownButtonFormField<String>(
-              initialValue: categoryValue,
-              decoration: const InputDecoration(labelText: 'Kategori'),
-              items: [
-                const DropdownMenuItem(
-                  value: '',
-                  child: Text('Tanpa kategori'),
-                ),
-                for (final category in visibleCategories)
-                  DropdownMenuItem(
-                    value: category.id,
-                    child: Text(category.name),
-                  ),
-              ],
-              onChanged: _saving
-                  ? null
-                  : (value) => setState(
-                      () => _categoryId = value == null || value.isEmpty
-                          ? null
-                          : value,
-                    ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            DropdownButtonFormField<String>(
-              initialValue: walletValue,
-              decoration: const InputDecoration(labelText: 'Dompet'),
-              items: [
-                const DropdownMenuItem(value: '', child: Text('Tanpa dompet')),
-                for (final wallet in wallets)
-                  DropdownMenuItem(value: wallet.id, child: Text(wallet.name)),
-              ],
-              onChanged: _saving
-                  ? null
-                  : (value) => setState(
-                      () => _walletId = value == null || value.isEmpty
-                          ? null
-                          : value,
-                    ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.calendar_today_outlined),
-              title: const Text('Tanggal'),
-              subtitle: Text(
-                DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(_date),
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: _saving ? null : _pickDate,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            TextField(
-              controller: _note,
-              enabled: !_saving,
-              maxLength: 120,
-              maxLines: 2,
-              minLines: 1,
-              decoration: const InputDecoration(labelText: 'Catatan'),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                TextButton.icon(
-                  onPressed: _saving ? null : _delete,
-                  icon: const Icon(Icons.delete_outline),
-                  label: const Text('Hapus'),
-                  style: TextButton.styleFrom(foregroundColor: scheme.error),
-                ),
-                const Spacer(),
-                SizedBox(
-                  width: 152,
-                  child: PrimaryButton(
-                    label: 'Simpan',
-                    loading: _saving,
-                    onPressed: _save,
-                  ),
-                ),
-              ],
-            ),
-          ],
+          ),
         ),
       ),
     );
