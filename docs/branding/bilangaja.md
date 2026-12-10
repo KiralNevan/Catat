@@ -52,8 +52,10 @@ Implementasi: `core/widgets/glass_card.dart`, `gradient_background.dart`,
 - `docs/branding/previews/capture_light.png`
 - `docs/branding/previews/capture_dark.png`
 - `docs/branding/previews/summary_light.png`
+- `docs/branding/previews/device_*.png` — screenshot Infinix X678B.
 
-Dirender dari widget test dengan font dan maskot asli (390×844).
+Dirender dari widget test dengan font dan maskot asli (390×844); screenshot
+perangkat diambil dari build debug `com.bilangaja.app.dev`.
 
 ## Aset
 
