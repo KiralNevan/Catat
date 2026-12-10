@@ -6,7 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/analytics/analytics.dart';
 import '../../core/auth/bootstrap_controller.dart';
 import '../../core/auth/profile.dart';
+import '../../core/theme/colors.dart';
+import '../../core/theme/glass.dart';
 import '../../core/theme/spacing.dart';
+import '../../core/widgets/brand.dart';
 import 'onboarding_controller.dart';
 import 'widgets/intro_page.dart';
 import 'widgets/reminder_picker.dart';
@@ -28,11 +31,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   bool _saving = false;
   String? _error;
 
-  static const _samples = [
-    'makan siang 25rb',
-    'ojol 18rb',
-    'kopi 20rb',
-  ];
+  static const _samples = ['makan siang 25rb', 'ojol 18rb', 'kopi 20rb'];
 
   @override
   void initState() {
@@ -71,17 +70,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       _error = null;
     });
     try {
-      await ref.read(bootstrapProvider.notifier).completeOnboarding(
+      await ref
+          .read(bootstrapProvider.notifier)
+          .completeOnboarding(
             tone: _controller.tone,
             reminderHour: _controller.reminderHour,
           );
-      await ref.read(analyticsProvider).capture(
-        'onboarding_completed',
-        properties: {
-          'tone': _controller.tone.dbValue,
-          'reminder_hour': _controller.reminderHour,
-        },
-      );
+      await ref
+          .read(analyticsProvider)
+          .capture(
+            'onboarding_completed',
+            properties: {
+              'tone': _controller.tone.dbValue,
+              'reminder_hour': _controller.reminderHour,
+            },
+          );
     } catch (_) {
       if (mounted) {
         setState(() => _error = 'Gagal menyiapkan akun. Coba lagi.');
@@ -107,17 +110,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
               child: Row(
                 children: [
-                  Text(
-                    'Catat',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
+                  const BrandWordmark(fontSize: 20),
                   const Spacer(),
-                  Text(
-                    '${_page + 1}/3',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.4),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.6),
+                      ),
+                    ),
+                    child: Text(
+                      '${_page + 1}/3',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],
@@ -144,19 +155,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 onPageChanged: (page) => setState(() => _page = page),
                 children: [
                   IntroPage(
-                    icon: Icons.bolt,
-                    eyebrow: 'Catat',
-                    title: 'Catat 5 detik, cukup ngomong.',
+                    mascot: AjaPose.wave,
+                    title: 'Bilang aja, nanti aku catat.',
                     subtitle:
-                        'Tulis atau bilang "makan siang 25rb". Nominalnya dihitung sistem, kategorinya dibantu AI.',
+                        'Catat pengeluaran cukup lewat chat atau suara. Nominal dihitung di HP, kategori dibantu AI kalau kamu izinkan.',
                     onNext: _next,
                   ),
                   IntroPage(
-                    icon: Icons.touch_app_outlined,
-                    eyebrow: 'Coba',
-                    title: 'Coba dulu, nggak perlu daftar.',
+                    mascot: AjaPose.happy,
+                    title: 'Coba dulu, santai aja.',
                     subtitle:
-                        'Tap salah satu contoh. Nanti di layar Catat kamu bisa langsung mengetik atau bicara.',
+                        'Pilih contoh atau tulis sendiri. Nggak perlu daftar buat mulai.',
                     onNext: _next,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,8 +193,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                     _sampleField.text = sample;
                                     _sampleField.selection =
                                         TextSelection.collapsed(
-                                      offset: sample.length,
-                                    );
+                                          offset: sample.length,
+                                        );
                                   });
                                   _controller.setSampleText(sample);
                                 },
@@ -196,13 +205,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                   ),
                   IntroPage(
-                    icon: Icons.tune,
-                    eyebrow: 'Kenalan',
+                    mascot: AjaPose.thinking,
                     title: 'Mau diajak ngomong kayak gimana?',
                     subtitle:
                         'Pilih nada yang paling nyaman. Bisa diubah kapan saja di Profil.',
                     onNext: _next,
-                    nextLabel: _saving ? 'Menyiapkan…' : 'Mulai catat',
+                    nextLabel: _saving ? 'Menyiapkan…' : 'Mulai bilang',
                     loading: _saving,
                     child: Column(
                       children: [
@@ -235,8 +243,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       height: 7,
                       decoration: BoxDecoration(
                         color: i == _page
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.outlineVariant,
+                            ? AppColors.coin
+                            : Colors.white.withValues(
+                                alpha: GlassTokens.isDark(context) ? 0.18 : 0.5,
+                              ),
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),

@@ -12,6 +12,7 @@ import '../../../core/security/secure_screen.dart';
 import '../../../core/sync/sync_providers.dart';
 import '../../../core/theme/spacing.dart';
 import '../../../core/widgets/error_banner.dart';
+import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/widget_service.dart';
 import 'amount_input_formatter.dart';
@@ -26,7 +27,8 @@ Future<void> showTransactionDetailSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (context) => TransactionDetailSheet(transaction: transaction),
+    builder: (context) =>
+        GlassSheet(child: TransactionDetailSheet(transaction: transaction)),
   );
 }
 

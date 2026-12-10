@@ -10,6 +10,7 @@ import '../../../core/models/finance.dart';
 import '../../../core/sync/sync_models.dart';
 import '../../../core/sync/sync_providers.dart';
 import '../../../core/theme/spacing.dart';
+import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/transaction_card.dart';
@@ -23,7 +24,7 @@ class TransactionHistoryList extends ConsumerWidget {
     super.key,
     this.scrollController,
     this.emptyTitle = 'Belum ada transaksi',
-    this.emptyMessage = 'Transaksi yang kamu catat akan muncul di sini.',
+    this.emptyMessage = 'Transaksi yang kamu bilang akan muncul di sini.',
   });
 
   final ScrollController? scrollController;
@@ -48,6 +49,7 @@ class TransactionHistoryList extends ConsumerWidget {
         if (groups.isEmpty) {
           return EmptyState(
             icon: Icons.edit_note,
+            mascot: AjaPose.sleepy,
             title: emptyTitle,
             message: emptyMessage,
           );

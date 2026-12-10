@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/auth/auth_providers.dart';
 import '../../core/auth/bootstrap_controller.dart';
 import '../../core/config/branding.dart';
+import '../../core/theme/glass.dart';
 import '../../core/theme/spacing.dart';
 import '../../core/widgets/widget_service.dart';
 import '../notifications/reminder_service.dart';
@@ -89,6 +90,7 @@ class SettingsScreen extends ConsumerWidget {
           onTap: () => context.push('/security'),
         ),
         const PrivacyTile(),
+        const _GlassEffectsTile(),
         const _WidgetPrivacyTile(),
         const _ReminderTile(),
         const Divider(),
@@ -107,7 +109,7 @@ class SettingsScreen extends ConsumerWidget {
           contentPadding: EdgeInsets.zero,
           leading: Icon(Icons.info_outline),
           title: Text('Tentang'),
-          subtitle: Text('${Branding.appName} • fondasi klien'),
+          subtitle: Text('${Branding.appName} • versi 1.0'),
         ),
       ],
     );
@@ -136,6 +138,26 @@ class SettingsScreen extends ConsumerWidget {
     if (confirmed == true && context.mounted) {
       await ref.read(bootstrapProvider.notifier).signOut();
     }
+  }
+}
+
+class _GlassEffectsTile extends ConsumerWidget {
+  const _GlassEffectsTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final enabled = ref.watch(glassEffectsProvider).value ?? true;
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      secondary: const Icon(Icons.blur_on_outlined),
+      title: const Text('Efek kaca'),
+      subtitle: const Text(
+        'Matikan kalau HP terasa lambat. Tampilan tetap lembut.',
+      ),
+      value: enabled,
+      onChanged: (value) =>
+          ref.read(glassEffectsProvider.notifier).setEnabled(value),
+    );
   }
 }
 

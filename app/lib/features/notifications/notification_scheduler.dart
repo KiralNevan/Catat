@@ -37,7 +37,7 @@ class FlutterNotificationScheduler implements NotificationScheduler {
   Future<void> _ensureInitialized() async {
     if (_initialized) return;
     const settings = InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      android: AndroidInitializationSettings('ic_stat_bilangaja'),
     );
     await _plugin.initialize(settings: settings);
     _initialized = true;

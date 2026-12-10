@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../auth/llm_consent.dart';
 import '../theme/spacing.dart';
+import 'brand.dart';
+import 'glass_card.dart';
 import 'primary_button.dart';
 
 /// Menampilkan penjelasan sebelum teks pertama dikirim ke penyedia AI.
@@ -10,7 +12,7 @@ Future<LlmConsent?> showLlmConsentSheet(BuildContext context) {
   return showModalBottomSheet<LlmConsent>(
     context: context,
     isScrollControlled: true,
-    builder: (context) => const LlmConsentSheet(),
+    builder: (context) => const GlassSheet(child: LlmConsentSheet()),
   );
 }
 
@@ -25,12 +27,14 @@ class LlmConsentSheet extends StatelessWidget {
     );
 
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const Center(child: AjaMascot(pose: AjaPose.thinking, height: 104)),
+            const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
                 Expanded(

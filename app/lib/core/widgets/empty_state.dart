@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/spacing.dart';
+import 'brand.dart';
 
 class EmptyState extends StatelessWidget {
   const EmptyState({
@@ -8,24 +9,29 @@ class EmptyState extends StatelessWidget {
     required this.title,
     required this.message,
     this.icon = Icons.inbox_outlined,
+    this.mascot,
     this.action,
   });
 
   final String title;
   final String message;
   final IconData icon;
+  final AjaPose? mascot;
   final Widget? action;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: theme.colorScheme.onSurfaceVariant),
+            if (mascot != null)
+              AjaMascot(pose: mascot!, height: 132)
+            else
+              Icon(icon, size: 48, color: theme.colorScheme.onSurfaceVariant),
             const SizedBox(height: AppSpacing.lg),
             Text(
               title,

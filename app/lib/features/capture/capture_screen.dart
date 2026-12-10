@@ -8,15 +8,18 @@ import '../../core/auth/bootstrap_controller.dart';
 import '../../core/auth/llm_consent.dart';
 import '../../core/auth/llm_consent_provider.dart';
 import '../../core/input/capture_intent.dart';
+import '../../core/parser/amount_parser.dart';
 import '../../core/sync/sync_engine.dart';
 import '../../core/sync/sync_providers.dart';
 import '../../core/theme/spacing.dart';
 import '../../core/widgets/error_banner.dart';
 import '../../core/widgets/llm_consent_sheet.dart';
-import '../../core/widgets/primary_button.dart';
+import '../../core/widgets/money_text.dart';
 import '../onboarding/upgrade_account_sheet.dart';
 import '../transactions/widgets/transaction_history_list.dart';
 import 'capture_controller.dart';
+import 'widgets/capture_composer.dart';
+import 'widgets/today_total_card.dart';
 import 'widgets/voice_sheet.dart';
 
 class CaptureScreen extends ConsumerStatefulWidget {
@@ -81,14 +84,25 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
       }
     }
 
+    final raw = _input.text;
     final ok = await ref
         .read(captureControllerProvider.notifier)
-        .submit(_input.text, source: _inputSource);
+        .submit(raw, source: _inputSource);
     if (!ok || !mounted) return;
 
+    final amounts = extractAmounts(raw);
+    final total = amounts.fold<int>(0, (sum, item) => sum + item.value);
     _input.clear();
     _inputSource = 'text';
     _scrollToLatest();
+    if (total > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Udah masuk. ${MoneyText(total).formatted}.'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
     final count = await ref.read(databaseProvider).transactionDao.count();
     if (!mounted) return;
     await maybeShowUpgradeSheet(context, ref, transactionCount: count);
@@ -137,26 +151,20 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     return SafeArea(
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
+          const Padding(
+            padding: EdgeInsets.fromLTRB(
               AppSpacing.lg,
-              AppSpacing.md,
+              AppSpacing.sm,
               AppSpacing.lg,
               0,
             ),
-            child: _Composer(
-              input: _input,
-              focusNode: _focus,
-              sending: captureState.sending,
-              onSubmit: _submit,
-              onVoice: _openVoice,
-            ),
+            child: TodayTotalCard(),
           ),
           if (captureState.error != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
-                AppSpacing.md,
+                AppSpacing.sm,
                 AppSpacing.lg,
                 0,
               ),
@@ -177,13 +185,13 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                 return const Padding(
                   padding: EdgeInsets.fromLTRB(
                     AppSpacing.lg,
-                    AppSpacing.md,
+                    AppSpacing.sm,
                     AppSpacing.lg,
                     0,
                   ),
                   child: ErrorBanner(
                     message:
-                        'Offline. Catatanmu aman di HP dan dikirim saat online.',
+                        'Lagi offline. Catatanmu aman di HP, nanti dikirim.',
                   ),
                 );
               }
@@ -191,12 +199,12 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(
                     AppSpacing.lg,
-                    AppSpacing.md,
+                    AppSpacing.sm,
                     AppSpacing.lg,
                     0,
                   ),
                   child: ErrorBanner(
-                    message: 'Gagal mengirim catatan. Coba lagi.',
+                    message: 'Sinyalnya lagi ngadat. Catatanmu aman di HP.',
                     onRetry: () => ref.read(syncEngineProvider).pushPending(),
                   ),
                 );
@@ -207,86 +215,26 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
           Expanded(
             child: TransactionHistoryList(
               scrollController: _scroll,
-              emptyTitle: 'Belum ada catatan hari ini',
-              emptyMessage:
-                  'Tulis satu kalimat di atas. Contoh: "makan siang 25rb".',
+              emptyTitle: 'Masih adem, belum ada catatan',
+              emptyMessage: 'Bilang aja: "makan siang 25rb" atau "kopi 18rb".',
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.sm,
+              AppSpacing.lg,
+              AppSpacing.md,
+            ),
+            child: CaptureComposer(
+              input: _input,
+              focusNode: _focus,
+              sending: captureState.sending,
+              onSubmit: _submit,
+              onVoice: _openVoice,
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Composer extends StatelessWidget {
-  const _Composer({
-    required this.input,
-    required this.focusNode,
-    required this.sending,
-    required this.onSubmit,
-    required this.onVoice,
-  });
-
-  final TextEditingController input;
-  final FocusNode focusNode;
-  final bool sending;
-  final VoidCallback onSubmit;
-  final VoidCallback onVoice;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: theme.colorScheme.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          children: [
-            TextField(
-              controller: input,
-              focusNode: focusNode,
-              maxLength: 500,
-              maxLines: 3,
-              minLines: 1,
-              enabled: !sending,
-              textInputAction: TextInputAction.newline,
-              decoration: const InputDecoration(
-                hintText: 'Makan siang 25rb, ojol 18rb…',
-                border: InputBorder.none,
-                counterText: '',
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                IconButton(
-                  onPressed: sending ? null : onVoice,
-                  icon: const Icon(Icons.mic),
-                  tooltip: 'Catat suara',
-                ),
-                IconButton(
-                  onPressed: null,
-                  icon: const Icon(Icons.photo_camera_outlined),
-                  tooltip: 'Scan struk (V1.2)',
-                ),
-                const Spacer(),
-                SizedBox(
-                  width: 152,
-                  child: PrimaryButton(
-                    label: 'Simpan',
-                    loading: sending,
-                    onPressed: onSubmit,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
       ),
     );
   }

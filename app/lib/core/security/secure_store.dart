@@ -33,6 +33,10 @@ abstract class SecureStore {
 
   Future<void> setLlmConsentChoice(String? value);
 
+  Future<bool> glassEffects();
+
+  Future<void> setGlassEffects(bool value);
+
   Future<void> clear();
 }
 
@@ -50,6 +54,7 @@ class FlutterSecureStore implements SecureStore {
   static const _reminderEnabledKey = 'reminder_enabled';
   static const _reminderStartKey = 'reminder_start_date';
   static const _llmConsentKey = 'llm_consent_choice';
+  static const _glassEffectsKey = 'glass_effects';
 
   @override
   Future<bool> onboardingDone() async {
@@ -125,6 +130,16 @@ class FlutterSecureStore implements SecureStore {
       key: _reminderStartKey,
       value: value.toIso8601String(),
     );
+  }
+
+  @override
+  Future<bool> glassEffects() async {
+    return (await _storage.read(key: _glassEffectsKey)) != 'false';
+  }
+
+  @override
+  Future<void> setGlassEffects(bool value) {
+    return _storage.write(key: _glassEffectsKey, value: value.toString());
   }
 
   @override

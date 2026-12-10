@@ -160,7 +160,10 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  Text('Catat terkunci', style: theme.textTheme.headlineMedium),
+                  Text(
+                    'bilangaja terkunci',
+                    style: theme.textTheme.headlineMedium,
+                  ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     'Masukkan PIN untuk membuka catatanmu.',

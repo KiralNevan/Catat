@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../models/finance.dart';
 import '../sync/sync_models.dart';
 import '../theme/colors.dart';
+import '../theme/glass.dart';
 import '../theme/spacing.dart';
 import 'money_text.dart';
 import 'status_chip.dart';
@@ -36,102 +37,105 @@ class TransactionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
     final isExpense = kind == TransactionKind.expense;
+    final expenseColor = dark ? AppColors.lilacMist : AppColors.lilacDeep;
+    final incomeColor = dark ? AppColors.mint : AppColors.mintDeep;
     final initial = (categoryName == null || categoryName!.trim().isEmpty)
         ? '?'
         : categoryName!.trim().characters.first.toUpperCase();
     final time = DateFormat('HH.mm').format(occurredAt.toLocal());
 
-    return Card(
-      margin: EdgeInsets.zero,
-      color: scheme.surfaceContainerLowest,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
+    return Container(
+      decoration: BoxDecoration(
+        color: GlassTokens.softFill(context),
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: scheme.outlineVariant),
+        border: Border.all(color: GlassTokens.border(context)),
       ),
-      child: InkWell(
-        onTap: onTap,
+      child: Material(
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(18),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: 22,
-                    backgroundColor: isExpense
-                        ? AppColors.coral.withValues(alpha: 0.14)
-                        : AppColors.success.withValues(alpha: 0.14),
-                    child: Text(
-                      initial,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: isExpense ? AppColors.coral : AppColors.success,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 22,
+                      backgroundColor: isExpense
+                          ? AppColors.lilac.withValues(alpha: 0.20)
+                          : AppColors.mint.withValues(alpha: 0.24),
+                      child: Text(
+                        initial,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: isExpense ? expenseColor : incomeColor,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            note,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${categoryName ?? 'Tanpa kategori'} • $time',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text(
-                          note,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${categoryName ?? 'Tanpa kategori'} • $time',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
+                        MoneyText(
+                          isExpense ? -amount : amount,
+                          showSign: true,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: isExpense ? scheme.onSurface : incomeColor,
                           ),
                         ),
+                        const SizedBox(height: 4),
+                        StatusChip(status: status),
                       ],
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                  ],
+                ),
+                if (status == TransactionStatus.needsReview &&
+                    categoryCandidates.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
                     children: [
-                      MoneyText(
-                        isExpense ? -amount : amount,
-                        showSign: true,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: isExpense
-                              ? scheme.onSurface
-                              : AppColors.success,
+                      for (final candidate in categoryCandidates)
+                        ActionChip(
+                          label: Text(candidate.name),
+                          onPressed: onCandidateSelected == null
+                              ? null
+                              : () => onCandidateSelected!(candidate.id),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      StatusChip(status: status),
                     ],
                   ),
                 ],
-              ),
-              if (status == TransactionStatus.needsReview &&
-                  categoryCandidates.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.md),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: [
-                    for (final candidate in categoryCandidates)
-                      ActionChip(
-                        label: Text(candidate.name),
-                        onPressed: onCandidateSelected == null
-                            ? null
-                            : () => onCandidateSelected!(candidate.id),
-                      ),
-                  ],
-                ),
               ],
-            ],
+            ),
           ),
         ),
       ),
