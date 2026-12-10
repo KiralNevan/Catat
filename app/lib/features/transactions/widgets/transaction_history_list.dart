@@ -14,6 +14,7 @@ import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/transaction_card.dart';
+import '../category_learning.dart';
 import '../transaction_detail_sheet.dart';
 import '../transaction_list_controller.dart';
 import '../transaction_providers.dart';
@@ -74,7 +75,17 @@ class TransactionHistoryList extends ConsumerWidget {
                 if (!(hideTodayHeader && _isToday(group.day, now)))
                   const SizedBox(height: AppSpacing.md),
                 for (final row in group.items) ...[
-                  _DismissibleRow(row: row),
+                  _DismissibleRow(
+                    row: row,
+                    onCandidateSelected: (categoryId) => unawaited(
+                      _applyCandidate(
+                        context,
+                        ref,
+                        row.transaction,
+                        categoryId,
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: AppSpacing.sm),
                 ],
                 const SizedBox(height: AppSpacing.md),
@@ -83,6 +94,30 @@ class TransactionHistoryList extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+
+  Future<void> _applyCandidate(
+    BuildContext context,
+    WidgetRef ref,
+    Transaction transaction,
+    String categoryId,
+  ) async {
+    final now = ref.read(clockProvider)();
+    await ref
+        .read(databaseProvider)
+        .transactionDao
+        .updateCategory(transaction.id, categoryId, now);
+    await ref.read(analyticsProvider).capture('category_changed');
+    unawaited(ref.read(syncEngineProvider).pushEdits());
+    if (!context.mounted) return;
+    await maybeLearnCategoryRule(
+      context: context,
+      ref: ref,
+      rawText: transaction.rawText,
+      note: transaction.note,
+      categoryId: categoryId,
+      now: now,
     );
   }
 }
@@ -115,9 +150,10 @@ class _DayHeader extends StatelessWidget {
 }
 
 class _DismissibleRow extends ConsumerWidget {
-  const _DismissibleRow({required this.row});
+  const _DismissibleRow({required this.row, required this.onCandidateSelected});
 
   final TransactionWithRefs row;
+  final ValueChanged<String> onCandidateSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -150,27 +186,9 @@ class _DismissibleRow extends ConsumerWidget {
         categoryCandidates: decodeCategoryCandidates(
           transaction.categoryCandidates,
         ),
-        onCandidateSelected: (categoryId) {
-          unawaited(_applyCandidate(context, ref, transaction, categoryId));
-        },
+        onCandidateSelected: onCandidateSelected,
         onTap: () => showTransactionDetailSheet(context, transaction),
       ),
     );
-  }
-
-  Future<void> _applyCandidate(
-    BuildContext context,
-    WidgetRef ref,
-    Transaction transaction,
-    String categoryId,
-  ) async {
-    final container = ProviderScope.containerOf(context, listen: false);
-    final now = container.read(clockProvider)();
-    await container
-        .read(databaseProvider)
-        .transactionDao
-        .updateCategory(transaction.id, categoryId, now);
-    await container.read(analyticsProvider).capture('category_changed');
-    unawaited(container.read(syncEngineProvider).pushEdits());
   }
 }

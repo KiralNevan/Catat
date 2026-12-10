@@ -1,4 +1,8 @@
+import 'dart:convert';
+
+import 'package:catat/core/analytics/analytics.dart';
 import 'package:catat/core/db/app_database.dart';
+import 'package:catat/core/sync/sync_engine.dart';
 import 'package:catat/core/sync/sync_providers.dart';
 import 'package:catat/features/transactions/transaction_list_controller.dart';
 import 'package:catat/features/transactions/widgets/transaction_history_list.dart';
@@ -8,6 +12,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+
+import '../../helpers/fakes.dart';
 
 void main() {
   setUpAll(() async {
@@ -171,6 +177,85 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, -1200));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 10));
+  });
+
+  testWidgets('koreksi chip menawarkan aturan selalu dan menyimpannya', (
+    tester,
+  ) async {
+    final at = DateTime(2026, 12, 10, 12);
+    final sync = SyncEngine(
+      db: db,
+      api: TestEdgeClient(),
+      connectivity: FakeConnectivity(),
+      clock: () => at,
+    );
+    addTearDown(sync.dispose);
+    await db.categoryDao.upsertAll([
+      CategoriesCompanion.insert(
+        id: 'cat-makan',
+        name: 'Makanan',
+        createdAt: at,
+        updatedAt: at,
+        syncStatus: const Value('synced'),
+      ),
+      CategoriesCompanion.insert(
+        id: 'cat-trans',
+        name: 'Transportasi',
+        createdAt: at,
+        updatedAt: at,
+        syncStatus: const Value('synced'),
+      ),
+    ]);
+    await db.transactionDao.insertTransaction(
+      TransactionsCompanion.insert(
+        id: 'piscok-1',
+        clientId: 'client-piscok',
+        amount: 7000,
+        note: const Value('piscok'),
+        rawText: const Value('piscok 7000 BCA'),
+        occurredAt: at,
+        status: const Value('needs_review'),
+        categoryCandidates: Value(
+          jsonEncode([
+            {'id': 'cat-makan', 'name': 'Makanan'},
+            {'id': 'cat-trans', 'name': 'Transportasi'},
+          ]),
+        ),
+        createdAt: at,
+        updatedAt: at,
+        syncStatus: const Value('synced'),
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          syncEngineProvider.overrideWithValue(sync),
+          analyticsProvider.overrideWithValue(RecordingAnalytics()),
+          clockProvider.overrideWithValue(() => at),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(body: TransactionHistoryList()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ActionChip, 'Makanan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Selalu untuk "piscok"?'), findsOneWidget);
+    await tester.tap(find.text('Ya, selalu'));
+    await tester.pumpAndSettle();
+
+    final rule = await db.merchantRuleDao.byPattern('piscok');
+    expect(rule?.categoryId, 'cat-makan');
+    final row = await db.transactionDao.byId('piscok-1');
+    expect(row?.categoryId, 'cat-makan');
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 10));
