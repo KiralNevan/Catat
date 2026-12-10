@@ -44,6 +44,11 @@ void main() {
       expect(noteFromText('makan siang 25rb.'), 'makan siang');
     });
 
+    test('membuang kata sambung menggantung di akhir', () {
+      expect(noteFromText('jual saham untuk 10000000'), 'jual saham');
+      expect(noteFromText('makan siang untuk 25rb'), 'makan siang');
+    });
+
     test('tetap kosong kalau isinya hanya nominal', () {
       expect(noteFromText('25rb'), '');
     });

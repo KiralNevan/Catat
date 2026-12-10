@@ -292,10 +292,44 @@ String noteFromText(String text) {
     buffer.write(text.substring(cursor));
     cleaned = buffer.toString();
   }
-  return cleaned
+  final tidied = cleaned
       .replaceAll(RegExp(r'\s+'), ' ')
       .replaceAll(RegExp(r'^[\s,.;:+\-&]+|[\s,.;:+\-&]+$'), '')
       .trim();
+  return _trimTrailingFillers(tidied);
+}
+
+const _trailingFillers = <String>[
+  'untuk',
+  'buat',
+  'dengan',
+  'pakai',
+  'pake',
+  'by',
+  'via',
+  'dari',
+  'di',
+  'ke',
+  'sebesar',
+  'senilai',
+  'seharga',
+];
+
+String _trimTrailingFillers(String text) {
+  var result = text;
+  var changed = true;
+  while (changed) {
+    changed = false;
+    final lower = result.toLowerCase();
+    for (final filler in _trailingFillers) {
+      if (lower == filler || lower.endsWith(' $filler')) {
+        result = result.substring(0, result.length - filler.length).trim();
+        changed = true;
+        break;
+      }
+    }
+  }
+  return result;
 }
 
 List<String> splitCaptureSegments(String text) {

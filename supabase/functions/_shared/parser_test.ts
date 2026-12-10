@@ -39,3 +39,8 @@ Deno.test("stripAmounts: nominal di tengah kalimat", () => {
 Deno.test("stripAmounts: angka kata", () => {
   assertEquals(stripAmounts("ojol delapan belas ribu"), "ojol");
 });
+
+Deno.test("stripAmounts: kata sambung menggantung", () => {
+  assertEquals(stripAmounts("jual saham untuk 10000000"), "jual saham");
+  assertEquals(stripAmounts("makan siang untuk 25rb"), "makan siang");
+});

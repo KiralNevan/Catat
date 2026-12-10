@@ -5,6 +5,7 @@ import 'package:catat/core/sync/sync_engine.dart';
 import 'package:catat/core/sync/sync_models.dart';
 import 'package:catat/core/sync/sync_providers.dart';
 import 'package:catat/features/capture/capture_controller.dart';
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -116,6 +117,34 @@ void main() {
     expect(ok, isTrue);
     final rows = await db.transactionDao.recent();
     expect(rows.single.note, 'bakso malang');
+  });
+
+  test('jual saham dikenali sebagai pemasukan Lain-lain', () async {
+    await db.categoryDao.upsertAll([
+      CategoriesCompanion.insert(
+        id: 'lain-income',
+        name: 'Lain-lain',
+        kind: const Value('income'),
+        createdAt: now,
+        updatedAt: now,
+        syncStatus: const Value('synced'),
+      ),
+    ]);
+    connectivity.online = false;
+    final container = makeContainer();
+    addTearDown(container.dispose);
+
+    final ok = await container
+        .read(captureControllerProvider.notifier)
+        .submit('jual saham untuk 10 juta');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(ok, isTrue);
+    final row = (await db.transactionDao.recent()).single;
+    expect(row.kind, 'income');
+    expect(row.categoryId, 'lain-income');
+    expect(row.amount, 10000000);
+    expect(row.note, 'jual saham');
   });
 
   test('source voice diteruskan ke edge dan baris lokal', () async {

@@ -311,8 +311,42 @@ export function stripAmounts(text: string): string {
     buffer += text.slice(cursor);
     cleaned = buffer;
   }
-  return cleaned
+  const tidied = cleaned
     .replace(/\s+/g, " ")
     .replace(/^[\s,.;:+&-]+|[\s,.;:+&-]+$/g, "")
     .trim();
+  return trimTrailingFillers(tidied);
+}
+
+const TRAILING_FILLERS = [
+  "untuk",
+  "buat",
+  "dengan",
+  "pakai",
+  "pake",
+  "by",
+  "via",
+  "dari",
+  "di",
+  "ke",
+  "sebesar",
+  "senilai",
+  "seharga",
+];
+
+function trimTrailingFillers(text: string): string {
+  let result = text;
+  let changed = true;
+  while (changed) {
+    changed = false;
+    const lower = result.toLowerCase();
+    for (const filler of TRAILING_FILLERS) {
+      if (lower === filler || lower.endsWith(` ${filler}`)) {
+        result = result.slice(0, result.length - filler.length).trim();
+        changed = true;
+        break;
+      }
+    }
+  }
+  return result;
 }

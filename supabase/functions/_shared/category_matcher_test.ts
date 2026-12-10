@@ -13,6 +13,8 @@ const categories = [
   { id: "transport", name: "Transportasi", kind: "expense" },
   { id: "nongkrong", name: "Nongkrong", kind: "expense" },
   { id: "gaji", name: "Gaji", kind: "income" },
+  { id: "lain-income", name: "Lain-lain", kind: "income" },
+  { id: "lain-expense", name: "Lain-lain", kind: "expense" },
 ];
 
 Deno.test("matcher menormalisasi huruf, tanda baca, dan spasi", () => {
@@ -75,6 +77,16 @@ Deno.test("matcher mengenali pemasukan", () => {
   const match = matchCategoryDetailed("gaji bulan ini", [], categories);
   assertEquals(match?.categoryId, "gaji");
   assertEquals(match?.kind, "income");
+});
+
+Deno.test("matcher mengenali jual barang sebagai pemasukan", () => {
+  const sale = matchCategoryDetailed(
+    "jual saham untuk 10 juta",
+    [],
+    categories,
+  );
+  assertEquals(sale?.categoryId, "lain-income");
+  assertEquals(sale?.kind, "income");
 });
 
 Deno.test("suggestCategoryCandidates mengutamakan kata kunci dan maksimal 3", () => {

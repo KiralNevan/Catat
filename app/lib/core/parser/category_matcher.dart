@@ -65,11 +65,19 @@ CategoryMatch? matchCategoryDetailed(
     }
   }
 
-  final entries = _builtInKeywords.entries.toList()
-    ..sort((a, b) => b.key.length.compareTo(a.key.length));
+  final entries = <({String keyword, String name, String kind})>[
+    for (final entry in _incomeKeywords.entries)
+      (keyword: entry.key, name: entry.value, kind: 'income'),
+    for (final entry in _builtInKeywords.entries)
+      (keyword: entry.key, name: entry.value, kind: 'expense'),
+  ]..sort((a, b) => b.keyword.length.compareTo(a.keyword.length));
   for (final entry in entries) {
-    if (!haystack.contains(' ${entry.key} ')) continue;
-    final category = _findCategoryByName(categories, entry.value);
+    if (!haystack.contains(' ${entry.keyword} ')) continue;
+    final category = _findCategoryByName(
+      categories,
+      entry.name,
+      kind: entry.kind,
+    );
     if (category != null) {
       return CategoryMatch(categoryId: category.id, kind: category.kind);
     }
@@ -88,13 +96,41 @@ Category? _findCategory(List<Category> categories, String id) {
   return null;
 }
 
-Category? _findCategoryByName(List<Category> categories, String name) {
+Category? _findCategoryByName(
+  List<Category> categories,
+  String name, {
+  String? kind,
+}) {
   for (final category in categories) {
     if (category.deletedAt != null) continue;
+    if (kind != null && category.kind != kind) continue;
     if (category.name.toLowerCase() == name.toLowerCase()) return category;
   }
   return null;
 }
+
+const _incomeKeywords = <String, String>{
+  'gaji': 'Gaji',
+  'gajian': 'Gaji',
+  'bonus': 'Gaji',
+  'freelance': 'Freelance',
+  'dapat transferan': 'Gaji',
+  'terima transfer': 'Gaji',
+  'jual': 'Lain-lain',
+  'jualan': 'Lain-lain',
+  'dagang': 'Lain-lain',
+  'dagangan': 'Lain-lain',
+  'omzet': 'Lain-lain',
+  'komisi': 'Lain-lain',
+  'dividen': 'Lain-lain',
+  'cuan': 'Lain-lain',
+  'untung': 'Lain-lain',
+  'refund': 'Lain-lain',
+  'cashback': 'Lain-lain',
+  'menang': 'Lain-lain',
+  'honor': 'Lain-lain',
+  'honorarium': 'Lain-lain',
+};
 
 const _builtInKeywords = <String, String>{
   'indomaret': 'Belanja',
@@ -145,10 +181,4 @@ const _builtInKeywords = <String, String>{
   'nonton': 'Hiburan',
   'bioskop': 'Hiburan',
   'game': 'Hiburan',
-  'gaji': 'Gaji',
-  'gajian': 'Gaji',
-  'freelance': 'Freelance',
-  'bonus': 'Gaji',
-  'dapat transferan': 'Gaji',
-  'terima transfer': 'Gaji',
 };
