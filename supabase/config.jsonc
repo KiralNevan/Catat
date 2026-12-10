@@ -459,6 +459,14 @@
     }
   },
 
+  "functions": {
+    // Edge function tetap memverifikasi JWT sendiri lewat requireUser;
+    // gateway juga menolak request tanpa token.
+    "delete-account": {
+      "verify_jwt": true
+    }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/auth/llm_consent.dart';
+import '../../core/auth/llm_consent_provider.dart';
 import '../../core/db/app_database.dart';
 import '../../core/parser/amount_parser.dart';
 import '../../core/parser/category_matcher.dart';
@@ -57,18 +59,20 @@ class CaptureController extends Notifier<CaptureViewState> {
     }
 
     state = const CaptureViewState(sending: true);
-    final database = ref.read(databaseProvider);
-    final sync = ref.read(syncEngineProvider);
-    final uuid = ref.read(uuidProvider);
-    final now = ref.read(clockProvider)();
-    final clientId = uuid.v4();
-    final segments = splitCaptureSegments(text);
-    final categories = await database.categoryDao.all();
-    final rules = await database.merchantRuleDao.all();
-    final wallets = await database.walletDao.all();
-    final defaultWallet = await database.walletDao.defaultWallet();
 
     try {
+      final database = ref.read(databaseProvider);
+      final sync = ref.read(syncEngineProvider);
+      final uuid = ref.read(uuidProvider);
+      final now = ref.read(clockProvider)();
+      final clientId = uuid.v4();
+      final allowLlm = ref.read(llmConsentProvider) == LlmConsent.granted;
+      final segments = splitCaptureSegments(text);
+      final categories = await database.categoryDao.all();
+      final rules = await database.merchantRuleDao.all();
+      final wallets = await database.walletDao.all();
+      final defaultWallet = await database.walletDao.defaultWallet();
+
       await database.pendingCaptureDao.insertCapture(
         PendingCapturesCompanion.insert(
           clientId: clientId,
@@ -99,7 +103,7 @@ class CaptureController extends Notifier<CaptureViewState> {
             note: Value(note),
             rawText: Value(text),
             occurredAt: now,
-            status: const Value('pending'),
+            status: Value(allowLlm ? 'pending' : 'needs_review'),
             source: Value(source),
             createdAt: now,
             updatedAt: now,
@@ -110,7 +114,11 @@ class CaptureController extends Notifier<CaptureViewState> {
       await database.transactionDao.insertAll(rows);
       unawaited(ref.read(widgetServiceProvider).refreshToday());
       unawaited(ref.read(reminderServiceProvider).onCapture(now));
-      await sync.pushPending();
+      if (allowLlm) {
+        await sync.pushPending();
+      } else {
+        unawaited(sync.pushEdits());
+      }
       state = const CaptureViewState();
       return true;
     } catch (_) {

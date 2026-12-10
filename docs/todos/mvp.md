@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, F5 ✅, F8 ✅, F15 ✅, F6 ✅, F7 ✅, berikutnya F18
+**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, F5 ✅, F8 ✅, F15 ✅, F6 ✅, F7 ✅, F18 ✅, berikutnya Rilis MVP
 
 ---
 
@@ -564,39 +564,56 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 11. F18 — Hapus akun dan privasi
 
-**Status:** ⬜ Belum mulai
+**Status:** ✅ Selesai
 **Depends on:** F0, F1
 **Plan:** [F18](../superpowers/plans/features/mvp/F18-hapus-akun-dan-privasi.md)
+> Catatan: akun anonim dikecualikan dari re-auth 10 menit karena tidak punya kredensial; akun tertaut wajib sesi baru. Kebijakan privasi: https://kiralnevan.github.io/Catat/privacy-policy.html
 
 ### FE — Privacy & delete
 
-- [ ] F18F.1 Halaman privasi + sheet persetujuan LLM (bisa ditolak).
-- [ ] F18F.2 Tombol hapus akun + konfirmasi ketik "HAPUS".
-- [ ] F18F.3 Setelah sukses: tutup sesi, wipe SQLite/secure storage, restart onboarding.
-- [ ] F18F.4 Opsi ekspor sebelum hapus (placeholder V1.2, tombol disabled + copy).
-- [ ] F18F.5 Test consent, delete sukses/gagal, wipe.
+- [x] F18F.1 Halaman privasi + sheet persetujuan LLM (bisa ditolak).
+- [x] F18F.2 Tombol hapus akun + konfirmasi ketik "HAPUS".
+- [x] F18F.3 Setelah sukses: tutup sesi, wipe SQLite/secure storage, restart onboarding.
+- [x] F18F.4 Opsi ekspor sebelum hapus (placeholder V1.2, tombol disabled + copy).
+- [x] F18F.5 Test consent, delete sukses/gagal, wipe.
 
 ### BE — Delete account
 
-- [ ] F18B.1 Edge Function `delete-account`: JWT, re-auth < 10 menit, body `confirm`.
-- [ ] F18B.2 Hapus file Storage user + `auth.admin.deleteUser`; cascade semua tabel.
-- [ ] F18B.3 Test: user lain tidak terhapus; data user hilang; file hilang.
-- [ ] F18B.4 Kebijakan privasi publik + URL; sebut penyedia LLM dan retensi.
-- [ ] F18B.5 Pastikan `service_role` hanya di function.
+- [x] F18B.1 Edge Function `delete-account`: JWT, re-auth < 10 menit, body `confirm`.
+- [x] F18B.2 Hapus file Storage user + `auth.admin.deleteUser`; cascade semua tabel.
+- [x] F18B.3 Test: user lain tidak terhapus; data user hilang; file hilang.
+- [x] F18B.4 Kebijakan privasi publik + URL; sebut penyedia LLM dan retensi. *(https://kiralnevan.github.io/Catat/privacy-policy.html)*
+- [x] F18B.5 Pastikan `service_role` hanya di function.
 
 ### Validasi — F18
 
-- [ ] F18V.1 Setelah hapus, tidak ada baris data user di tabel mana pun.
-- [ ] F18V.2 File Storage user terhapus.
-- [ ] F18V.3 User lain tidak terpengaruh.
-- [ ] F18V.4 Menolak consent tetap bisa mencatat lokal.
-- [ ] F18V.5 Catat hasil di `docs/test-reports/f18.md`.
+- [x] F18V.1 Setelah hapus, tidak ada baris data user di tabel mana pun.
+- [x] F18V.2 File Storage user terhapus.
+- [x] F18V.3 User lain tidak terpengaruh.
+- [x] F18V.4 Menolak consent tetap bisa mencatat lokal.
+- [x] F18V.5 Catat hasil di `docs/test-reports/f18.md`.
 
 ### Gate F18
 
-- [ ] Semua FE, BE, Validasi tercentang.
-- [ ] Uji hapus dengan akun nyata + akun kedua.
-- [ ] Status → `✅ Selesai`, baru mulai Rilis MVP.
+- [x] Semua FE, BE, Validasi tercentang.
+- [x] Uji hapus dengan akun nyata + akun kedua.
+- [x] Status → `✅ Selesai`, baru mulai Rilis MVP.
+
+**Bukti perangkat (2026-12-10, Infinix X678B):**
+- Akun dummy anonim baru; sheet consent muncul di capture pertama.
+- "Nanti" menyimpan `dummy 1000` lokal dengan status **Perlu dicek**.
+- Consent diaktifkan dari Privasi; server `llm_consent_at` terisi.
+- `parkir 2000` tersimpan sebagai Transportasi dan tersinkron ke server (2 transaksi dummy).
+- Hapus akun: onboarding muncul, auth user 404, profil/transaksi 0, SQLite lokal 0, alarm 0.
+- Detail: `docs/test-reports/f18.md`.
+
+**Bukti otomatis (2026-12-10):**
+- `flutter analyze` — No issues found.
+- `flutter test` — 185 tests passed.
+- `deno fmt/lint/test` — 59 tests passed (6 delete-account).
+- `supabase db reset` + `supabase test db` — 72 pgTAP tests passed.
+- Integrasi lokal: user A hilang dari `auth.users`, profiles, transaksi; file Storage terhapus; user B tetap; reauth 403; akun anonim bisa hapus; consent gate menahan LLM.
+- Detail: `docs/test-reports/f18.md`.
 
 ---
 

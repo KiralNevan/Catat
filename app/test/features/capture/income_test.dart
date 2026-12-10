@@ -1,3 +1,5 @@
+import 'package:catat/core/auth/llm_consent.dart';
+import 'package:catat/core/auth/llm_consent_provider.dart';
 import 'package:catat/core/db/app_database.dart';
 import 'package:catat/core/sync/sync_engine.dart';
 import 'package:catat/core/sync/sync_providers.dart';
@@ -72,6 +74,7 @@ void main() {
         syncEngineProvider.overrideWithValue(sync),
         uuidProvider.overrideWithValue(const Uuid()),
         clockProvider.overrideWithValue(() => now),
+        llmConsentProvider.overrideWithValue(LlmConsent.granted),
       ],
     );
   }

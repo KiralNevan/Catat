@@ -119,6 +119,23 @@ void main() {
     expect(defaults.single.id, 'ewallet');
   });
 
+  test('default ganda memilih satu dompet tanpa melempar', () async {
+    await db.walletDao.insertWallet(
+      WalletsCompanion.insert(
+        id: 'duplikat',
+        name: 'A default lain',
+        isDefault: const Value(true),
+        createdAt: now,
+        updatedAt: now,
+        syncStatus: const Value('synced'),
+      ),
+    );
+
+    final wallet = await db.walletDao.defaultWallet();
+    expect(wallet, isNotNull);
+    expect(wallet!.isDefault, isTrue);
+  });
+
   test('hapus default memindahkan default ke dompet lain', () async {
     await db.walletDao.softDelete('tunai', now);
 

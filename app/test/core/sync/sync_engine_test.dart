@@ -3,6 +3,7 @@ import 'package:catat/core/sync/connectivity_service.dart';
 import 'package:catat/core/sync/edge_client.dart';
 import 'package:catat/core/sync/sync_engine.dart';
 import 'package:catat/core/sync/sync_models.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -44,6 +45,51 @@ void main() {
     expect(api.parseCalls, 0);
     expect(await db.pendingCaptureDao.all(), hasLength(1));
     expect(engine.lastStatus, SyncStatus.offline);
+    await engine.dispose();
+  });
+
+  test('tanpa consent antrean tidak dikirim ke edge', () async {
+    final engine = SyncEngine(
+      db: db,
+      api: api,
+      connectivity: connectivity,
+      canUseLlm: () async => false,
+      clock: () => now,
+    );
+
+    await engine.pushPending();
+
+    expect(api.parseCalls, 0);
+    expect(await db.pendingCaptureDao.all(), hasLength(1));
+    expect(engine.lastStatus, SyncStatus.idle);
+    await engine.dispose();
+  });
+
+  test('releaseUnsyncedCaptures menandai kebutuhan review', () async {
+    await db.transactionDao.insertTransaction(
+      TransactionsCompanion.insert(
+        id: 'tx-release',
+        clientId: 'c1',
+        amount: 25000,
+        occurredAt: now,
+        createdAt: now,
+        updatedAt: now,
+        status: const Value('pending'),
+        syncStatus: const Value('pending'),
+      ),
+    );
+    final engine = SyncEngine(
+      db: db,
+      api: api,
+      connectivity: connectivity,
+      clock: () => now,
+    );
+
+    await engine.releaseUnsyncedCaptures();
+
+    expect(await db.pendingCaptureDao.all(), isEmpty);
+    final row = (await db.transactionDao.recent()).single;
+    expect(row.status, 'needs_review');
     await engine.dispose();
   });
 

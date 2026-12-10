@@ -1,3 +1,5 @@
+import 'package:catat/core/auth/llm_consent.dart';
+import 'package:catat/core/auth/llm_consent_provider.dart';
 import 'package:catat/core/db/app_database.dart';
 import 'package:catat/core/sync/sync_providers.dart';
 import 'package:catat/features/capture/capture_screen.dart';
@@ -23,10 +25,9 @@ void main() {
           connectivityProvider.overrideWithValue(FakeConnectivity()),
           uuidProvider.overrideWithValue(const Uuid()),
           clockProvider.overrideWithValue(() => now),
+          llmConsentProvider.overrideWithValue(LlmConsent.granted),
         ],
-        child: const MaterialApp(
-          home: Scaffold(body: CaptureScreen()),
-        ),
+        child: const MaterialApp(home: Scaffold(body: CaptureScreen())),
       ),
     );
     await tester.pumpAndSettle();
@@ -57,10 +58,9 @@ void main() {
           databaseProvider.overrideWithValue(database),
           connectivityProvider.overrideWithValue(FakeConnectivity()),
           speechServiceProvider.overrideWithValue(speech),
+          llmConsentProvider.overrideWithValue(LlmConsent.granted),
         ],
-        child: const MaterialApp(
-          home: Scaffold(body: CaptureScreen()),
-        ),
+        child: const MaterialApp(home: Scaffold(body: CaptureScreen())),
       ),
     );
     await tester.pumpAndSettle();
@@ -91,10 +91,9 @@ void main() {
         overrides: [
           databaseProvider.overrideWithValue(database),
           connectivityProvider.overrideWithValue(FakeConnectivity()),
+          llmConsentProvider.overrideWithValue(LlmConsent.granted),
         ],
-        child: const MaterialApp(
-          home: Scaffold(body: CaptureScreen()),
-        ),
+        child: const MaterialApp(home: Scaffold(body: CaptureScreen())),
       ),
     );
     await tester.pumpAndSettle();

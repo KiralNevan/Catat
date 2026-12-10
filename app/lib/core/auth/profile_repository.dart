@@ -25,11 +25,16 @@ abstract class ProfileRepository {
     String? timezone,
     int? paydayDay,
   });
+
+  Future<void> updateLlmConsent({
+    required String userId,
+    required bool granted,
+  });
 }
 
 class SupabaseProfileRepository implements ProfileRepository {
   SupabaseProfileRepository({SupabaseClient? client})
-      : _client = client ?? Supabase.instance.client;
+    : _client = client ?? Supabase.instance.client;
 
   final SupabaseClient _client;
 
@@ -66,6 +71,21 @@ class SupabaseProfileRepository implements ProfileRepository {
     if (paydayDay != null) values['payday_day'] = paydayDay;
     await _client.from('profiles').update(values).eq('id', userId);
   }
+
+  @override
+  Future<void> updateLlmConsent({
+    required String userId,
+    required bool granted,
+  }) async {
+    await _client
+        .from('profiles')
+        .update({
+          'llm_consent_at': granted
+              ? DateTime.now().toUtc().toIso8601String()
+              : null,
+        })
+        .eq('id', userId);
+  }
 }
 
 class LocalProfileRepository implements ProfileRepository {
@@ -92,13 +112,25 @@ class LocalProfileRepository implements ProfileRepository {
     String? timezone,
     int? paydayDay,
   }) async {
-    _profile = (_profile ??
-            UserProfile(
-              id: userId,
-              plan: 'free',
-              timezone: 'Asia/Jakarta',
-              tone: tone,
-            ))
-        .copyWith(tone: tone, paydayDay: paydayDay);
+    _profile =
+        (_profile ??
+                UserProfile(
+                  id: userId,
+                  plan: 'free',
+                  timezone: 'Asia/Jakarta',
+                  tone: tone,
+                ))
+            .copyWith(tone: tone, paydayDay: paydayDay);
+  }
+
+  @override
+  Future<void> updateLlmConsent({
+    required String userId,
+    required bool granted,
+  }) async {
+    _profile = _profile?.copyWith(
+      llmConsentAt: granted ? DateTime.now() : null,
+      clearLlmConsent: !granted,
+    );
   }
 }

@@ -5,6 +5,8 @@ import '../../features/onboarding/auth_callback_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/security/security_settings_screen.dart';
 import '../../features/settings/category_management_screen.dart';
+import '../../features/settings/delete_account_screen.dart';
+import '../../features/settings/privacy_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/shell/main_shell.dart';
 import '../../features/summary/summary_screen.dart';
@@ -45,6 +47,14 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/security',
       builder: (context, state) => const SecuritySettingsScreen(),
+    ),
+    GoRoute(
+      path: '/privacy',
+      builder: (context, state) => const PrivacyScreen(),
+    ),
+    GoRoute(
+      path: '/delete-account',
+      builder: (context, state) => const DeleteAccountScreen(),
     ),
     ShellRoute(
       builder: (context, state, child) => MainShell(child: child),

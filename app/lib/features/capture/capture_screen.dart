@@ -4,11 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/auth/bootstrap_controller.dart';
+import '../../core/auth/llm_consent.dart';
+import '../../core/auth/llm_consent_provider.dart';
 import '../../core/input/capture_intent.dart';
 import '../../core/sync/sync_engine.dart';
 import '../../core/sync/sync_providers.dart';
 import '../../core/theme/spacing.dart';
 import '../../core/widgets/error_banner.dart';
+import '../../core/widgets/llm_consent_sheet.dart';
 import '../../core/widgets/primary_button.dart';
 import '../onboarding/upgrade_account_sheet.dart';
 import '../transactions/widgets/transaction_history_list.dart';
@@ -67,6 +71,16 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   }
 
   Future<void> _submit() async {
+    if (ref.read(llmConsentProvider) == LlmConsent.unknown) {
+      final decision = await showLlmConsentSheet(context);
+      if (!mounted) return;
+      if (decision != null) {
+        await ref
+            .read(bootstrapProvider.notifier)
+            .setLlmConsent(decision == LlmConsent.granted);
+      }
+    }
+
     final ok = await ref
         .read(captureControllerProvider.notifier)
         .submit(_input.text, source: _inputSource);
