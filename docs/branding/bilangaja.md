@@ -62,6 +62,13 @@ Implementasi: `core/widgets/glass_card.dart`, `gradient_background.dart`,
 Dirender dari widget test dengan font dan maskot asli (390×844); screenshot
 perangkat diambil dari build debug `com.bilangaja.app.dev`.
 
+## Appearance
+
+Pengaturan **Profil → Tampilan** memberi pilihan **Terang**, **Gelap**, dan
+**Ikut sistem**. Default aplikasi adalah **Terang**, bukan mengikuti sistem;
+pilihan disimpan di secure storage dan langsung mengubah tema tanpa restart.
+Pilihan Gelap tetap gelap walaupun HP sedang mode terang.
+
 ## Aset
 
 - `app/assets/branding/logo.png` — logo lengkap transparan.

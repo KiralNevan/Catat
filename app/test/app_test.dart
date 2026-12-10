@@ -54,6 +54,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Profil'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('Kunci aplikasi'), 300);
     expect(find.text('Kunci aplikasi'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());

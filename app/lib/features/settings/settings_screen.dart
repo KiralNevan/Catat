@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/auth/auth_providers.dart';
 import '../../core/auth/bootstrap_controller.dart';
 import '../../core/config/branding.dart';
+import '../../core/theme/appearance.dart';
 import '../../core/theme/glass.dart';
 import '../../core/theme/spacing.dart';
 import '../../core/widgets/widget_service.dart';
@@ -20,6 +21,8 @@ class SettingsScreen extends ConsumerWidget {
     final data = ref.watch(bootstrapProvider).value;
     final profile = data?.profile;
     final isAnonymous = data?.session.isAnonymous ?? true;
+    final appearance =
+        ref.watch(appearanceProvider).value ?? AppAppearance.light;
     final theme = Theme.of(context);
 
     return ListView(
@@ -65,6 +68,13 @@ class SettingsScreen extends ConsumerWidget {
           leading: const Icon(Icons.record_voice_over_outlined),
           title: const Text('Nada bicara'),
           subtitle: Text(profile?.tone.label ?? 'Memuat…'),
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.palette_outlined),
+          title: const Text('Tampilan'),
+          subtitle: Text(appearance.label),
+          onTap: () => context.push('/appearance'),
         ),
         const Divider(),
         ListTile(

@@ -21,6 +21,7 @@ class InMemorySecureStore implements SecureStore {
   DateTime? _reminderStartDate;
   String? _llmConsentChoice;
   bool _glassEffects = true;
+  String _appearanceMode = 'light';
 
   @override
   Future<bool> onboardingDone() async => _onboardingDone;
@@ -87,6 +88,14 @@ class InMemorySecureStore implements SecureStore {
   }
 
   @override
+  Future<String> appearanceMode() async => _appearanceMode;
+
+  @override
+  Future<void> setAppearanceMode(String value) async {
+    _appearanceMode = value;
+  }
+
+  @override
   Future<String?> llmConsentChoice() async => _llmConsentChoice;
 
   @override
@@ -105,6 +114,7 @@ class InMemorySecureStore implements SecureStore {
     _reminderStartDate = null;
     _llmConsentChoice = null;
     _glassEffects = true;
+    _appearanceMode = 'light';
   }
 }
 

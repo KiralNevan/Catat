@@ -6,6 +6,7 @@ import 'core/auth/bootstrap_controller.dart';
 import 'core/config/branding.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/appearance.dart';
 import 'core/theme/glass.dart';
 import 'core/widgets/brand.dart';
 import 'core/widgets/empty_state.dart';
@@ -16,7 +17,9 @@ import 'features/security/lock_gate.dart';
 import 'features/widget_bridge/deep_link_listener.dart';
 
 class CatatApp extends StatelessWidget {
-  const CatatApp({super.key});
+  const CatatApp({super.key, this.themeMode = ThemeMode.light});
+
+  final ThemeMode themeMode;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +28,7 @@ class CatatApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
+      themeMode: themeMode,
       locale: _locale,
       supportedLocales: _supportedLocales,
       localizationsDelegates: _localizationsDelegates,
@@ -47,10 +50,16 @@ class AppRoot extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final bootstrap = ref.watch(bootstrapProvider);
     final effects = ref.watch(glassEffectsProvider).value ?? true;
+    final appearance =
+        ref.watch(appearanceProvider).value ?? AppAppearance.light;
 
     final content = bootstrap.when(
-      loading: () => const _AppFrame(child: _BootstrapSplash()),
+      loading: () => _AppFrame(
+        themeMode: appearance.themeMode,
+        child: const _BootstrapSplash(),
+      ),
       error: (error, stack) => _AppFrame(
+        themeMode: appearance.themeMode,
         child: EmptyState(
           icon: Icons.cloud_off_outlined,
           title: 'Gagal menyiapkan akun',
@@ -63,9 +72,14 @@ class AppRoot extends ConsumerWidget {
       ),
       data: (data) {
         if (data.onboardingDone) {
-          return const DeepLinkListener(child: LockGate(child: CatatApp()));
+          return DeepLinkListener(
+            child: LockGate(child: CatatApp(themeMode: appearance.themeMode)),
+          );
         }
-        return const _AppFrame(child: OnboardingScreen());
+        return _AppFrame(
+          themeMode: appearance.themeMode,
+          child: const OnboardingScreen(),
+        );
       },
     );
 
@@ -74,8 +88,9 @@ class AppRoot extends ConsumerWidget {
 }
 
 class _AppFrame extends StatelessWidget {
-  const _AppFrame({required this.child});
+  const _AppFrame({required this.themeMode, required this.child});
 
+  final ThemeMode themeMode;
   final Widget child;
 
   @override
@@ -85,7 +100,7 @@ class _AppFrame extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
+      themeMode: themeMode,
       locale: _locale,
       supportedLocales: _supportedLocales,
       localizationsDelegates: _localizationsDelegates,

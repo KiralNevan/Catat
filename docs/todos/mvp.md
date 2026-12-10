@@ -629,7 +629,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - [x] R0.2 Palet glassy, tipografi Nunito, token kaca, mode hemat.
 - [x] R0.3 Ikon adaptif Android, ikon iOS, splash, widget, notifikasi.
 - [x] R0.4 `applicationId` `com.bilangaja.app`, deep link `bilangaja://`.
-- [ ] R0.5 Review visual di HP terang/gelap; screenshot store. *(screenshot internal lulus; konfirmasi pengguna + store pending)*
+- [ ] R0.5 Review visual di HP terang/gelap; screenshot store. *(screenshot internal lulus; pilihan Appearance terang/gelap lulus; konfirmasi pengguna + store pending)*
 - [ ] R0.6 Nama badan usaha, email privasi, dan penyedia AI produksi di kebijakan.
 
 ### Verifikasi rilis

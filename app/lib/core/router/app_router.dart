@@ -4,6 +4,7 @@ import '../../features/capture/capture_screen.dart';
 import '../../features/onboarding/auth_callback_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/security/security_settings_screen.dart';
+import '../../features/settings/appearance_screen.dart';
 import '../../features/settings/category_management_screen.dart';
 import '../../features/settings/delete_account_screen.dart';
 import '../../features/settings/privacy_screen.dart';
@@ -43,6 +44,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/wallets',
       builder: (context, state) => const WalletListScreen(),
+    ),
+    GoRoute(
+      path: '/appearance',
+      builder: (context, state) => const AppearanceScreen(),
     ),
     GoRoute(
       path: '/security',

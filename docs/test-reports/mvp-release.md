@@ -28,6 +28,7 @@ review visual perangkat.
 
 - [x] Review visual terang/gelap di HP (internal; konfirmasi pengguna pending).
 - [x] Capture teks, voice sheet, summary, deep link, sheet consent di build debug.
+- [x] Appearance: default Terang, pilih Gelap, tetap Gelap saat sistem terang.
 - [ ] Edit, hapus, dompet, kunci, widget, pengingat di build branding baru.
 - [ ] Hapus akun di build rilis.
 - [ ] Offline → online tanpa duplikat.

@@ -49,6 +49,8 @@
 | Uji | Hasil | Bukti |
 |---|---|---|
 | Onboarding 1–3 | Lulus | maskot, CTA, tone, halaman panjang bisa discroll |
+| Tampilan | Lulus | default Terang; pilih Gelap langsung berubah |
+| Independen sistem | Lulus | app tetap Gelap saat HP diubah ke mode terang |
 | Capture terang | Lulus | hero Rp25.000, kartu, composer, nav |
 | Capture gelap | Lulus | gradien indigo, kaca tipis, teks terang |
 | Ringkasan terang | Lulus | sisa bulan, kategori, top pengeluaran |
