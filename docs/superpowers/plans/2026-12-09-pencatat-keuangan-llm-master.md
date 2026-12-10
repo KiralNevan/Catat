@@ -166,6 +166,7 @@ Aturan struktur:
 | `20261209000100_init.sql` | `profiles`, `wallets`, `categories`, `transactions`, `merchant_rules`, `usage_log`, `llm_requests` + index + trigger `updated_at` | MVP |
 | `20261209000200_rls.sql` | RLS semua tabel, policy, grant kolom `profiles`, trigger validasi kepemilikan | MVP |
 | `20261209000300_functions.sql` | `handle_new_user`, `seed_user_defaults`, `consume_quota`, `validate_transaction_refs` | MVP |
+| `20261210000100_merchant_pattern_check.sql` | check format pattern `merchant_rules` (2–40, karakter aman) untuk F3 | MVP |
 | `20270101000100_v11_budgets_recurring_billing.sql` | `budgets`, `recurring_rules`, kolom recurring di `transactions`, `premium_until`, `billing_events` | V1.1 |
 | `20270201000100_v12_reports_goals_receipts.sql` | `goals`, `transactions.goal_id`, `receipts`, `insights`, `run_report`, `weekly_insight_inputs` | V1.2 |
 

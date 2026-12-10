@@ -17,3 +17,4 @@ app/android/app/*.jks
 .env
 supabase/.env
 *.local
+app/env/*.local.json

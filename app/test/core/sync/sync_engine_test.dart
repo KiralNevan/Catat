@@ -136,6 +136,7 @@ class FakeEdgeClient implements EdgeClient {
     required String clientId,
     required String text,
     required DateTime now,
+    String source = 'text',
   }) async {
     parseCalls++;
     if (parseError != null) throw parseError!;
@@ -146,6 +147,26 @@ class FakeEdgeClient implements EdgeClient {
   Future<List<RemoteTransaction>> pullTransactions(DateTime since) async {
     return pullRows;
   }
+
+  @override
+  Future<Set<String>> pushTransactionEdits(List<RemoteTransaction> rows) async {
+    return rows.map((row) => row.id).toSet();
+  }
+
+  @override
+  Future<ReferenceData> pullReferenceData() async => const ReferenceData();
+
+  @override
+  Future<void> pushMerchantRules(List<RemoteMerchantRule> rules) async {}
+
+  @override
+  Future<List<RemoteMerchantRule>> pullMerchantRules() async => const [];
+
+  @override
+  Future<void> pushCategoryEdits(List<RemoteCategoryEdit> edits) async {}
+
+  @override
+  Future<void> pushWalletEdits(List<RemoteWalletEdit> edits) async {}
 }
 
 class FakeConnectivity implements ConnectivityService {

@@ -7,14 +7,14 @@
 **TODO:** [docs/todos/mvp.md](../../../../todos/mvp.md)
 **PRD:** [PRD-pencatat-keuangan-llm.md](../../../../../PRD-pencatat-keuangan-llm.md)
 
-**Status:** ⬜ Belum mulai
+**Status:** ✅ Selesai (otomatis + smoke PASS; uji HP digabung saat build berikutnya)
 
 ---
 
 > **Urutan kerja:** FE dulu (task yang menyentuh `app/`, pakai mock/fake), lalu BE (migrasi/Edge Function di `supabase/`), lalu Validasi + DoD. Jangan mulai BE sebelum FE bisa dipakai dengan data mock.
 > **Gate:** jangan lanjut ke fitur berikutnya sebelum semua checkbox di TODO fitur dan checklist verifikasi selesai.
 
-**Depends on:** F1, F4 (sheet koreksi).
+**Depends on:** F1, F4 (sheet koreksi).`n`n> Catatan implementasi: kandidat chip dihasilkan server dari daftar kategori tertutup + kata kunci pada note, bukan dari output LLM. `confidence` tetap dari LLM. Keputusan ini menjaga schema LLM tetap stabil dan mencegah ID karangan model.
 
 **Estimasi:** 2.5 dev-days.
 
@@ -35,11 +35,11 @@ String? matchCategory(String text, List<MerchantRule> rules, List<Category> cate
 export function matchCategory(text: string, rules: MerchantRule[], categories: Category[]): string | null;
 ```
 
-- [ ] **Step 1: Tulis test**
+- [x] **Step 1: Tulis test**
 
 Kasus: "indomaret" cocok Belanja harian; "Indomaret" case-insensitive; "makan di indomaret" tetap cocok; pattern 1 karakter ditolak; pattern 41 karakter ditolak; pattern dengan karakter aneh ditolak; "apel" tidak cocok dengan "apelmalang" jika aturan mensyaratkan token utuh.
 
-- [ ] **Step 2: Implementasi normalisasi**
+- [x] **Step 2: Implementasi normalisasi**
 
 ```dart
 String normalize(String input) => input
@@ -51,18 +51,18 @@ String normalize(String input) => input
 
 Aturan pencocokan: token sequence terpanjang menang; jika pattern hanya satu token, cocokkan token utuh, bukan substring. Batas 40 karakter; hanya huruf, angka, spasi, tanda hubung. Jangan menyusun SQL dari pattern.
 
-- [ ] **Step 3: Implementasi di server**
+- [x] **Step 3: Implementasi di server**
 
 Server memakai daftar `merchant_rules` user + kamus bawaan. Jika semua nominal punya aturan pasti, lewati LLM. Jika tidak, kirim daftar kategori ke LLM.
 
-- [ ] **Step 4: Verifikasi**
+- [x] **Step 4: Verifikasi**
 
 ```bash
 cd app && flutter test test/core/parser/category_matcher_test.dart
 deno test --allow-read supabase/functions/_shared/category_matcher_test.ts
 ```
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/lib/core/parser app/test/core/parser supabase/functions/_shared/category_matcher.ts supabase/functions/_shared/category_matcher_test.ts
@@ -76,25 +76,25 @@ git commit -m "feat: add merchant-rule category matcher"
 - Create: `app/lib/features/transactions/category_controller.dart`
 - Create: `app/test/features/transactions/category_picker_test.dart`
 
-- [ ] **Step 1: Tulis test**
+- [x] **Step 1: Tulis test**
 
 Test: ubah kategori → transaksi terupdate lokal; muncul pertanyaan "Selalu untuk 'Indomaret'?"; pilih ya → `merchant_rules` tersimpan; pilih tidak → tidak tersimpan; aturan baru dipakai pada capture berikutnya.
 
-- [ ] **Step 2: Implementasi sheet**
+- [x] **Step 2: Implementasi sheet**
 
 Daftar kategori expense/income sesuai jenis transaksi. Setelah simpan, tampilkan bottom sheet konfirmasi aturan jika teks mengandung merchant yang bisa diekstrak (kata pertama non-angka, 2–40 karakter). Jangan tawarkan untuk teks yang hanya berisi nominal.
 
-- [ ] **Step 3: Sinkronisasi aturan**
+- [x] **Step 3: Sinkronisasi aturan**
 
 Insert ke `merchant_rules` lewat Supabase; jika offline, simpan di tabel lokal `pending_rules` dan kirim saat online. Primary key `(user_id, pattern)` membuat idempoten.
 
-- [ ] **Step 4: Verifikasi**
+- [x] **Step 4: Verifikasi**
 
 ```bash
 cd app && flutter test test/features/transactions/category_picker_test.dart
 ```
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/lib/features/transactions app/test/features/transactions
@@ -108,21 +108,21 @@ git commit -m "feat: add category correction and always-rule flow"
 - Modify: `app/lib/features/transactions/transaction_detail_sheet.dart`
 - Create: `app/test/features/transactions/confidence_chip_test.dart`
 
-- [ ] **Step 1: Tulis test**
+- [x] **Step 1: Tulis test**
 
 Test: item `needs_review` dengan 2 kandidat menampilkan chip; tap chip mengubah kategori dan menghapus status; item `confirmed` tidak menampilkan chip.
 
-- [ ] **Step 2: Implementasi**
+- [x] **Step 2: Implementasi**
 
 Server mengirim `category_candidates: [{id,name}]` (maksimal 3) untuk item confidence < 0.7. Simpan di payload transaksi lokal. Chip hanya tampil di kartu `needs_review`.
 
-- [ ] **Step 3: Verifikasi**
+- [x] **Step 3: Verifikasi**
 
 ```bash
 cd app && flutter test test/features/transactions
 ```
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add app/lib/features/transactions app/test/features/transactions
@@ -131,10 +131,10 @@ git commit -m "feat: add category suggestion chips for low-confidence items"
 
 ## DoD F3
 
-- [ ] Setelah satu koreksi "selalu", transaksi berikutnya langsung benar tanpa LLM.
-- [ ] Pattern tidak valid ditolak dengan pesan jelas.
-- [ ] Kategori default lengkap dan bisa diedit.
-- [ ] Koreksi tidak pernah mengubah nominal.
+- [x] Setelah satu koreksi "selalu", transaksi berikutnya langsung benar tanpa LLM.
+- [x] Pattern tidak valid ditolak dengan pesan jelas.
+- [x] Kategori default lengkap dan bisa diedit.
+- [x] Koreksi tidak pernah mengubah nominal.
 
 ---
 

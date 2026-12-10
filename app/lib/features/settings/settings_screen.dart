@@ -1,26 +1,98 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../core/auth/bootstrap_controller.dart';
 import '../../core/config/branding.dart';
 import '../../core/theme/spacing.dart';
+import '../onboarding/upgrade_account_sheet.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(bootstrapProvider).value;
+    final profile = data?.profile;
+    final isAnonymous = data?.session.isAnonymous ?? true;
+    final theme = Theme.of(context);
+
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
-        Text(
-          'Profil',
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
+        Text('Profil', style: theme.textTheme.headlineMedium),
         const SizedBox(height: AppSpacing.md),
-        const ListTile(
+        Card(
+          margin: EdgeInsets.zero,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: BorderSide(color: theme.colorScheme.outlineVariant),
+          ),
+          child: ListTile(
+            contentPadding: const EdgeInsets.all(AppSpacing.lg),
+            leading: CircleAvatar(
+              backgroundColor: theme.colorScheme.primaryContainer,
+              child: Icon(
+                isAnonymous
+                    ? Icons.person_outline
+                    : Icons.verified_user_outlined,
+                color: theme.colorScheme.onPrimaryContainer,
+              ),
+            ),
+            title: Text(isAnonymous ? 'Akun anonim' : 'Akun tertaut'),
+            subtitle: Text(
+              isAnonymous
+                  ? 'Tautkan supaya data aman kalau ganti HP.'
+                  : 'Data bisa dipakai di perangkat lain setelah masuk.',
+            ),
+            trailing: isAnonymous
+                ? TextButton(
+                    onPressed: () => showUpgradeAccountSheet(context),
+                    child: const Text('Tautkan'),
+                  )
+                : null,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: Icon(Icons.lock_outline),
-          title: Text('Kunci aplikasi'),
-          subtitle: Text('Segera hadir di F15.'),
+          leading: const Icon(Icons.record_voice_over_outlined),
+          title: const Text('Nada bicara'),
+          subtitle: Text(profile?.tone.label ?? 'Memuat…'),
+        ),
+        const Divider(),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.category_outlined),
+          title: const Text('Kategori'),
+          subtitle: const Text('Ubah nama atau hapus kategori'),
+          onTap: () => context.push('/categories'),
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.account_balance_wallet_outlined),
+          title: const Text('Dompet'),
+          subtitle: const Text('Kelola dompet dan saldo awal'),
+          onTap: () => context.push('/wallets'),
+        ),
+        const Divider(),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.lock_outline),
+          title: const Text('Kunci aplikasi'),
+          subtitle: const Text('PIN dan biometrik'),
+          onTap: () => context.push('/security'),
+        ),
+        const Divider(),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(Icons.logout, color: theme.colorScheme.error),
+          title: Text(
+            'Keluar',
+            style: TextStyle(color: theme.colorScheme.error),
+          ),
+          onTap: () => _confirmSignOut(context, ref),
         ),
         const Divider(),
         const ListTile(
@@ -31,5 +103,30 @@ class SettingsScreen extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Keluar?'),
+        content: const Text(
+          'Data tetap ada di HP. Kamu akan mulai dari onboarding lagi.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Keluar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && context.mounted) {
+      await ref.read(bootstrapProvider.notifier).signOut();
+    }
   }
 }

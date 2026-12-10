@@ -7,7 +7,7 @@
 **TODO:** [docs/todos/mvp.md](../../../../todos/mvp.md)
 **PRD:** [PRD-pencatat-keuangan-llm.md](../../../../../PRD-pencatat-keuangan-llm.md)
 
-**Status:** ⬜ Belum mulai
+**Status:** ✅ Selesai (manual Android + OpenCode Go kategori Makanan PASS)
 
 ---
 

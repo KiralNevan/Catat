@@ -1,13 +1,42 @@
 import 'package:go_router/go_router.dart';
 
 import '../../features/capture/capture_screen.dart';
+import '../../features/onboarding/auth_callback_screen.dart';
+import '../../features/onboarding/onboarding_screen.dart';
+import '../../features/security/security_settings_screen.dart';
+import '../../features/settings/category_management_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/shell/main_shell.dart';
 import '../../features/summary/summary_screen.dart';
+import '../../features/wallets/wallet_list_screen.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/capture',
+  redirect: (context, state) {
+    if (state.uri.path == '/login-callback/') return '/login-callback';
+    return null;
+  },
   routes: [
+    GoRoute(
+      path: '/onboarding',
+      builder: (context, state) => const OnboardingScreen(),
+    ),
+    GoRoute(
+      path: '/login-callback',
+      builder: (context, state) => const AuthCallbackScreen(),
+    ),
+    GoRoute(
+      path: '/categories',
+      builder: (context, state) => const CategoryManagementScreen(),
+    ),
+    GoRoute(
+      path: '/wallets',
+      builder: (context, state) => const WalletListScreen(),
+    ),
+    GoRoute(
+      path: '/security',
+      builder: (context, state) => const SecuritySettingsScreen(),
+    ),
     ShellRoute(
       builder: (context, state, child) => MainShell(child: child),
       routes: [

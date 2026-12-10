@@ -47,9 +47,11 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      # Pin versi: setup-cli "latest" memanggil GitHub API dan bisa kena
+      # rate limit di runner, membuat job Database gagal sebelum test.
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.5.0
       - name: Start Supabase
         run: supabase start
       - name: Reset database

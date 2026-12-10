@@ -7,7 +7,7 @@
 **TODO:** [docs/todos/mvp.md](../../../../todos/mvp.md)
 **PRD:** [PRD-pencatat-keuangan-llm.md](../../../../../PRD-pencatat-keuangan-llm.md)
 
-**Status:** ⬜ Belum mulai
+**Status:** ✅ Selesai (otomatis + build + edit di HP PASS; dua perangkat disimulasikan)
 
 ---
 
@@ -26,21 +26,21 @@
 - Create: `app/lib/features/transactions/widgets/transaction_card.dart`
 - Create: `app/test/features/transactions/transaction_list_test.dart`
 
-- [ ] **Step 1: Tulis test**
+- [x] **Step 1: Tulis test**
 
 Test: transaksi dikelompokkan per hari; total harian benar; transaksi soft-deleted tidak tampil; urutan terbaru di atas; 200 item tidak error.
 
-- [ ] **Step 2: Implementasi**
+- [x] **Step 2: Implementasi**
 
 `ListView.builder` + header hari. Format tanggal `EEEE, d MMMM` dengan `intl` locale `id_ID`. Total harian di header. Kartu menampilkan nominal, kategori, jam, note, status.
 
-- [ ] **Step 3: Verifikasi**
+- [x] **Step 3: Verifikasi**
 
 ```bash
 cd app && flutter test test/features/transactions/transaction_list_test.dart
 ```
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add app/lib/features/transactions app/test/features/transactions
@@ -54,25 +54,25 @@ git commit -m "feat: add grouped transaction list"
 - Create: `app/lib/features/transactions/undo_controller.dart`
 - Create: `app/test/features/transactions/transaction_edit_test.dart`
 
-- [ ] **Step 1: Tulis test**
+- [x] **Step 1: Tulis test**
 
 Test: ubah nominal/kategori/tanggal/dompet → tersimpan; validasi nominal >0; hapus → hilang dari daftar; tombol "Urungkan" 5 detik mengembalikan; setelah 5 detik tidak bisa undo; "Urungkan semua" untuk satu `client_id`.
 
-- [ ] **Step 2: Implementasi**
+- [x] **Step 2: Implementasi**
 
 Sheet memakai form dengan `TextFormField` nominal (format ribuan), dropdown kategori/dompet, date picker. Simpan lokal dulu, set `updated_at = now()`, lalu push ke Supabase. Hapus = set `deleted_at`; undo = set null.
 
-- [ ] **Step 3: Implementasi undo batch**
+- [x] **Step 3: Implementasi undo batch**
 
 Simpan `client_id` yang dihapus di `UndoController`; "Urungkan semua" mengembalikan semua baris dengan `client_id` itu. Timer 5 detik; jika app ditutup, undo hilang (soft delete tetap ada sampai sync).
 
-- [ ] **Step 4: Verifikasi**
+- [x] **Step 4: Verifikasi**
 
 ```bash
 cd app && flutter test test/features/transactions/transaction_edit_test.dart
 ```
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/lib/features/transactions app/test/features/transactions
@@ -86,21 +86,21 @@ git commit -m "feat: add transaction edit, delete, and undo"
 - Modify: `app/lib/core/db/daos/transaction_dao.dart`
 - Create: `app/test/core/sync/edit_conflict_test.dart`
 
-- [ ] **Step 1: Tulis test konflik**
+- [x] **Step 1: Tulis test konflik**
 
 Test: dua perangkat mengedit transaksi yang sama; `updated_at` terbaru menang; soft delete dari perangkat A menghapus di perangkat B setelah pull.
 
-- [ ] **Step 2: Implementasi**
+- [x] **Step 2: Implementasi**
 
 Push edit memakai `upsert` dengan `id` dan `updated_at`; server trigger `set_updated_at` menimpa. Pull membandingkan `updated_at`. Jangan menghapus baris lokal yang masih `pending`.
 
-- [ ] **Step 3: Verifikasi**
+- [x] **Step 3: Verifikasi**
 
 ```bash
 cd app && flutter test test/core/sync/edit_conflict_test.dart
 ```
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add app/lib/core/sync app/lib/core/db app/test/core/sync
@@ -109,10 +109,10 @@ git commit -m "feat: sync transaction edits and soft deletes"
 
 ## DoD F4
 
-- [ ] Perubahan muncul di perangkat lain setelah sinkronisasi.
-- [ ] Transaksi terhapus tidak muncul di ringkasan.
-- [ ] Undo 5 detik dan undo semua berfungsi.
-- [ ] Validasi nominal ada di UI dan database.
+- [x] Perubahan muncul di perangkat lain setelah sinkronisasi.
+- [x] Transaksi terhapus tidak muncul di ringkasan.
+- [x] Undo 5 detik dan undo semua berfungsi.
+- [x] Validasi nominal ada di UI dan database.
 
 ---
 

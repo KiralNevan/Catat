@@ -6,6 +6,7 @@ export type ParseLlmInput = {
   now: string;
   categories: Array<{ id: string; name: string; kind: string }>;
   wallets: Array<{ id: string; name: string }>;
+  sessionId?: string;
 };
 
 export type LlmInvocation = {
@@ -56,14 +57,19 @@ export async function callParseLlmWithUsage(
   let lastError: unknown;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
+      const headers: Record<string, string> = {
+        "content-type": "application/json",
+        authorization: `Bearer ${apiKey}`,
+      };
+      if (input.sessionId) {
+        headers["x-opencode-session"] = `ses_${input.sessionId}`;
+      }
+
       const response = await fetch(
         `${baseUrl.replace(/\/$/, "")}/chat/completions`,
         {
           method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${apiKey}`,
-          },
+          headers,
           body: JSON.stringify(body),
           signal: AbortSignal.timeout(8000),
         },

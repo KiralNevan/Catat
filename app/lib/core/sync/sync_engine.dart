@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
 
 import '../db/app_database.dart';
 import 'connectivity_service.dart';
@@ -30,8 +32,19 @@ class SyncEngine {
   SyncStatus get lastStatus => _lastStatus;
 
   Future<void> sync() async {
-    await pushPending();
-    await pullChanges();
+    try {
+      await pushPending();
+      await pushEdits();
+      await pushMerchantRules();
+      await pushCategoryEdits();
+      await pushWalletEdits();
+      await pullChanges();
+      await pullReferenceData();
+      await pullMerchantRules();
+    } catch (error) {
+      if (kDebugMode) debugPrint('sync failed: $error');
+      _emit(SyncStatus.error);
+    }
   }
 
   Future<void> pushPending() async {
@@ -47,6 +60,7 @@ class SyncEngine {
           clientId: capture.clientId,
           text: capture.content,
           now: _clock(),
+          source: capture.source,
         );
         await db.transactionDao.replacePendingWithItems(
           capture.clientId,
@@ -55,15 +69,49 @@ class SyncEngine {
         await db.pendingCaptureDao.deleteCapture(capture.clientId);
       } catch (error) {
         failed = true;
-        await db.pendingCaptureDao.markAttempt(
+        if (kDebugMode) {
+          debugPrint('pushPending failed: $error');
+        }
+        final attempts = await db.pendingCaptureDao.markAttempt(
           capture.clientId,
           error.toString(),
           _clock(),
         );
+        if (attempts >= 5) {
+          await db.transactionDao.markStatusByClientId(
+            capture.clientId,
+            'failed',
+            _clock(),
+          );
+        }
       }
     }
 
     _emit(failed ? SyncStatus.error : SyncStatus.idle);
+  }
+
+  /// Kirim hasil edit dan soft delete lokal lewat PostgREST.
+  Future<void> pushEdits() async {
+    if (!await _isOnline()) return;
+
+    _emit(SyncStatus.syncing);
+    try {
+      final pendingCaptures = await db.pendingCaptureDao.all();
+      final pendingIds = pendingCaptures.map((row) => row.clientId).toSet();
+      final rows = (await db.transactionDao.pendingEdits())
+          .where((row) => !pendingIds.contains(row.clientId))
+          .toList();
+      if (rows.isNotEmpty) {
+        final pushed = await api.pushTransactionEdits(
+          rows.map(_toRemote).toList(),
+        );
+        await db.transactionDao.markSynced(pushed.toList());
+      }
+      _emit(SyncStatus.idle);
+    } catch (error) {
+      if (kDebugMode) debugPrint('pushEdits failed: $error');
+      _emit(SyncStatus.error);
+    }
   }
 
   Future<void> pullChanges() async {
@@ -71,28 +119,240 @@ class SyncEngine {
 
     _emit(SyncStatus.syncing);
     try {
-      final since = await db.syncMetaDao.lastPulledAt() ??
+      var since =
+          await db.syncMetaDao.lastPulledAt() ??
           DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
-      final rows = await api.pullTransactions(since);
-      if (rows.isNotEmpty) {
-        await db.transactionDao.upsertServerRows(
+
+      while (true) {
+        final rows = await api.pullTransactions(since);
+        if (rows.isEmpty) break;
+
+        await db.transactionDao.applyServerRows(
           rows.map(_toCompanion).toList(),
         );
+
         final latest = rows
             .map((row) => row.updatedAt)
             .reduce((a, b) => a.isAfter(b) ? a : b);
+        if (!latest.isAfter(since)) break;
         await db.syncMetaDao.setLastPulledAt(latest);
+        since = latest;
+
+        if (rows.length < 500) break;
       }
       _emit(SyncStatus.idle);
-    } catch (_) {
+    } catch (error) {
+      if (kDebugMode) debugPrint('pullChanges failed: $error');
+      _emit(SyncStatus.error);
+    }
+  }
+
+  Future<void> pullReferenceData() async {
+    if (!await _isOnline()) return;
+
+    try {
+      final data = await api.pullReferenceData();
+      if (data.categories.isNotEmpty) {
+        await db.categoryDao.applyServerRows(
+          data.categories
+              .map(
+                (item) => CategoriesCompanion.insert(
+                  id: item.id,
+                  userId: Value(item.userId),
+                  name: item.name,
+                  kind: Value(item.kind),
+                  sortOrder: Value(item.sortOrder),
+                  createdAt: item.createdAt,
+                  updatedAt: item.updatedAt,
+                  deletedAt: Value(item.deletedAt),
+                  syncStatus: const Value('synced'),
+                ),
+              )
+              .toList(),
+        );
+      }
+      if (data.wallets.isNotEmpty) {
+        await db.walletDao.applyServerRows(
+          data.wallets
+              .map(
+                (item) => WalletsCompanion.insert(
+                  id: item.id,
+                  userId: const Value(null),
+                  name: item.name,
+                  openingBalance: Value(item.openingBalance),
+                  isDefault: Value(item.isDefault),
+                  createdAt: item.createdAt,
+                  updatedAt: item.updatedAt,
+                  deletedAt: Value(item.deletedAt),
+                  syncStatus: const Value('synced'),
+                ),
+              )
+              .toList(),
+        );
+      }
+    } catch (error) {
+      if (kDebugMode) debugPrint('pullReferenceData failed: $error');
+      _emit(SyncStatus.error);
+    }
+  }
+
+  Future<void> pushMerchantRules() async {
+    if (!await _isOnline()) return;
+
+    _emit(SyncStatus.syncing);
+    try {
+      final rules = await db.merchantRuleDao.pending();
+      if (rules.isNotEmpty) {
+        await api.pushMerchantRules(
+          rules
+              .map(
+                (rule) => RemoteMerchantRule(
+                  pattern: rule.pattern,
+                  categoryId: rule.categoryId,
+                ),
+              )
+              .toList(),
+        );
+        await db.merchantRuleDao.markSynced(
+          rules.map((rule) => rule.pattern).toList(),
+        );
+      }
+      _emit(SyncStatus.idle);
+    } catch (error) {
+      if (kDebugMode) debugPrint('pushMerchantRules failed: $error');
+      _emit(SyncStatus.error);
+    }
+  }
+
+  Future<void> pullMerchantRules() async {
+    if (!await _isOnline()) return;
+
+    try {
+      final rules = await api.pullMerchantRules();
+      if (rules.isEmpty) return;
+      final now = _clock();
+      await db.merchantRuleDao.applyServerRules(
+        rules
+            .map(
+              (rule) => MerchantRulesCompanion.insert(
+                pattern: rule.pattern,
+                categoryId: rule.categoryId,
+                createdAt: now,
+                updatedAt: now,
+                syncStatus: const Value('synced'),
+              ),
+            )
+            .toList(),
+      );
+    } catch (error) {
+      if (kDebugMode) debugPrint('pullMerchantRules failed: $error');
+      _emit(SyncStatus.error);
+    }
+  }
+
+  Future<void> pushCategoryEdits() async {
+    if (!await _isOnline()) return;
+
+    _emit(SyncStatus.syncing);
+    try {
+      final rows = await db.categoryDao.pending();
+      if (rows.isNotEmpty) {
+        await api.pushCategoryEdits(
+          rows
+              .map(
+                (row) => RemoteCategoryEdit(
+                  id: row.id,
+                  name: row.name,
+                  deletedAt: row.deletedAt,
+                ),
+              )
+              .toList(),
+        );
+        await db.categoryDao.markSynced(rows.map((row) => row.id).toList());
+      }
+      _emit(SyncStatus.idle);
+    } catch (error) {
+      if (kDebugMode) debugPrint('pushCategoryEdits failed: $error');
+      _emit(SyncStatus.error);
+    }
+  }
+
+  Future<void> pushWalletEdits() async {
+    if (!await _isOnline()) return;
+
+    _emit(SyncStatus.syncing);
+    try {
+      final rows = await db.walletDao.pending();
+      if (rows.isNotEmpty) {
+        await api.pushWalletEdits(
+          rows
+              .map(
+                (row) => RemoteWalletEdit(
+                  id: row.id,
+                  name: row.name,
+                  openingBalance: row.openingBalance,
+                  isDefault: row.isDefault,
+                  deletedAt: row.deletedAt,
+                ),
+              )
+              .toList(),
+        );
+        await db.walletDao.markSynced(rows.map((row) => row.id).toList());
+      }
+      _emit(SyncStatus.idle);
+    } catch (error) {
+      if (kDebugMode) debugPrint('pushWalletEdits failed: $error');
       _emit(SyncStatus.error);
     }
   }
 
   Future<bool> _isOnline() async {
-    final online = await connectivity.isOnline();
-    if (!online) _emit(SyncStatus.offline);
-    return online;
+    try {
+      final online = await connectivity.isOnline();
+      if (!online) _emit(SyncStatus.offline);
+      return online;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  RemoteTransaction _toRemote(Transaction row) {
+    return RemoteTransaction(
+      id: row.id,
+      clientId: row.clientId,
+      itemIndex: row.itemIndex,
+      kind: row.kind,
+      amount: row.amount,
+      walletId: row.walletId,
+      categoryId: row.categoryId,
+      note: row.note,
+      rawText: row.rawText,
+      occurredAt: row.occurredAt,
+      status: row.status,
+      source: row.source,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      deletedAt: row.deletedAt,
+      categoryCandidates: _parseCandidates(row.categoryCandidates),
+    );
+  }
+
+  List<CategoryCandidate> _parseCandidates(String? raw) {
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const [];
+      return decoded
+          .whereType<Map>()
+          .map(
+            (item) =>
+                CategoryCandidate.fromMap(Map<String, dynamic>.from(item)),
+          )
+          .where((item) => item.id.isNotEmpty)
+          .toList();
+    } catch (_) {
+      return const [];
+    }
   }
 
   TransactionsCompanion _toCompanion(RemoteTransaction row) {
@@ -112,6 +372,13 @@ class SyncEngine {
       createdAt: Value(row.createdAt),
       updatedAt: Value(row.updatedAt),
       deletedAt: Value(row.deletedAt),
+      categoryCandidates: row.categoryCandidates.isEmpty
+          ? const Value.absent()
+          : Value(
+              jsonEncode(
+                row.categoryCandidates.map((item) => item.toMap()).toList(),
+              ),
+            ),
       syncStatus: const Value('synced'),
     );
   }
