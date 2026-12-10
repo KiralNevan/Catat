@@ -210,6 +210,42 @@ void main() {
     await tester.pump(const Duration(milliseconds: 10));
   });
 
+  testWidgets('dropdown kategori dan dompet memakai latar opaque', (
+    tester,
+  ) async {
+    await insertTx(id: 't1', note: 'makan siang');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          syncEngineProvider.overrideWithValue(sync),
+          analyticsProvider.overrideWithValue(analytics),
+          clockProvider.overrideWithValue(() => now),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(body: TransactionHistoryList()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('makan siang'));
+    await tester.pumpAndSettle();
+
+    final dropdowns = tester
+        .widgetList<DropdownButton<String>>(find.byType(DropdownButton<String>))
+        .toList();
+    expect(dropdowns, hasLength(2));
+    final scheme = Theme.of(
+      tester.element(find.text('Ubah transaksi')),
+    ).colorScheme;
+    expect(dropdowns[0].dropdownColor, scheme.surfaceContainerHigh);
+    expect(dropdowns[1].dropdownColor, scheme.surfaceContainerHigh);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 10));
+  });
+
   testWidgets('nominal 0 ditolak dan tidak mengubah data', (tester) async {
     await insertTx(id: 't1', note: 'makan siang');
     await tester.pumpWidget(

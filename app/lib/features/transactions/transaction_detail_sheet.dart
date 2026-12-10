@@ -289,6 +289,8 @@ class _TransactionDetailSheetState
               const SizedBox(height: AppSpacing.md),
               DropdownButtonFormField<String>(
                 initialValue: categoryValue,
+                dropdownColor: scheme.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(20),
                 decoration: const InputDecoration(labelText: 'Kategori'),
                 items: [
                   const DropdownMenuItem(
@@ -312,6 +314,8 @@ class _TransactionDetailSheetState
               const SizedBox(height: AppSpacing.md),
               DropdownButtonFormField<String>(
                 initialValue: walletValue,
+                dropdownColor: scheme.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(20),
                 decoration: const InputDecoration(labelText: 'Dompet'),
                 items: [
                   const DropdownMenuItem(
