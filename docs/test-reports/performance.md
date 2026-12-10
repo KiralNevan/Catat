@@ -66,9 +66,28 @@ Font Nunito tetap 529 KB (dipakai seluruh UI).
 | `flutter analyze` | No issues found |
 | `flutter test` | 191 tests passed |
 
+## Verifikasi di Perangkat (2026-12-10)
+
+HP Infinix X678B, build debug terbaru, mode gelap.
+
+- Simpan teks: kartu `aqua 4rb` dan total `Rp70.900` sudah terlihat pada
+  screenshot ~1,5 dtk setelah tap (termasuk overhead `screencap`). Status
+  server masih `Memproses…`; lokal sudah selesai lebih dulu. Sebelum
+  perbaikan, UI tertahan sampai `parse-transaction` selesai (~2,1 dtk).
+- Simpan suara: transkrip di sheet → tap **Simpan** → sheet tertutup dan
+  transaksi langsung masuk. Tidak perlu kembali ke layar Catat.
+- Ditemukan dan diperbaiki: deep link widget masuk lewat dua jalur sehingga
+  sheet suara bisa terbuka dua kali setelah simpan. Guard `_voiceSheetOpen`
+  + test regresi `trigger suara ganda hanya membuka satu sheet`.
+- Widget **BilangAja** ditambahkan dari widget picker, menampilkan total
+  `Rp70.900`, dan ikut ter-update setelah transaksi baru. Tap mic membuka
+  sheet suara.
+- `flutter analyze` bersih; **192 tests passed**.
+
 ## Sisa
 
 - Scroll 200 kartu di perangkat belum diukur (R4).
-- Perlu rebuild + cek HP setelah perangkat tersambung lagi.
 - Latensi LLM produksi perlu dipantau di Sentry/PostHog; UI tidak lagi
   menunggu, tetapi status `pending` tetap terlihat sampai server menjawab.
+- Klasifikasi LLM untuk `tempe 1000 gopay` masih memilih Transportasi;
+  perlu ditinjau di prompt/kategori, bukan perf.
