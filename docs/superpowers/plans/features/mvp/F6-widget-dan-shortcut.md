@@ -7,14 +7,14 @@
 **TODO:** [docs/todos/mvp.md](../../../../todos/mvp.md)
 **PRD:** [PRD-pencatat-keuangan-llm.md](../../../../../PRD-pencatat-keuangan-llm.md)
 
-**Status:** ⬜ Belum mulai
+**Status:** 🟪 Validasi (kode + test + build PASS; uji widget/deep link di HP pending)
 
 ---
 
 > **Urutan kerja:** FE dulu (task yang menyentuh `app/`, pakai mock/fake), lalu BE (migrasi/Edge Function di `supabase/`), lalu Validasi + DoD. Jangan mulai BE sebelum FE bisa dipakai dengan data mock.
 > **Gate:** jangan lanjut ke fitur berikutnya sebelum semua checkbox di TODO fitur dan checklist verifikasi selesai.
 
-**Depends on:** F1, F15 (kunci aplikasi).
+**Depends on:** F1, F15 (kunci aplikasi).`n`n> Catatan implementasi: `WidgetService` ada di `core/widgets` agar capture/delete bisa memanggilnya. Widget total disimpan dengan key `widget_total`, dan app lock selalu memaksa total kosong.
 
 **Estimasi:** 2.5 dev-days.
 
@@ -26,15 +26,15 @@
 - Modify: `app/android/app/src/main/AndroidManifest.xml`
 - Create: `app/test/features/widget_bridge/deep_link_test.dart`
 
-- [ ] **Step 1: Tulis test**
+- [x] **Step 1: Tulis test**
 
 Test: URI `catat://capture?mode=voice` membuka layar Catat dan langsung memulai mic; `catat://capture` membuka keyboard; URI tidak dikenal diabaikan.
 
-- [ ] **Step 2: Implementasi**
+- [x] **Step 2: Implementasi**
 
 Daftarkan scheme `catat` di AndroidManifest. `app_links` menangani cold start dan warm start. Router melakukan redirect setelah auth/onboarding selesai.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add app/lib/features/widget_bridge app/lib/core/router app/android/app/src/main/AndroidManifest.xml app/test/features/widget_bridge
@@ -51,15 +51,15 @@ git commit -m "feat: add capture deep links"
 - Modify: `app/lib/main.dart`
 - Create: `app/test/features/widget_bridge/widget_service_test.dart`
 
-- [ ] **Step 1: Implementasi widget**
+- [x] **Step 1: Implementasi widget**
 
 Widget berisi teks "Catat…" dan tombol mic. Tap teks membuka deep link capture; tap mic membuka `mode=voice`. Widget tidak menampilkan nominal default. Update widget saat total hari ini berubah hanya jika setting privasi mengizinkan.
 
-- [ ] **Step 2: Sinkronkan data widget**
+- [x] **Step 2: Sinkronkan data widget**
 
 `WidgetService.updateTodayTotal(int? total)` dipanggil setelah capture/delete; jika `total == null`, widget hanya menampilkan "Catat…". Simpan preferensi `widget_show_total` di secure storage.
 
-- [ ] **Step 3: Tulis test service**
+- [x] **Step 3: Tulis test service**
 
 Test: total null → tidak ada data sensitif; total 25000 + setting off → tidak ditampilkan; setting on → format Rp25.000.
 

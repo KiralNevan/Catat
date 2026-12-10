@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, F5 ✅, F8 ✅, F15 ✅, berikutnya F6
+**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, F5 ✅, F8 ✅, F15 ✅, F6 validasi perangkat
 
 ---
 
@@ -460,23 +460,24 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 9. F6 — Widget dan shortcut
 
-**Status:** ⬜ Belum mulai
+**Status:** 🟪 Validasi (kode + test otomatis + build APK PASS; uji widget/deep link di HP pending)
 **Depends on:** F1, F15
 **Plan:** [F6](../superpowers/plans/features/mvp/F6-widget-dan-shortcut.md)
+> Catatan implementasi: `WidgetService` diletakkan di `core/widgets` agar capture/delete bisa memperbarui widget tanpa melanggar aturan fitur. Widget native memakai `home_widget`, data total disimpan sebagai string `widget_total`.
 
 ### FE — Widget & deep link
 
-- [ ] F6F.1 Deep link `catat://capture` dan `?mode=voice`; cold/warm start.
-- [ ] F6F.2 Widget Android: layout, provider, tombol "Catat…" + mic.
-- [ ] F6F.3 Update widget total harian hanya jika setting privasi aktif.
-- [ ] F6F.4 Widget menghormati app lock (tidak menampilkan data).
-- [ ] F6F.5 Test deep link + privacy service.
+- [x] F6F.1 Deep link `catat://capture` dan `?mode=voice`; cold/warm start.
+- [x] F6F.2 Widget Android: layout, provider, tombol "Catat…" + mic.
+- [x] F6F.3 Update widget total harian hanya jika setting privasi aktif.
+- [x] F6F.4 Widget menghormati app lock (tidak menampilkan data).
+- [x] F6F.5 Test deep link + privacy service.
 
 ### BE — Tidak ada backend baru
 
-- [ ] F6B.1 Pastikan widget tidak memuat data sensitif default.
-- [ ] F6B.2 Pastikan tidak ada endpoint baru/token di widget.
-- [ ] F6B.3 Cek update widget tidak memanggil server.
+- [x] F6B.1 Pastikan widget tidak memuat data sensitif default.
+- [x] F6B.2 Pastikan tidak ada endpoint baru/token di widget.
+- [x] F6B.3 Cek update widget tidak memanggil server.
 
 ### Validasi — F6
 
@@ -490,6 +491,12 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - [ ] Semua FE, BE, Validasi tercentang.
 - [ ] Tidak ada kebocoran nominal di widget.
 - [ ] Status → `✅ Selesai`, baru mulai F7.
+
+**Bukti otomatis (2026-12-10):**
+- `flutter analyze` — No issues found.
+- `flutter test` — 160 tests passed (deep link + widget service).
+- Build APK dev dengan widget provider, layout, shortcut XML, dan receiver — sukses.
+- Detail: `docs/test-reports/f6.md`.
 
 ---
 
