@@ -1,5 +1,6 @@
 import type { LlmParseResult } from "./schema.ts";
 import { type ParsedAmount, stripAmounts } from "./parser.ts";
+import { stripWalletMentions } from "./wallet_matcher.ts";
 
 export type TransactionSource = "text" | "voice";
 
@@ -102,7 +103,10 @@ export function buildItems(input: BuildInput): BuildResult {
     const rawNote = llmItem?.note?.trim() ||
       input.segments[index] ||
       input.text;
-    const cleanedNote = stripAmounts(rawNote);
+    const cleanedNote = stripWalletMentions(
+      stripAmounts(rawNote),
+      input.wallets,
+    );
     const note = (cleanedNote || rawNote).slice(0, 120);
     const occurredAt = validOccurredAt(llmItem?.occurred_at, input.now);
     const lowConfidence = (llmItem?.confidence ?? 0) < 0.7;

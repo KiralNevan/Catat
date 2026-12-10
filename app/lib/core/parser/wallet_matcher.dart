@@ -42,3 +42,30 @@ String? matchWallet(String text, List<Wallet> wallets) {
 
   return null;
 }
+
+/// Membersihkan penyebutan dompet dari judul transaksi, mis.
+/// "bakso malang bca" menjadi "bakso malang".
+String stripWalletMentions(String text, List<Wallet> wallets) {
+  final patterns = <String>{
+    ..._walletAliases.keys,
+    for (final wallet in wallets)
+      if (wallet.deletedAt == null && wallet.name.trim().length > 1)
+        wallet.name.trim(),
+  }.toList()..sort((a, b) => b.length.compareTo(a.length));
+
+  const connector = r'(?:(?:pakai|pake|by|via|dari|di|ke|lewat)\s+)?';
+  var cleaned = text;
+  for (final pattern in patterns) {
+    cleaned = cleaned.replaceAll(
+      RegExp(
+        '(?<![\\w])$connector${RegExp.escape(pattern)}(?![\\w])',
+        caseSensitive: false,
+      ),
+      ' ',
+    );
+  }
+  return cleaned
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .replaceAll(RegExp(r'^[\s,.;:+\-&]+|[\s,.;:+\-&]+$'), '')
+      .trim();
+}

@@ -103,6 +103,21 @@ void main() {
     expect(rows.single.note, 'kopi');
   });
 
+  test('submit membersihkan nominal dan dompet dari catatan', () async {
+    connectivity.online = false;
+    final container = makeContainer();
+    addTearDown(container.dispose);
+
+    final ok = await container
+        .read(captureControllerProvider.notifier)
+        .submit('bakso malang 15000 bca');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(ok, isTrue);
+    final rows = await db.transactionDao.recent();
+    expect(rows.single.note, 'bakso malang');
+  });
+
   test('source voice diteruskan ke edge dan baris lokal', () async {
     edge.parseResult = ParseResult(
       items: [

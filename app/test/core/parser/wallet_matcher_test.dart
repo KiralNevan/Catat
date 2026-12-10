@@ -50,4 +50,16 @@ void main() {
       isNull,
     );
   });
+
+  test('membersihkan nama dompet dan alias dari judul', () {
+    expect(stripWalletMentions('bakso malang bca', wallets), 'bakso malang');
+    expect(stripWalletMentions('tempe gopay', wallets), 'tempe');
+    expect(stripWalletMentions('kopi tunai', wallets), 'kopi');
+    expect(
+      stripWalletMentions('tisu pakai blue by BCA', wallets),
+      'tisu pakai blue',
+    );
+    expect(stripWalletMentions('bayar pakai gopay', wallets), 'bayar');
+    expect(stripWalletMentions('makan siang', wallets), 'makan siang');
+  });
 }

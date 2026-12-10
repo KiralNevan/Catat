@@ -88,7 +88,7 @@ class CaptureController extends Notifier<CaptureViewState> {
         final segment = segments.length == amounts.length
             ? segments[index]
             : text;
-        final cleaned = noteFromText(segment);
+        final cleaned = stripWalletMentions(noteFromText(segment), wallets);
         final noteSource = cleaned.isEmpty ? segment : cleaned;
         final note = noteSource.length > 120
             ? noteSource.substring(0, 120)
