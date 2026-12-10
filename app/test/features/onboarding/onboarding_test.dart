@@ -40,10 +40,16 @@ void main() {
     expect(find.text('Bilang aja, nanti aku catat.'), findsOneWidget);
     expect(analytics.events.containsKey('onboarding_started'), isTrue);
 
-    await tester.drag(find.byType(PageView), const Offset(-400, 0));
+    await tester.fling(
+      find.byType(PageView),
+      const Offset(-600, 0),
+      1200,
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Coba dulu, santai aja.'), findsOneWidget);
+    await tester.ensureVisible(find.text('makan siang 25rb'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('makan siang 25rb'));
     await tester.pump();
 
