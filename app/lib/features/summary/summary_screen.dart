@@ -25,7 +25,19 @@ class SummaryScreen extends ConsumerWidget {
     final timezone = ref.watch(summaryTimezoneProvider);
     final payday = ref.watch(summaryPaydayProvider);
     final summary = ref.watch(summaryProvider);
+    final cached = ref.watch(summaryCacheProvider);
     final account = ref.watch(bootstrapProvider).value;
+    ref.listen(summaryProvider, (previous, next) {
+      final data = next.value;
+      if (data == null) return;
+      final existing = ref.read(summaryCacheProvider);
+      if (existing != null &&
+          existing.month == month &&
+          identical(existing.summary, data)) {
+        return;
+      }
+      ref.read(summaryCacheProvider.notifier).set(month, data);
+    });
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -51,10 +63,12 @@ class SummaryScreen extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           summary.when(
-            loading: () => const SizedBox(
-              height: 280,
-              child: Center(child: CircularProgressIndicator()),
-            ),
+            loading: () => cached != null && cached.month == month
+                ? _SummaryContent(summary: cached.summary)
+                : const SizedBox(
+                    height: 280,
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
             error: (error, stack) => ErrorBanner(
               message: 'Gagal memuat ringkasan.',
               onRetry: () => ref.invalidate(summaryProvider),

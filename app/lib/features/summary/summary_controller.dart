@@ -42,6 +42,28 @@ final summaryMonthProvider = NotifierProvider<SummaryMonthController, DateTime>(
   SummaryMonthController.new,
 );
 
+class SummaryCacheEntry {
+  const SummaryCacheEntry({required this.month, required this.summary});
+
+  final DateTime month;
+  final MonthlySummary summary;
+}
+
+/// Ringkasan terakhir yang berhasil dimuat. Dipakai agar pindah tab langsung
+/// menampilkan angka lama sambil data baru dimuat di belakang.
+class SummaryCache extends Notifier<SummaryCacheEntry?> {
+  @override
+  SummaryCacheEntry? build() => null;
+
+  void set(DateTime month, MonthlySummary summary) {
+    state = SummaryCacheEntry(month: month, summary: summary);
+  }
+}
+
+final summaryCacheProvider = NotifierProvider<SummaryCache, SummaryCacheEntry?>(
+  SummaryCache.new,
+);
+
 final summaryProvider = FutureProvider.autoDispose<MonthlySummary>((ref) {
   final database = ref.watch(databaseProvider);
   final month = ref.watch(summaryMonthProvider);
