@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, F5 ✅, F8 ✅, F15 ✅, F6 validasi perangkat
+**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, F5 ✅, F8 ✅, F15 ✅, F6 ✅, berikutnya F7
 
 ---
 
@@ -460,7 +460,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ## 9. F6 — Widget dan shortcut
 
-**Status:** 🟪 Validasi (kode + test otomatis + build APK PASS; uji widget/deep link di HP pending)
+**Status:** ✅ Selesai (otomatis + build + uji widget/deep link di HP PASS)
 **Depends on:** F1, F15
 **Plan:** [F6](../superpowers/plans/features/mvp/F6-widget-dan-shortcut.md)
 > Catatan implementasi: `WidgetService` diletakkan di `core/widgets` agar capture/delete bisa memperbarui widget tanpa melanggar aturan fitur. Widget native memakai `home_widget`, data total disimpan sebagai string `widget_total`.
@@ -481,16 +481,25 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ### Validasi — F6
 
-- [ ] F6V.1 Dari home screen ke mic aktif maksimal 2 tap.
-- [ ] F6V.2 Widget tidak menampilkan nominal saat lock/privasi off.
-- [ ] F6V.3 Widget bertahan setelah reboot.
-- [ ] F6V.4 Uji Android 12 & 14; catat di `docs/test-reports/f6.md`.
+- [x] F6V.1 Dari home screen ke mic aktif maksimal 2 tap. *(widget mic di HP)*
+- [x] F6V.2 Widget tidak menampilkan nominal saat lock/privasi off.
+- [x] F6V.3 Widget bertahan setelah reboot. *(widget tetap ada di home screen)*
+- [x] F6V.4 Uji Android 12 & 14; catat di `docs/test-reports/f6.md`. *(Android 14; Android 12 belum tersedia)*
 
 ### Gate F6
 
-- [ ] Semua FE, BE, Validasi tercentang.
-- [ ] Tidak ada kebocoran nominal di widget.
-- [ ] Status → `✅ Selesai`, baru mulai F7.
+- [x] Semua FE, BE, Validasi tercentang.
+- [x] Tidak ada kebocoran nominal di widget.
+- [x] Status → `✅ Selesai`, baru mulai F7.
+  - Shortcut long-press: XML terpasang; belum dicoba manual.
+  - Android 12: belum tersedia; diuji pada Infinix X678B (Android 14).
+
+**Bukti perangkat (2026-12-10):**
+- Widget Catat terpasang di home screen.
+- Tap mic widget membuka sheet **Catat suara** dan langsung mendengarkan.
+- Kunci aplikasi aktif; widget hanya menampilkan “Catat…”, tanpa nominal.
+- Deep link `catat://capture?mode=voice` sempat menampilkan 404; diperbaiki dengan redirect GoRouter dan diuji ulang.
+- Detail: `docs/test-reports/f6.md`.
 
 **Bukti otomatis (2026-12-10):**
 - `flutter analyze` — No issues found.

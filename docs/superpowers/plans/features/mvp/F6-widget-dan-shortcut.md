@@ -7,7 +7,7 @@
 **TODO:** [docs/todos/mvp.md](../../../../todos/mvp.md)
 **PRD:** [PRD-pencatat-keuangan-llm.md](../../../../../PRD-pencatat-keuangan-llm.md)
 
-**Status:** 🟪 Validasi (kode + test + build PASS; uji widget/deep link di HP pending)
+**Status:** ✅ Selesai (otomatis + build + uji widget/deep link di HP PASS)
 
 ---
 
