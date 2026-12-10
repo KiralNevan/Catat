@@ -42,9 +42,11 @@ const _stopwords = <String>{
 /// Mengambil satu kandidat merchant dari teks transaksi. Kembalikan null bila
 /// teks hanya berisi nominal atau kata umum.
 String? suggestMerchantPattern(String? rawText, String? note) {
-  final source = (rawText?.trim().isNotEmpty ?? false)
-      ? rawText!.trim()
-      : (note?.trim() ?? '');
+  // Note adalah teks yang dilihat/diedit pengguna. rawText bisa berasal dari
+  // capture lama, jadi jangan dipakai kalau note sudah tersedia.
+  final source = (note?.trim().isNotEmpty ?? false)
+      ? note!.trim()
+      : (rawText?.trim() ?? '');
   if (source.isEmpty) return null;
 
   final candidates = <String>[];

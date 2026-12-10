@@ -10,6 +10,10 @@ void main() {
     expect(suggestMerchantPattern('Indomaret!!', null), 'indomaret');
     expect(suggestMerchantPattern('go-pay 20rb', null), 'go pay');
     expect(suggestMerchantPattern(null, 'shampo'), 'shampo');
+    expect(
+      suggestMerchantPattern('coca cola 6rb', 'Indomie'),
+      'indomie',
+    );
   });
 
   test('tidak menawarkan pattern untuk kalimat umum atau nominal saja', () {
