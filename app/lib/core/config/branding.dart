@@ -12,7 +12,12 @@ class Branding {
 
   static const slug = 'bilangaja';
   static const tagline = 'Bilang aja, nanti dicatat.';
+
+  /// Usulan judul pemasaran (33 karakter).
   static const storeTitle = 'BilangAja: Catat Duit Lewat Suara';
+
+  /// Varian yang aman untuk batas 30 karakter Play Store.
+  static const storeTitlePlay = 'BilangAja: Catat Duit Suara';
   static const privacyUrl =
       'https://kiralnevan.github.io/Catat/privacy-policy.html';
 }

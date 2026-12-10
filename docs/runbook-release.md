@@ -72,10 +72,11 @@ flutter build appbundle --release --flavor prod \
 
 ## 4. Play Console
 
-- Listing: judul **BilangAja: Catat Duit Lewat Suara**, nama aplikasi
-  **BilangAja**, deskripsi, screenshot, feature graphic, ikon 512×512
+- Listing: judul Play Store **BilangAja: Catat Duit Suara** (27 karakter;
+  judul usulan 33 karakter melebihi batas 30), nama aplikasi **BilangAja**,
+  deskripsi, screenshot, feature graphic, ikon 512×512
   (`docs/branding/icon-1024.png`). Domain utama bilangaja.com, cadangan
-  bilangaja.id.
+  bilangaja.id. Detail: `docs/branding/store-listing.md`.
 - Privacy policy: https://kiralnevan.github.io/Catat/privacy-policy.html
 - Data safety:
   - Data keuangan (nominal, catatan) dikumpulkan, terenkripsi saat transit,
