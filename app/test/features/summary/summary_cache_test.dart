@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:catat/core/auth/auth_providers.dart';
+import 'package:catat/core/auth/bootstrap_controller.dart';
 import 'package:catat/core/db/app_database.dart';
 import 'package:catat/core/sync/sync_providers.dart';
 import 'package:catat/features/summary/summary_controller.dart';
@@ -10,6 +12,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+
+import '../../helpers/fakes.dart';
 
 void main() {
   setUpAll(() async {
@@ -45,12 +49,16 @@ void main() {
       overrides: [
         databaseProvider.overrideWithValue(db),
         clockProvider.overrideWithValue(() => now),
+        authServiceProvider.overrideWithValue(FakeAuthService()),
+        profileRepositoryProvider.overrideWithValue(TestProfileRepository()),
+        secureStoreProvider.overrideWithValue(InMemorySecureStore()),
         summaryTimezoneProvider.overrideWithValue('Asia/Jakarta'),
         summaryPaydayProvider.overrideWithValue(null),
         summaryProvider.overrideWith((ref) => pending.future),
       ],
     );
     addTearDown(container.dispose);
+    await container.read(bootstrapProvider.future);
     final month = container.read(summaryMonthProvider);
     container.read(summaryCacheProvider.notifier).set(month, cached);
 

@@ -53,7 +53,11 @@ class SummaryCacheEntry {
 /// menampilkan angka lama sambil data baru dimuat di belakang.
 class SummaryCache extends Notifier<SummaryCacheEntry?> {
   @override
-  SummaryCacheEntry? build() => null;
+  SummaryCacheEntry? build() {
+    // Jangan pernah menampilkan ringkasan akun lama setelah ganti akun.
+    ref.watch(bootstrapProvider.select((value) => value.value?.session.userId));
+    return null;
+  }
 
   void set(DateTime month, MonthlySummary summary) {
     state = SummaryCacheEntry(month: month, summary: summary);
