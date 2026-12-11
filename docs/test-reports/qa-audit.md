@@ -30,6 +30,8 @@ Bug yang ditemukan dan diperbaiki:
   pemasukan dan pemilihan kategori `Lain-lain` yang sadar jenis.
 - Note masih membawa nominal/dompet (`bakso malang 15000 bca`). Nominal,
   nama dompet, dan kata sambung menggantung sekarang dibersihkan.
+- Cache Ringkasan bisa menampilkan data akun lama setelah ganti akun.
+  Cache sekarang di-reset saat `session.userId` berubah.
 
 ## Backend
 
