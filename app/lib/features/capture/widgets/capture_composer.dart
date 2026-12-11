@@ -29,6 +29,7 @@ class CaptureComposer extends StatelessWidget {
 
     return GlassCard(
       radius: 24,
+      blur: false,
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         mainAxisSize: MainAxisSize.min,

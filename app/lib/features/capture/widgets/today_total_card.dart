@@ -24,6 +24,7 @@ class TodayTotalCard extends ConsumerWidget {
     final count = active.length;
 
     return GlassCard(
+      blur: false,
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.lg,

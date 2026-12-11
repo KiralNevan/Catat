@@ -62,35 +62,46 @@ class TransactionHistoryList extends ConsumerWidget {
         }
 
         final now = DateTime.now();
+        final items = <_HistoryItem>[];
+        for (final group in groups) {
+          if (!(hideTodayHeader && _isToday(group.day, now))) {
+            items.add(_HistoryItem.header(group));
+          }
+          for (final row in group.items) {
+            items.add(_HistoryItem.row(row));
+          }
+        }
+
         return RefreshIndicator(
           onRefresh: () => ref.read(syncEngineProvider).sync(),
-          child: ListView(
+          child: ListView.builder(
             controller: scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(AppSpacing.lg),
-            children: [
-              for (final group in groups) ...[
-                if (!(hideTodayHeader && _isToday(group.day, now)))
-                  _DayHeader(group: group, now: now),
-                if (!(hideTodayHeader && _isToday(group.day, now)))
-                  const SizedBox(height: AppSpacing.md),
-                for (final row in group.items) ...[
-                  _DismissibleRow(
-                    row: row,
-                    onCandidateSelected: (categoryId) => unawaited(
-                      _applyCandidate(
-                        context,
-                        ref,
-                        row.transaction,
-                        categoryId,
-                      ),
-                    ),
+            itemCount: items.length,
+            itemBuilder: (context, index) {
+              final item = items[index];
+              final group = item.group;
+              if (group != null) {
+                return Padding(
+                  padding: EdgeInsets.only(
+                    top: index == 0 ? 0 : AppSpacing.md,
+                    bottom: AppSpacing.md,
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                ],
-                const SizedBox(height: AppSpacing.md),
-              ],
-            ],
+                  child: _DayHeader(group: group, now: now),
+                );
+              }
+              final row = item.row!;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: _DismissibleRow(
+                  row: row,
+                  onCandidateSelected: (categoryId) => unawaited(
+                    _applyCandidate(context, ref, row.transaction, categoryId),
+                  ),
+                ),
+              );
+            },
           ),
         );
       },
@@ -120,6 +131,14 @@ class TransactionHistoryList extends ConsumerWidget {
       now: now,
     );
   }
+}
+
+class _HistoryItem {
+  const _HistoryItem.header(this.group) : row = null;
+  const _HistoryItem.row(this.row) : group = null;
+
+  final TransactionDayGroup? group;
+  final TransactionWithRefs? row;
 }
 
 bool _isToday(DateTime day, DateTime now) {

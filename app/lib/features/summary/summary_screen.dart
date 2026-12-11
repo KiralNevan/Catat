@@ -272,6 +272,7 @@ class _TotalsCard extends StatelessWidget {
     final dark = theme.brightness == Brightness.dark;
     final positive = summary.balance >= 0;
     return GlassCard(
+      blur: false,
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.lg,
