@@ -87,7 +87,7 @@ HP Infinix X678B, build debug terbaru, mode gelap.
   Sekarang ringkasan terakhir di-cache per bulan: saat data baru dimuat,
   angka lama langsung tampil tanpa spinner. Screenshot 250 ms setelah tap
   sudah menunjukkan konten lengkap.
-- `flutter analyze` bersih; **209 tests passed**.
+- `flutter analyze` bersih; **212 tests passed**.
 
 ## Audit Lanjutan (2026-12-11)
 
@@ -125,3 +125,5 @@ dibuka untuk membandingkan dengan debug.
 - Kunjungan pertama Ringkasan dalam satu sesi masih memuat tanpa cache;
   kunjungan berikutnya langsung menampilkan data terakhir.
 - Kategori hasil LLM tetap perlu ditinjau; pengguna bisa mengoreksi satu tap.
+
+

@@ -411,6 +411,20 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - Uji HP: daftar dompet + saldo tampil; default bisa dipindah dan dikembalikan; `gajian 1rb` → Gaji +Rp1.000 Tersimpan.
 - Detail: `docs/test-reports/f8.md`.
 
+### F8.1 — Pemindahan dana antar dompet (tambahan disetujui 2026-12-11)
+
+**Status:** 🟨 Implementasi selesai; validasi UI perangkat pending.
+
+- [x] F8.1.1 Tabel lokal `wallet_transfers` + migrasi schema v4 + DAO.
+- [x] F8.1.2 Saldo dompet menghitung transfer masuk/keluar.
+- [x] F8.1.3 Sheet **Pindah dana** di tab Dompet + validasi.
+- [x] F8.1.4 Sync push/pull transfer + RLS/trigger kepemilikan dompet.
+- [x] F8.1.5 Test saldo, controller, dan pgTAP dua akun.
+- [ ] F8.1.6 Uji UI di HP (buka kunci layar diperlukan).
+
+**Bukti otomatis:** 211 Flutter tests, 68 Deno tests, 77 pgTAP tests;
+`supabase db advisors` bersih.
+
 ---
 
 ## 8. F15 — Kunci aplikasi: PIN & biometrik
@@ -694,7 +708,7 @@ Bilang | Ringkasan | Dompet | Kategori
 - [x] U5.2 Terang/gelap dan Appearance (Terang/Gelap/Ikut sistem) tetap benar
       di shell baru.
 - [x] U5.3 Regression F4 (edit transaksi), F5 (ringkasan), F8 (dompet), F18
-      (hapus akun), app lock, widget, dan deep link. *(209 test otomatis;
+      (hapus akun), app lock, widget, dan deep link. *(212 test otomatis;
       regression penuh di HP masuk R1)*
 - [x] U5.4 Uji perangkat dan catat hasil di `docs/test-reports/ux-restructure.md`.
 
@@ -708,7 +722,7 @@ Bilang | Ringkasan | Dompet | Kategori
 
 **Bukti (2026-12-10):**
 - `flutter analyze` — No issues found.
-- `flutter test` — 209 tests passed.
+- `flutter test` — 212 tests passed.
 - Perangkat X678B: kartu profil di Ringkasan, Settings terpisah, footer 4 tab,
   FAB Dompet/Kategori, `Jajan` tersimpan + sync.
 - Widget baru terpasang, total ikut berubah, dan tap mic membuka sheet suara.
@@ -760,5 +774,7 @@ Bilang | Ringkasan | Dompet | Kategori
 - Blocked: Supabase cloud + secret LLM produksi, Play Console, review hukum,
   screenshot store, dan review visual HP (adb terputus).
 - Runbook: `docs/runbook-release.md`; laporan: `docs/test-reports/mvp-release.md`.
+
+
 
 

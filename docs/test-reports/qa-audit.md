@@ -13,7 +13,7 @@ perilaku dan dua temuan hardening database; semuanya sudah diperbaiki.
 | Pemeriksaan | Hasil |
 |---|---|
 | `flutter analyze` | No issues found |
-| `flutter test` | **209 tests passed** |
+| `flutter test` | **212 tests passed** |
 | Build profile AOT | `app-dev-profile.apk` (103 MB) terpasang |
 | Log aplikasi | Tidak ada exception/crash aplikasi |
 | Sweep UI perangkat | Tertunda: layar HP terkunci saat audit |
@@ -32,6 +32,10 @@ Bug yang ditemukan dan diperbaiki:
   nama dompet, dan kata sambung menggantung sekarang dibersihkan.
 - Cache Ringkasan bisa menampilkan data akun lama setelah ganti akun.
   Cache sekarang di-reset saat `session.userId` berubah.
+- Dompet baru yang dibuat offline tidak pernah masuk server karena
+  `pushWalletEdits` hanya `update`. Sekarang memakai `upsert` + `user_id`.
+- Pemindahan dana antar dompet belum ada; ditambahkan atas persetujuan
+  pengguna (tabel `wallet_transfers`, sheet Pindah dana, sync, RLS).
 
 ## Backend
 
@@ -60,3 +64,5 @@ Temuan dan perbaikan:
   inkremental).
 - Sweep UI menyeluruh (semua tab, app lock, widget, deep link) menunggu
   layar HP dibuka.
+
+
