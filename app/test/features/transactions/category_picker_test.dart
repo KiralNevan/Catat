@@ -97,7 +97,9 @@ void main() {
     await tester.tap(find.text('belanja di indomaret'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+    await tester.tap(
+      find.byKey(const ValueKey('transaction-category-expense')),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Belanja').last);
     await tester.pumpAndSettle();

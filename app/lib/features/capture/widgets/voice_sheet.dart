@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/spacing.dart';
+import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../speech_service.dart';
 
@@ -11,7 +12,8 @@ Future<String?> showVoiceSheet(BuildContext context) {
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
-    builder: (context) => const VoiceSheet(),
+    useRootNavigator: true,
+    builder: (context) => const GlassSheet(child: VoiceSheet()),
   );
 }
 
@@ -84,7 +86,7 @@ class _VoiceSheetState extends ConsumerState<VoiceSheet>
           setState(() {
             _listening = false;
             _hasError = true;
-            _error = message.isEmpty ? 'Suara tidak dikenali. Coba lagi.' : message;
+            _error = _friendlySpeechError(message);
           });
         },
       );
@@ -116,6 +118,21 @@ class _VoiceSheetState extends ConsumerState<VoiceSheet>
     }
   }
 
+  String _friendlySpeechError(String message) {
+    final code = message.toLowerCase();
+    if (code.contains('timeout')) return 'Nggak kedengeran. Coba lagi, ya.';
+    if (code.contains('no_match') ||
+        code.contains('not_recognized') ||
+        code.contains('no match')) {
+      return 'Belum kedengeran. Coba bicara lebih dekat.';
+    }
+    if (code.contains('network')) return 'Sinyalnya lagi ngadat. Coba lagi.';
+    if (code.contains('permission')) {
+      return 'Izin mikrofon belum aktif. Aktifkan di pengaturan HP.';
+    }
+    return 'Suara belum kebaca. Coba lagi, ya.';
+  }
+
   Future<void> _useText() async {
     final text = _text.text.trim();
     if (text.isEmpty) {
@@ -140,9 +157,7 @@ class _VoiceSheetState extends ConsumerState<VoiceSheet>
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
-      ),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.xl),
@@ -153,7 +168,7 @@ class _VoiceSheetState extends ConsumerState<VoiceSheet>
                 children: [
                   Expanded(
                     child: Text(
-                      'Catat suara',
+                      'Bilang pakai suara',
                       style: theme.textTheme.headlineMedium,
                     ),
                   ),
@@ -178,7 +193,9 @@ class _VoiceSheetState extends ConsumerState<VoiceSheet>
                     boxShadow: _listening
                         ? [
                             BoxShadow(
-                              color: scheme.primary.withValues(alpha: 0.2 + _level * 0.4),
+                              color: scheme.primary.withValues(
+                                alpha: 0.2 + _level * 0.4,
+                              ),
                               blurRadius: 24,
                               spreadRadius: 4 + _level * 12,
                             ),
@@ -199,8 +216,8 @@ class _VoiceSheetState extends ConsumerState<VoiceSheet>
                 _hasError
                     ? 'Butuh bantuan?'
                     : _listening
-                        ? 'Mendengarkan…'
-                        : 'Selesai',
+                    ? 'Mendengarkan…'
+                    : 'Selesai',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleMedium,
               ),
@@ -228,14 +245,12 @@ class _VoiceSheetState extends ConsumerState<VoiceSheet>
               PrimaryButton(
                 label: _hasError && _text.text.trim().isEmpty
                     ? 'Coba lagi'
-                    : 'Gunakan teks',
-                onPressed:
-                    _hasError && _text.text.trim().isEmpty ? _start : _useText,
+                    : 'Simpan',
+                onPressed: _hasError && _text.text.trim().isEmpty
+                    ? _start
+                    : _useText,
               ),
-              TextButton(
-                onPressed: _cancel,
-                child: const Text('Batal'),
-              ),
+              TextButton(onPressed: _cancel, child: const Text('Batal')),
             ],
           ),
         ),

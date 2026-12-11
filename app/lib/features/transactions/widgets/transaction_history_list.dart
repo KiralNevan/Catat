@@ -10,9 +10,11 @@ import '../../../core/models/finance.dart';
 import '../../../core/sync/sync_models.dart';
 import '../../../core/sync/sync_providers.dart';
 import '../../../core/theme/spacing.dart';
+import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/transaction_card.dart';
+import '../category_learning.dart';
 import '../transaction_detail_sheet.dart';
 import '../transaction_list_controller.dart';
 import '../transaction_providers.dart';
@@ -23,12 +25,17 @@ class TransactionHistoryList extends ConsumerWidget {
     super.key,
     this.scrollController,
     this.emptyTitle = 'Belum ada transaksi',
-    this.emptyMessage = 'Transaksi yang kamu catat akan muncul di sini.',
+    this.emptyMessage = 'Transaksi yang kamu bilang akan muncul di sini.',
+    this.hideTodayHeader = false,
   });
 
   final ScrollController? scrollController;
   final String emptyTitle;
   final String emptyMessage;
+
+  /// Kartu total di layar Catat sudah menampilkan ringkasan hari ini;
+  /// header hari ini tidak perlu diulang.
+  final bool hideTodayHeader;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,34 +55,94 @@ class TransactionHistoryList extends ConsumerWidget {
         if (groups.isEmpty) {
           return EmptyState(
             icon: Icons.edit_note,
+            mascot: AjaPose.sleepy,
             title: emptyTitle,
             message: emptyMessage,
           );
         }
 
         final now = DateTime.now();
+        final items = <_HistoryItem>[];
+        for (final group in groups) {
+          if (!(hideTodayHeader && _isToday(group.day, now))) {
+            items.add(_HistoryItem.header(group));
+          }
+          for (final row in group.items) {
+            items.add(_HistoryItem.row(row));
+          }
+        }
+
         return RefreshIndicator(
           onRefresh: () => ref.read(syncEngineProvider).sync(),
-          child: ListView(
+          child: ListView.builder(
             controller: scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(AppSpacing.lg),
-            children: [
-              for (final group in groups) ...[
-                _DayHeader(group: group, now: now),
-                const SizedBox(height: AppSpacing.md),
-                for (final row in group.items) ...[
-                  _DismissibleRow(row: row),
-                  const SizedBox(height: AppSpacing.sm),
-                ],
-                const SizedBox(height: AppSpacing.md),
-              ],
-            ],
+            itemCount: items.length,
+            itemBuilder: (context, index) {
+              final item = items[index];
+              final group = item.group;
+              if (group != null) {
+                return Padding(
+                  padding: EdgeInsets.only(
+                    top: index == 0 ? 0 : AppSpacing.md,
+                    bottom: AppSpacing.md,
+                  ),
+                  child: _DayHeader(group: group, now: now),
+                );
+              }
+              final row = item.row!;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: _DismissibleRow(
+                  row: row,
+                  onCandidateSelected: (categoryId) => unawaited(
+                    _applyCandidate(context, ref, row.transaction, categoryId),
+                  ),
+                ),
+              );
+            },
           ),
         );
       },
     );
   }
+
+  Future<void> _applyCandidate(
+    BuildContext context,
+    WidgetRef ref,
+    Transaction transaction,
+    String categoryId,
+  ) async {
+    final now = ref.read(clockProvider)();
+    await ref
+        .read(databaseProvider)
+        .transactionDao
+        .updateCategory(transaction.id, categoryId, now);
+    await ref.read(analyticsProvider).capture('category_changed');
+    unawaited(ref.read(syncEngineProvider).pushEdits());
+    if (!context.mounted) return;
+    await maybeLearnCategoryRule(
+      context: context,
+      ref: ref,
+      rawText: transaction.rawText,
+      note: transaction.note,
+      categoryId: categoryId,
+      now: now,
+    );
+  }
+}
+
+class _HistoryItem {
+  const _HistoryItem.header(this.group) : row = null;
+  const _HistoryItem.row(this.row) : group = null;
+
+  final TransactionDayGroup? group;
+  final TransactionWithRefs? row;
+}
+
+bool _isToday(DateTime day, DateTime now) {
+  return day.year == now.year && day.month == now.month && day.day == now.day;
 }
 
 class _DayHeader extends StatelessWidget {
@@ -102,9 +169,10 @@ class _DayHeader extends StatelessWidget {
 }
 
 class _DismissibleRow extends ConsumerWidget {
-  const _DismissibleRow({required this.row});
+  const _DismissibleRow({required this.row, required this.onCandidateSelected});
 
   final TransactionWithRefs row;
+  final ValueChanged<String> onCandidateSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -137,27 +205,9 @@ class _DismissibleRow extends ConsumerWidget {
         categoryCandidates: decodeCategoryCandidates(
           transaction.categoryCandidates,
         ),
-        onCandidateSelected: (categoryId) {
-          unawaited(_applyCandidate(context, ref, transaction, categoryId));
-        },
+        onCandidateSelected: onCandidateSelected,
         onTap: () => showTransactionDetailSheet(context, transaction),
       ),
     );
-  }
-
-  Future<void> _applyCandidate(
-    BuildContext context,
-    WidgetRef ref,
-    Transaction transaction,
-    String categoryId,
-  ) async {
-    final container = ProviderScope.containerOf(context, listen: false);
-    final now = container.read(clockProvider)();
-    await container
-        .read(databaseProvider)
-        .transactionDao
-        .updateCategory(transaction.id, categoryId, now);
-    await container.read(analyticsProvider).capture('category_changed');
-    unawaited(container.read(syncEngineProvider).pushEdits());
   }
 }

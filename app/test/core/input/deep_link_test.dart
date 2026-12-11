@@ -5,23 +5,23 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('URI capture memetakan mode voice dan keyboard', () {
     expect(
-      parseCaptureUri(Uri.parse('catat://capture?mode=voice')),
+      parseCaptureUri(Uri.parse('bilangaja://capture?mode=voice')),
       CaptureIntent.voice,
     );
     expect(
-      parseCaptureUri(Uri.parse('catat://capture')),
+      parseCaptureUri(Uri.parse('bilangaja://capture')),
       CaptureIntent.keyboard,
     );
     expect(
-      parseCaptureUri(Uri.parse('catat://capture?mode=keyboard')),
+      parseCaptureUri(Uri.parse('bilangaja://capture?mode=keyboard')),
       CaptureIntent.keyboard,
     );
   });
 
   test('URI tidak dikenal diabaikan', () {
-    expect(parseCaptureUri(Uri.parse('catat://login-callback')), isNull);
+    expect(parseCaptureUri(Uri.parse('bilangaja://login-callback')), isNull);
     expect(parseCaptureUri(Uri.parse('https://example.com')), isNull);
-    expect(parseCaptureUri(Uri.parse('catat://capture/extra')), isNull);
+    expect(parseCaptureUri(Uri.parse('bilangaja://capture/extra')), isNull);
   });
 
   test('intent bisa di-set dan dibersihkan', () {

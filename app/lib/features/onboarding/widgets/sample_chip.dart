@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/colors.dart';
+import '../../../core/theme/glass.dart';
 import '../../../core/theme/spacing.dart';
 
 class SampleChip extends StatelessWidget {
@@ -18,7 +20,11 @@ class SampleChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Material(
-      color: selected ? scheme.primary : scheme.surfaceContainerHigh,
+      color: selected
+          ? AppColors.coin
+          : Colors.white.withValues(
+              alpha: GlassTokens.isDark(context) ? 0.10 : 0.45,
+            ),
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onTap,
@@ -31,9 +37,9 @@ class SampleChip extends StatelessWidget {
           child: Text(
             label,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: selected ? scheme.onPrimary : scheme.onSurface,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: selected ? AppColors.ink : scheme.onSurface,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),

@@ -160,19 +160,28 @@ class SupabaseEdgeClient implements EdgeClient {
 
   @override
   Future<void> pushCategoryEdits(List<RemoteCategoryEdit> edits) async {
-    for (final edit in edits) {
-      await _client
-          .from('categories')
-          .update({
+    if (edits.isEmpty) return;
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return;
+    final rows = edits
+        .map(
+          (edit) => {
+            'id': edit.id,
+            'user_id': userId,
             'name': edit.name,
+            'kind': edit.kind,
+            'sort_order': edit.sortOrder,
             'deleted_at': edit.deletedAt?.toUtc().toIso8601String(),
-          })
-          .eq('id', edit.id);
-    }
+          },
+        )
+        .toList();
+    await _client.from('categories').upsert(rows, onConflict: 'id');
   }
 
   @override
   Future<void> pushWalletEdits(List<RemoteWalletEdit> edits) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return;
     // Server punya unique index satu default per user. Hapus/unset dulu,
     // baru set default baru supaya tidak bentrok.
     final ordered = [...edits]
@@ -184,16 +193,61 @@ class SupabaseEdgeClient implements EdgeClient {
         return 0;
       });
     for (final edit in ordered) {
-      await _client
-          .from('wallets')
-          .update({
-            'name': edit.name,
-            'opening_balance': edit.openingBalance,
-            'is_default': edit.isDefault,
-            'deleted_at': edit.deletedAt?.toUtc().toIso8601String(),
-          })
-          .eq('id', edit.id);
+      await _client.from('wallets').upsert({
+        'id': edit.id,
+        'user_id': userId,
+        'name': edit.name,
+        'opening_balance': edit.openingBalance,
+        'is_default': edit.isDefault,
+        'deleted_at': edit.deletedAt?.toUtc().toIso8601String(),
+      }, onConflict: 'id');
     }
+  }
+
+  @override
+  Future<Set<String>> pushWalletTransfers(
+    List<RemoteWalletTransfer> transfers,
+  ) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null || transfers.isEmpty) return const {};
+    final rows = transfers
+        .map(
+          (transfer) => {
+            'id': transfer.id,
+            'user_id': userId,
+            'from_wallet_id': transfer.fromWalletId,
+            'to_wallet_id': transfer.toWalletId,
+            'amount': transfer.amount,
+            'note': transfer.note,
+            'occurred_at': transfer.occurredAt.toUtc().toIso8601String(),
+            'created_at': transfer.createdAt.toUtc().toIso8601String(),
+            'updated_at': transfer.updatedAt.toUtc().toIso8601String(),
+            'deleted_at': transfer.deletedAt?.toUtc().toIso8601String(),
+          },
+        )
+        .toList();
+    final saved = await _client
+        .from('wallet_transfers')
+        .upsert(rows, onConflict: 'id')
+        .select('id');
+    return (saved as List<dynamic>)
+        .map((row) => (row as Map)['id'] as String)
+        .toSet();
+  }
+
+  @override
+  Future<List<RemoteWalletTransfer>> pullWalletTransfers() async {
+    final rows = await _client
+        .from('wallet_transfers')
+        .select()
+        .order('occurred_at', ascending: true);
+    return (rows as List<dynamic>)
+        .map(
+          (row) => RemoteWalletTransfer.fromMap(
+            Map<String, dynamic>.from(row as Map),
+          ),
+        )
+        .toList();
   }
 
   Map<String, dynamic> _asMap(dynamic value) {

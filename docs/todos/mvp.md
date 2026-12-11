@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟨 FE — Fondasi ✅, F0 ✅, F1 ✅, F2 ✅, F4 ✅, F3 ✅, F5 ✅, F8 ✅, F15 ✅, F6 ✅, F7 ✅, F18 ✅, berikutnya Rilis MVP
+**Status keseluruhan:** 🟪 Rilis MVP — semua fitur ✅; branding BilangAja ✅; UX restructure ✅; hardening + transfer ✅; berikutnya closed testing + produksi
 
 ---
 
@@ -411,6 +411,22 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 - Uji HP: daftar dompet + saldo tampil; default bisa dipindah dan dikembalikan; `gajian 1rb` → Gaji +Rp1.000 Tersimpan.
 - Detail: `docs/test-reports/f8.md`.
 
+### F8.1 — Pemindahan dana antar dompet (tambahan disetujui 2026-12-11)
+
+**Status:** ✅ Selesai (2026-12-11)
+
+- [x] F8.1.1 Tabel lokal `wallet_transfers` + migrasi schema v4 + DAO.
+- [x] F8.1.2 Saldo dompet menghitung transfer masuk/keluar.
+- [x] F8.1.3 Sheet **Pindah dana** di tab Dompet + validasi.
+- [x] F8.1.4 Sync push/pull transfer + RLS/trigger kepemilikan dompet.
+- [x] F8.1.5 Test saldo, controller, dan pgTAP dua akun.
+- [x] F8.1.6 Uji UI di HP: transfer Rp1.000 E-wallet → Rekening bank,
+      saldo berubah, riwayat tampil, Ringkasan tidak terpengaruh.
+
+**Bukti otomatis:** 212 Flutter tests, 68 Deno tests, 77 pgTAP tests;
+`supabase db advisors` bersih. Cold start profile **1,27–1,55 dtk**.
+Detail: `docs/test-reports/wallet-transfer.md`.
+
 ---
 
 ## 8. F15 — Kunci aplikasi: PIN & biometrik
@@ -597,7 +613,7 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 - [x] Semua FE, BE, Validasi tercentang.
 - [x] Uji hapus dengan akun nyata + akun kedua.
-- [x] Status → `✅ Selesai`, baru mulai Rilis MVP.
+- [x] Status → `✅ Selesai`, baru mulai UX Restructure.
 
 **Bukti perangkat (2026-12-10, Infinix X678B):**
 - Akun dummy anonim baru; sheet consent muncul di capture pertama.
@@ -617,31 +633,215 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ---
 
-## 12. Rilis MVP
+## 12. UX Restructure — Profil, Settings, Kategori, Dompet
 
-**Status:** ⬜ Belum mulai
+**Status:** ✅ Selesai (2026-12-10)
+**Depends on:** F0, F4, F5, F8, F18
+**Tujuan:** Profil tidak lagi tercampur dengan Settings. Profil pindah ke
+Ringkasan; Settings menjadi halaman terpisah; Dompet dan Kategori menjadi
+tujuan footer, bukan menu di Settings.
+
+### Keputusan IA (information architecture)
+
+Footer navigasi final:
+
+```
+Bilang | Ringkasan | Dompet | Kategori
+```
+
+- **Ringkasan** memuat kartu profil di bagian atas: avatar, status
+  `Akun anonim`/`Akun tertaut`, dan aksi `Tautkan`/`Kelola akun`.
+- **Settings** dibuka dari ikon gear di app bar (bukan tab footer), berisi
+  preferensi aplikasi saja: Nada bicara, Tampilan, Kunci aplikasi,
+  Pengingat harian, Widget, Privasi & AI, Keluar, Hapus akun, Tentang.
+- **Dompet** dan **Kategori** punya aksi tambah di footer layarnya
+  (sticky bottom action / FAB), sehingga user tidak perlu masuk Settings.
+- Tidak ada halaman `Profil` terpisah; `/settings` berubah menjadi Settings
+  murni, dan kartu profil hidup di `/summary`.
+
+> Catatan: asumsi footer 4 tujuan. Kalau ingin 3 tujuan + sheet "Kelola",
+> putuskan sebelum U1; jangan campur dua pola.
+
+### U1 — Shell dan routing
+
+- [x] U1.1 Hapus ikon profil dari app bar; ganti dengan gear Settings.
+- [x] U1.2 Footer 4 tujuan: Bilang, Ringkasan, Dompet, Kategori; selected
+      state benar untuk semua rute.
+- [x] U1.3 `ShellRoute`/`NavigationBar` tetap mempertahankan app bar dan
+      wordmark; rute `/settings`, `/wallets`, `/categories` tetap bisa
+      diakses dari luar shell (mis. deep link/test).
+- [x] U1.4 Test navigasi: setiap tab membuka layar yang benar; back/forward
+      dan selected index tidak error.
+
+### U2 — Profil di Ringkasan
+
+- [x] U2.1 Pindahkan `Card` akun dari `settings_screen.dart` ke
+      `summary_screen.dart` sebagai header.
+- [x] U2.2 Ringkasan menampilkan `Akun anonim` + tombol `Tautkan` (buka
+      `showUpgradeAccountSheet`) atau `Akun tertaut`.
+- [x] U2.3 Avatar/profil memakai data `bootstrapProvider`; tidak ada state
+      akun duplikat di Settings.
+- [x] U2.4 Test: anonim vs tertaut, tombol Tautkan, dan Ringkasan tetap
+      menampilkan total/kategori/top expense.
+
+### U3 — Settings murni
+
+- [x] U3.1 Hapus kartu akun dan tile `Kategori`/`Dompet` dari Settings.
+- [x] U3.2 Settings hanya berisi preferensi: Nada bicara, Tampilan, Kunci
+      aplikasi, Pengingat, Widget, Privasi & AI, Keluar, Hapus akun, Tentang.
+- [x] U3.3 Test: Settings tidak memuat teks `Akun anonim`, `Kategori`, atau
+      `Dompet`; preferensi lain tetap berfungsi.
+- [x] U3.4 Update copy About/versi dan aksesibilitas judul halaman.
+
+### U4 — Dompet dan Kategori di footer
+
+- [x] U4.1 `Dompet` dan `Kategori` menjadi tab footer; masing-masing
+      mempertahankan app bar + tombol kembali yang jelas.
+- [x] U4.2 Aksi tambah dompet/kategori ditempatkan di footer layar
+      (sticky bottom action) dan tetap terlihat saat daftar panjang.
+- [x] U4.3 Empty state dompet/kategori mengarahkan ke tombol tambah footer.
+- [x] U4.4 Test: tambah dompet/kategori dari footer, validasi nama, edit,
+      hapus/default; data langsung muncul di Ringkasan/Catatan.
+
+### U5 — Aksesibilitas dan regresi
+
+- [x] U5.1 Empat label footer tetap terbaca pada lebar 360 px dan text scale
+      1.3x; touch target ≥48 dp. *(test 360 px lulus; text scale masuk R1)*
+- [x] U5.2 Terang/gelap dan Appearance (Terang/Gelap/Ikut sistem) tetap benar
+      di shell baru.
+- [x] U5.3 Regression F4 (edit transaksi), F5 (ringkasan), F8 (dompet), F18
+      (hapus akun), app lock, widget, dan deep link. *(212 test otomatis;
+      regression penuh di HP masuk R1)*
+- [x] U5.4 Uji perangkat dan catat hasil di `docs/test-reports/ux-restructure.md`.
+
+### Gate UX
+
+- [x] Semua U1–U5 tercentang.
+- [x] Tidak ada halaman Profil terpisah; Settings tidak memuat akun/kategori/dompet.
+- [x] Footer 4 tujuan berfungsi dan tambah kategori/dompet bisa dari footer.
+- [x] `flutter analyze` dan `flutter test` lulus.
+- [x] Status → `✅ Selesai`, baru lanjut Rilis MVP.
+
+**Bukti (2026-12-10):**
+- `flutter analyze` — No issues found.
+- `flutter test` — 212 tests passed.
+- Perangkat X678B: kartu profil di Ringkasan, Settings terpisah, footer 4 tab,
+  FAB Dompet/Kategori, `Jajan` tersimpan + sync.
+- Widget baru terpasang, total ikut berubah, dan tap mic membuka sheet suara.
+- Detail: `docs/test-reports/ux-restructure.md`.
+
+---
+
+## 12A. Hardening & Bugfix 2026-12-11
+
+**Status:** ✅ Selesai (otomatis + uji perangkat untuk item utama)
+**Tujuan:** mencatat pekerjaan di luar fitur MVP awal agar tidak hilang
+dari riwayat.
+
+### Branding & UX
+
+- [x] Rebranding **BilangAja** (`bilangaja.com`, maskot Aja, palet, Nunito,
+      ikon adaptif, splash, widget, notifikasi).
+- [x] UX restructure U1–U5: profil di Ringkasan, Settings murni, footer
+      4 tujuan, Dompet/Kategori punya aksi tambah.
+
+### Performa
+
+- [x] Simpan teks/suara lokal-first; tidak menunggu LLM/server.
+- [x] Cache Ringkasan per bulan + reset saat `session.userId` berubah.
+- [x] Aset branding tidak terpakai dihapus; bundle 1,88 MB → 0,83 MB;
+      `cacheWidth` maskot.
+- [x] Blur `BackdropFilter` dihapus dari kartu Catat/Ringkasan utama.
+- [x] Riwayat transaksi memakai `ListView.builder` (lazy).
+- [x] Bootstrap timeout profil 2 dtk; sync dedupe; full sync tidak dobel.
+- [x] Build profile AOT + cold start **1,27–1,55 dtk**. Catatan:
+      profile incremental pernah memakai snapshot lama; clean build
+      diperlukan.
+
+### Kategori, pemasukan, catatan
+
+- [x] Koreksi chip kategori menyimpan rule “selalu” (piscok → Makanan).
+- [x] Deteksi pemasukan `jual`/`jualan`/`dagang`/`omzet`/`dividen`/`dll.`;
+      `jual saham` → Lain-lain income.
+- [x] `gopay`/`go pay` tidak lagi dianggap Transportasi.
+- [x] Kata kunci makanan/minuman (`teh`, `susu`, `tempe`, dst.).
+- [x] Note dibersihkan dari nominal, nama dompet, dan kata sambung
+      menggantung.
+- [x] Sheet koreksi bisa mengubah **Jenis** Pengeluaran ↔ Pemasukan.
+- [x] Dropdown kategori/dompet memakai latar opaque.
+
+### Backend & sinkronisasi
+
+- [x] `pushWalletEdits` memakai `upsert` + `user_id`; dompet baru offline
+      ikut tersinkron.
+- [x] Migrasi hardening: `set_updated_at` search_path, policy kategori
+      dipisah insert/update/delete; `supabase db advisors` bersih.
+- [x] Pemindahan dana antar dompet F8.1 (tabel terpisah, saldo, sync, RLS).
+- [x] Test: **212 Flutter**, **68 Deno**, **77 pgTAP/RLS**.
+
+### Bukti & laporan
+
+- `docs/test-reports/performance.md`
+- `docs/test-reports/qa-audit.md`
+- `docs/test-reports/wallet-transfer.md`
+- `docs/test-reports/ux-restructure.md`
+- `docs/test-reports/f1.md`, `f2.md`, `f3.md`, `f4.md`, `f5.md`
+
+### Sisa sebelum rilis
+
+- [ ] Closed testing Play Console + 12 penguji/14 hari.
+- [ ] Env produksi (`app/env/prod.local.json`), Supabase cloud, LLM
+      produksi.
+- [ ] Clean build AAB release + screenshot store.
+- [ ] Regression penuh app lock/widget/deep link di build rilis.
+
+---
+
+## 13. Rilis MVP
+
+**Status:** 🟪 Berjalan (rebranding + hardening)
 **Depends on:** Semua fitur MVP
 **Plan:** [Hardening MVP](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md#hardening-mvp)
+
+### Branding dan identitas
+
+- [x] R0.1 Nama produk **BilangAja** (domain `bilangaja.com`, cadangan `bilangaja.id`), maskot Aja, tagline "Bilang aja, nanti dicatat.", dan copy tone.
+- [x] R0.2 Palet glassy, tipografi Nunito, token kaca, mode hemat.
+- [x] R0.3 Ikon adaptif Android, ikon iOS, splash, widget, notifikasi.
+- [x] R0.4 `applicationId` `com.bilangaja.app`, deep link `bilangaja://`.
+- [ ] R0.5 Review visual di HP terang/gelap; screenshot store. *(screenshot internal lulus; pilihan Appearance terang/gelap lulus; konfirmasi pengguna + store pending)*
+- [ ] R0.6 Nama badan usaha, email privasi, dan penyedia AI produksi di kebijakan.
 
 ### Verifikasi rilis
 
 - [ ] R1 Regression semua fitur MVP (F0–F8, F15, F18).
 - [ ] R2 RLS audit dua akun + Supabase Security Advisor.
 - [ ] R3 Checklist keamanan PRD 9.6 tercentang.
-- [ ] R4 Performa: cold start < 2 dtk, 10.000 transaksi < 100 ms, scroll 200 kartu.
-- [ ] R5 Ukuran AAB wajar; build obfuscate + simbol Sentry.
+- [ ] R4 Performa: cold start < 2 dtk, 10.000 transaksi < 100 ms, scroll 200 kartu. *(1,18–1,49 dtk; 10k = 22 ms; simpan tidak lagi menunggu server; aset brand 1,88 MB → 0,83 MB; scroll 200 kartu pending — lihat `docs/test-reports/performance.md`)*
+- [ ] R5 Ukuran AAB wajar; build obfuscate + simbol Sentry. *(build + tanda tangan lulus; final menunggu env produksi)*
 - [ ] R6 Play Console: listing, privacy URL, Data safety, content rating.
 - [ ] R7 Internal testing 5+ penguji; closed testing 12+ penguji / 14 hari (sesuai kebijakan terbaru).
 - [ ] R8 Sentry/PostHog menerima event; alert biaya LLM & 5xx.
-- [ ] R9 Backup DB + uji restore; runbook rollback/matikan LLM/rotasi kunci.
+- [ ] R9 Backup DB + uji restore; runbook rollback/matikan LLM/rotasi kunci. *(runbook ada; uji restore di cloud pending)*
 - [ ] R10 Tidak ada crash blocker 7 hari terakhir.
 - [ ] R11 Biaya LLM < Rp3.000/pengguna aktif/bulan pada data uji.
 
 ### Gate Rilis MVP
 
-- [ ] Semua R1–R11 tercentang.
+- [ ] Semua task UX Restructure (U1–U5) selesai.
+- [ ] Semua R0.5–R11 tercentang.
 - [ ] Catatan rilis di `docs/test-reports/mvp-release.md`.
 - [ ] Status keseluruhan → `✅ MVP Selesai`.
 - [ ] Baru mulai V1.1.
+
+**Status 2026-12-10:**
+- Automated lulus: analyze, 185 Flutter tests, 59 Deno tests, 72 pgTAP tests.
+- Rebranding + signing selesai; AAB release terverifikasi tetapi dibangun
+  dengan `env/prod.json` kosong — **jangan diunggah**.
+- Blocked: Supabase cloud + secret LLM produksi, Play Console, review hukum,
+  screenshot store, dan review visual HP (adb terputus).
+- Runbook: `docs/runbook-release.md`; laporan: `docs/test-reports/mvp-release.md`.
+
+
 
 

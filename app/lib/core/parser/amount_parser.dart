@@ -69,12 +69,8 @@ final _unitPattern = RegExp(
   r'(?<![\d.])(\d+(?:[.,]\d+)?)\s*(rb|ribu|k|jt|juta)\b',
   caseSensitive: false,
 );
-final _groupedPattern = RegExp(
-  r'(?<![\d.])(\d{1,3}(?:\.\d{3})+)(?![\d.])',
-);
-final _plainPattern = RegExp(
-  r'(?<![\d.])(\d{4,})(?![\d.])',
-);
+final _groupedPattern = RegExp(r'(?<![\d.])(\d{1,3}(?:\.\d{3})+)(?![\d.])');
+final _plainPattern = RegExp(r'(?<![\d.])(\d{4,})(?![\d.])');
 final _slangPattern = RegExp(
   r'(?<![\w])(goceng|ceban|gopek|seceng|cepek)(?![\w])',
   caseSensitive: false,
@@ -88,35 +84,45 @@ List<ParsedAmount> extractAmounts(String text) {
     final raw = match.group(1)!;
     final value = int.tryParse(raw.replaceAll('.', '').replaceAll(',', ''));
     if (value != null) {
-      candidates.add(_Candidate(value, match.start, match.end, match.group(0)!));
+      candidates.add(
+        _Candidate(value, match.start, match.end, match.group(0)!),
+      );
     }
   }
 
   for (final match in _unitPattern.allMatches(text)) {
     final value = _parseUnitNumber(match.group(1)!, match.group(2)!);
     if (value != null) {
-      candidates.add(_Candidate(value, match.start, match.end, match.group(0)!));
+      candidates.add(
+        _Candidate(value, match.start, match.end, match.group(0)!),
+      );
     }
   }
 
   for (final match in _groupedPattern.allMatches(text)) {
     final value = int.tryParse(match.group(1)!.replaceAll('.', ''));
     if (value != null) {
-      candidates.add(_Candidate(value, match.start, match.end, match.group(0)!));
+      candidates.add(
+        _Candidate(value, match.start, match.end, match.group(0)!),
+      );
     }
   }
 
   for (final match in _plainPattern.allMatches(text)) {
     final value = int.tryParse(match.group(1)!);
     if (value != null) {
-      candidates.add(_Candidate(value, match.start, match.end, match.group(0)!));
+      candidates.add(
+        _Candidate(value, match.start, match.end, match.group(0)!),
+      );
     }
   }
 
   for (final match in _slangPattern.allMatches(text)) {
     final value = _slangValues[match.group(1)!.toLowerCase()];
     if (value != null) {
-      candidates.add(_Candidate(value, match.start, match.end, match.group(0)!));
+      candidates.add(
+        _Candidate(value, match.start, match.end, match.group(0)!),
+      );
     }
   }
 
@@ -164,7 +170,8 @@ int? _parseUnitNumber(String raw, String unit) {
   final separatorIndex = raw.indexOf(RegExp(r'[.,]'));
   if (separatorIndex >= 0) {
     final fraction = raw.substring(separatorIndex + 1);
-    if (fraction.length == 3 && !raw.substring(0, separatorIndex).contains(RegExp(r'[.,]'))) {
+    if (fraction.length == 3 &&
+        !raw.substring(0, separatorIndex).contains(RegExp(r'[.,]'))) {
       // "1.500rb" dibaca sebagai 1500 ribu, bukan 1,5 ribu.
       number = double.parse(raw.replaceAll('.', '').replaceAll(',', ''));
     } else {
@@ -270,6 +277,61 @@ int _parseNumberWords(List<String> words) {
   return total + current;
 }
 
+/// Membersihkan nominal dari catatan agar judul transaksi tidak menampilkan
+/// angka lagi, mis. "kopi 30rb" menjadi "kopi".
+String noteFromText(String text) {
+  final amounts = extractAmounts(text);
+  var cleaned = text;
+  if (amounts.isNotEmpty) {
+    final buffer = StringBuffer();
+    var cursor = 0;
+    for (final amount in amounts) {
+      buffer.write(text.substring(cursor, amount.start));
+      cursor = amount.end;
+    }
+    buffer.write(text.substring(cursor));
+    cleaned = buffer.toString();
+  }
+  final tidied = cleaned
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .replaceAll(RegExp(r'^[\s,.;:+\-&]+|[\s,.;:+\-&]+$'), '')
+      .trim();
+  return _trimTrailingFillers(tidied);
+}
+
+const _trailingFillers = <String>[
+  'untuk',
+  'buat',
+  'dengan',
+  'pakai',
+  'pake',
+  'by',
+  'via',
+  'dari',
+  'di',
+  'ke',
+  'sebesar',
+  'senilai',
+  'seharga',
+];
+
+String _trimTrailingFillers(String text) {
+  var result = text;
+  var changed = true;
+  while (changed) {
+    changed = false;
+    final lower = result.toLowerCase();
+    for (final filler in _trailingFillers) {
+      if (lower == filler || lower.endsWith(' $filler')) {
+        result = result.substring(0, result.length - filler.length).trim();
+        changed = true;
+        break;
+      }
+    }
+  }
+  return result;
+}
+
 List<String> splitCaptureSegments(String text) {
   final trimmed = text.trim();
   if (trimmed.isEmpty) return const [];
@@ -278,8 +340,12 @@ List<String> splitCaptureSegments(String text) {
   if (amounts.length <= 1) return [trimmed];
 
   final byDelimiter = trimmed
-      .split(RegExp(r'\s*(?:,|\+|&|\bdan\b|\bterus\b|\blalu\b)\s*',
-          caseSensitive: false))
+      .split(
+        RegExp(
+          r'\s*(?:,|\+|&|\bdan\b|\bterus\b|\blalu\b)\s*',
+          caseSensitive: false,
+        ),
+      )
       .map((part) => part.trim())
       .where((part) => part.isNotEmpty)
       .toList();

@@ -8,7 +8,7 @@
         android:shortcutShortLabel="@string/shortcut_capture_short">
         <intent
             android:action="android.intent.action.VIEW"
-            android:data="catat://capture" />
+            android:data="bilangaja://capture" />
     </shortcut>
     <shortcut
         android:enabled="true"
@@ -18,6 +18,6 @@
         android:shortcutShortLabel="@string/shortcut_voice_short">
         <intent
             android:action="android.intent.action.VIEW"
-            android:data="catat://capture?mode=voice" />
+            android:data="bilangaja://capture?mode=voice" />
     </shortcut>
 </shortcuts>

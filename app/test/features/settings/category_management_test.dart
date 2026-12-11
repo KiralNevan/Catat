@@ -92,6 +92,29 @@ void main() {
     await tester.pump(const Duration(milliseconds: 10));
   });
 
+  testWidgets('kategori baru bisa ditambah dari footer', (tester) async {
+    await tester.pumpWidget(wrap());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Tambah kategori'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Nongkrong');
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Pemasukan'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Simpan'));
+    await tester.pumpAndSettle();
+
+    final categories = await db.categoryDao.all();
+    final added = categories.firstWhere((item) => item.name == 'Nongkrong');
+    expect(added.kind, 'income');
+    expect(added.syncStatus, 'synced');
+    expect(edge.pushedCategories.single.kind, 'income');
+    expect(analytics.events.containsKey('category_changed'), isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 10));
+  });
+
   testWidgets('kategori bisa dihapus dari daftar', (tester) async {
     await tester.pumpWidget(wrap());
     await tester.pumpAndSettle();

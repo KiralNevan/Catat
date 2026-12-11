@@ -7,14 +7,15 @@ import 'package:intl/intl.dart';
 
 import '../../../core/analytics/analytics.dart';
 import '../../../core/db/app_database.dart';
-import '../../../core/parser/merchant_pattern.dart';
 import '../../../core/security/secure_screen.dart';
 import '../../../core/sync/sync_providers.dart';
 import '../../../core/theme/spacing.dart';
 import '../../../core/widgets/error_banner.dart';
+import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/widget_service.dart';
 import 'amount_input_formatter.dart';
+import 'category_learning.dart';
 import 'transaction_providers.dart';
 import 'undo_controller.dart';
 
@@ -26,7 +27,9 @@ Future<void> showTransactionDetailSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (context) => TransactionDetailSheet(transaction: transaction),
+    useRootNavigator: true,
+    builder: (context) =>
+        GlassSheet(child: TransactionDetailSheet(transaction: transaction)),
   );
 }
 
@@ -45,6 +48,7 @@ class _TransactionDetailSheetState
   late final TextEditingController _amount;
   late final TextEditingController _note;
   late DateTime _date;
+  late String _kind;
   String? _categoryId;
   String? _walletId;
   String? _error;
@@ -58,6 +62,7 @@ class _TransactionDetailSheetState
     );
     _note = TextEditingController(text: widget.transaction.note ?? '');
     _date = widget.transaction.occurredAt.toLocal();
+    _kind = widget.transaction.kind;
     _categoryId = widget.transaction.categoryId;
     _walletId = widget.transaction.walletId;
   }
@@ -130,6 +135,7 @@ class _TransactionDetailSheetState
         occurredAt: _date.toUtc(),
         note: note.isEmpty ? null : note,
         now: now,
+        kind: _kind,
       );
       await analytics.capture('capture_edited');
       if (categoryChanged) {
@@ -139,27 +145,14 @@ class _TransactionDetailSheetState
       if (!mounted) return;
       setState(() => _saving = false);
       if (categoryChanged && _categoryId != null) {
-        final pattern = suggestMerchantPattern(
-          widget.transaction.rawText,
-          widget.transaction.note,
+        await maybeLearnCategoryRule(
+          context: context,
+          ref: ref,
+          rawText: widget.transaction.rawText,
+          note: note.isEmpty ? widget.transaction.note : note,
+          categoryId: _categoryId!,
+          now: now,
         );
-        if (pattern != null) {
-          final existing = await database.merchantRuleDao.byPattern(pattern);
-          if (!mounted) return;
-          if (existing?.categoryId != _categoryId) {
-            final always = await _askAlwaysRule(pattern);
-            if (!mounted) return;
-            if (always) {
-              await database.merchantRuleDao.upsertLocal(
-                pattern: pattern,
-                categoryId: _categoryId!,
-                now: now,
-              );
-              unawaited(sync.pushMerchantRules());
-              await analytics.capture('merchant_rule_saved');
-            }
-          }
-        }
       }
 
       if (!mounted) return;
@@ -177,30 +170,6 @@ class _TransactionDetailSheetState
         _error = 'Gagal menyimpan perubahan. Coba lagi.';
       });
     }
-  }
-
-  Future<bool> _askAlwaysRule(String pattern) async {
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('Selalu untuk "$pattern"?'),
-        content: const Text(
-          'Transaksi berikutnya dengan kata ini langsung memakai kategori '
-          'yang sama.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Tidak'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Ya, selalu'),
-          ),
-        ],
-      ),
-    );
-    return result ?? false;
   }
 
   Future<void> _delete() async {
@@ -229,7 +198,7 @@ class _TransactionDetailSheetState
     final wallets =
         ref.watch(walletsProvider).asData?.value ?? const <Wallet>[];
     final visibleCategories = categories
-        .where((category) => category.kind == widget.transaction.kind)
+        .where((category) => category.kind == _kind)
         .toList();
 
     final categoryValue =
@@ -285,7 +254,41 @@ class _TransactionDetailSheetState
               ),
               const SizedBox(height: AppSpacing.md),
               DropdownButtonFormField<String>(
+                key: const ValueKey('transaction-kind'),
+                initialValue: _kind,
+                dropdownColor: scheme.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(20),
+                decoration: const InputDecoration(labelText: 'Jenis'),
+                items: const [
+                  DropdownMenuItem(
+                    value: 'expense',
+                    child: Text('Pengeluaran'),
+                  ),
+                  DropdownMenuItem(value: 'income', child: Text('Pemasukan')),
+                ],
+                onChanged: _saving
+                    ? null
+                    : (value) {
+                        if (value == null || value == _kind) return;
+                        final nextCategories = categories.where(
+                          (category) => category.kind == value,
+                        );
+                        setState(() {
+                          _kind = value;
+                          if (!nextCategories.any(
+                            (category) => category.id == _categoryId,
+                          )) {
+                            _categoryId = null;
+                          }
+                        });
+                      },
+              ),
+              const SizedBox(height: AppSpacing.md),
+              DropdownButtonFormField<String>(
+                key: ValueKey('transaction-category-$_kind'),
                 initialValue: categoryValue,
+                dropdownColor: scheme.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(20),
                 decoration: const InputDecoration(labelText: 'Kategori'),
                 items: [
                   const DropdownMenuItem(
@@ -309,6 +312,8 @@ class _TransactionDetailSheetState
               const SizedBox(height: AppSpacing.md),
               DropdownButtonFormField<String>(
                 initialValue: walletValue,
+                dropdownColor: scheme.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(20),
                 decoration: const InputDecoration(labelText: 'Dompet'),
                 items: [
                   const DropdownMenuItem(

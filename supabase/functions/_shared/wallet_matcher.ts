@@ -49,3 +49,33 @@ export function matchWallet(
 
   return null;
 }
+
+/** Membersihkan penyebutan dompet dari judul, mis. "bakso bca" -> "bakso". */
+export function stripWalletMentions(
+  text: string,
+  wallets: WalletRowForMatcher[],
+): string {
+  const patterns = new Set<string>([
+    ...Object.keys(WALLET_ALIASES),
+    ...wallets
+      .filter((wallet) =>
+        (wallet.deleted_at === null || wallet.deleted_at === undefined) &&
+        wallet.name.trim().length > 1
+      )
+      .map((wallet) => wallet.name.trim()),
+  ]);
+
+  const connector = String.raw`(?:(?:pakai|pake|by|via|dari|di|ke|lewat)\s+)?`;
+  let cleaned = text;
+  for (const pattern of [...patterns].sort((a, b) => b.length - a.length)) {
+    const escaped = pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    cleaned = cleaned.replace(
+      new RegExp(`(?<![\\w])${connector}${escaped}(?![\\w])`, "gi"),
+      " ",
+    );
+  }
+  return cleaned
+    .replace(/\s+/g, " ")
+    .replace(/^[\s,.;:+&-]+|[\s,.;:+&-]+$/g, "")
+    .trim();
+}

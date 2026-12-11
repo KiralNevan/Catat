@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../app_database.dart';
 import '../tables/transactions.dart';
+import '../tables/wallet_transfers.dart';
 import '../tables/wallets.dart';
 
 part 'wallet_dao.g.dart';
@@ -22,7 +23,7 @@ class WalletBalance {
   final int balance;
 }
 
-@DriftAccessor(tables: [Wallets, Transactions])
+@DriftAccessor(tables: [Wallets, Transactions, WalletTransfers])
 class WalletDao extends DatabaseAccessor<AppDatabase> with _$WalletDaoMixin {
   WalletDao(super.db);
 
@@ -55,19 +56,31 @@ class WalletDao extends DatabaseAccessor<AppDatabase> with _$WalletDaoMixin {
     return customSelect(
       '''
       SELECT w.id, w.name, w.opening_balance, w.is_default,
-        w.opening_balance + COALESCE(SUM(
-          CASE WHEN t.kind = 'income' THEN t.amount
-               WHEN t.kind = 'expense' THEN -t.amount
-               ELSE 0 END
-        ), 0) AS balance
+        w.opening_balance
+        + COALESCE((
+            SELECT SUM(
+              CASE WHEN t.kind = 'income' THEN t.amount
+                   WHEN t.kind = 'expense' THEN -t.amount
+                   ELSE 0 END
+            )
+            FROM transactions t
+            WHERE t.wallet_id = w.id AND t.deleted_at IS NULL
+          ), 0)
+        + COALESCE((
+            SELECT SUM(wt.amount)
+            FROM wallet_transfers wt
+            WHERE wt.to_wallet_id = w.id AND wt.deleted_at IS NULL
+          ), 0)
+        - COALESCE((
+            SELECT SUM(wt.amount)
+            FROM wallet_transfers wt
+            WHERE wt.from_wallet_id = w.id AND wt.deleted_at IS NULL
+          ), 0) AS balance
       FROM wallets w
-      LEFT JOIN transactions t
-        ON t.wallet_id = w.id AND t.deleted_at IS NULL
       WHERE w.deleted_at IS NULL
-      GROUP BY w.id
       ORDER BY w.name
       ''',
-      readsFrom: {wallets, transactions},
+      readsFrom: {wallets, transactions, walletTransfers},
     ).watch().map(
       (rows) => rows
           .map(

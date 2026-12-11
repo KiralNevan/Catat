@@ -1,3 +1,5 @@
+import 'package:catat/core/auth/auth_providers.dart';
+import 'package:catat/core/auth/bootstrap_controller.dart';
 import 'package:catat/core/db/app_database.dart';
 import 'package:catat/core/sync/sync_providers.dart';
 import 'package:catat/features/summary/summary_controller.dart';
@@ -10,6 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/timezone.dart' as tz;
+
+import '../../helpers/fakes.dart';
 
 void main() {
   late AppDatabase db;
@@ -85,6 +89,36 @@ void main() {
     );
   }
 
+  testWidgets('ringkasan menampilkan kartu profil akun', (tester) async {
+    final container = ProviderContainer(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        clockProvider.overrideWithValue(() => now),
+        summaryTimezoneProvider.overrideWithValue('Asia/Jakarta'),
+        summaryPaydayProvider.overrideWithValue(null),
+        authServiceProvider.overrideWithValue(FakeAuthService()),
+        profileRepositoryProvider.overrideWithValue(TestProfileRepository()),
+        secureStoreProvider.overrideWithValue(InMemorySecureStore()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(bootstrapProvider.future);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: Scaffold(body: SummaryScreen())),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Akun anonim'), findsOneWidget);
+    expect(find.text('Tautkan'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 10));
+  });
+
   testWidgets('menampilkan total, kategori, dan top pengeluaran', (
     tester,
   ) async {
@@ -92,9 +126,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Desember 2026'), findsOneWidget);
-    expect(find.text('Pemasukan'), findsOneWidget);
-    expect(find.text('Pengeluaran'), findsOneWidget);
-    expect(find.text('Sisa'), findsOneWidget);
+    expect(find.text('Masuk'), findsOneWidget);
+    expect(find.text('Keluar'), findsOneWidget);
+    expect(find.text('Sisa bulan ini'), findsOneWidget);
     expect(find.text('Rp100.000'), findsOneWidget);
     expect(find.text('Rp25.000'), findsWidgets);
     expect(find.text('Makanan'), findsWidgets);
@@ -113,13 +147,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('November 2026'), findsOneWidget);
-    expect(find.text('Belum ada catatan bulan ini'), findsOneWidget);
+    expect(find.text('Bulan ini masih lengang'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Bulan berikutnya'));
     await tester.pumpAndSettle();
 
     expect(find.text('Desember 2026'), findsOneWidget);
-    expect(find.text('Pemasukan'), findsOneWidget);
+    expect(find.text('Masuk'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 10));
@@ -132,8 +166,8 @@ void main() {
     await tester.pumpWidget(wrap());
     await tester.pumpAndSettle();
 
-    expect(find.text('Belum ada catatan bulan ini'), findsOneWidget);
-    expect(find.text('Catat sekarang'), findsOneWidget);
+    expect(find.text('Bulan ini masih lengang'), findsOneWidget);
+    expect(find.text('Bilang sekarang'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 10));

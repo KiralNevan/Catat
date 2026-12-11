@@ -13,9 +13,9 @@ class ReminderSlot {
 }
 
 const reminderCopy = <String, String>{
-  'santai': 'Udah catat belum? Receh hari ini jangan hilang, ya.',
+  'santai': 'Ada yang belum dicatat? Bilang aja.',
   'serius': 'Waktunya mencatat pengeluaran hari ini.',
-  'galak': 'Hari ini belum catat. Nanti uangnya ke mana, hah?',
+  'galak': 'Hari ini belum catat. Yuk, sempatin sebentar.',
 };
 
 String reminderBodyFor(String tone) =>
@@ -49,7 +49,7 @@ List<ReminderSlot> buildReminderSlots({
       ReminderSlot(
         id: reminderIdFor(start.add(Duration(days: index * safeInterval))),
         date: start.add(Duration(days: index * safeInterval)),
-        title: 'Catat',
+        title: 'Aja',
         body: body,
       ),
   ];

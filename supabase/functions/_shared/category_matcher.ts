@@ -63,13 +63,24 @@ export function matchCategoryDetailed(
     }
   }
 
-  const entries = Object.entries(BUILT_IN_KEYWORDS)
-    .sort((a, b) => b[0].length - a[0].length);
-  for (const [keyword, name] of entries) {
-    if (!haystack.includes(` ${keyword} `)) continue;
+  const entries = [
+    ...Object.entries(INCOME_KEYWORDS).map(([keyword, name]) => ({
+      keyword,
+      name,
+      kind: "income",
+    })),
+    ...Object.entries(BUILT_IN_KEYWORDS).map(([keyword, name]) => ({
+      keyword,
+      name,
+      kind: "expense",
+    })),
+  ].sort((a, b) => b.keyword.length - a.keyword.length);
+  for (const entry of entries) {
+    if (!haystack.includes(` ${entry.keyword} `)) continue;
     const category = categories.find((item) =>
       (item.deleted_at === null || item.deleted_at === undefined) &&
-      item.name.toLowerCase() === name.toLowerCase()
+      item.kind === entry.kind &&
+      item.name.toLowerCase() === entry.name.toLowerCase()
     );
     if (category) {
       return { categoryId: category.id, kind: category.kind };
@@ -94,8 +105,9 @@ export function suggestCategoryCandidates(
       (item.deleted_at === null || item.deleted_at === undefined)
     )
     .map((item) => {
+      const keywords = kind === "income" ? INCOME_KEYWORDS : BUILT_IN_KEYWORDS;
       let score = 0;
-      for (const [keyword, name] of Object.entries(BUILT_IN_KEYWORDS)) {
+      for (const [keyword, name] of Object.entries(keywords)) {
         if (
           name.toLowerCase() === item.name.toLowerCase() &&
           normalized.includes(keyword)
@@ -120,6 +132,29 @@ function tokenCount(pattern: string): number {
   ).length;
 }
 
+export const INCOME_KEYWORDS: Record<string, string> = {
+  gaji: "Gaji",
+  gajian: "Gaji",
+  bonus: "Gaji",
+  freelance: "Freelance",
+  "dapat transferan": "Gaji",
+  "terima transfer": "Gaji",
+  jual: "Lain-lain",
+  jualan: "Lain-lain",
+  dagang: "Lain-lain",
+  dagangan: "Lain-lain",
+  omzet: "Lain-lain",
+  komisi: "Lain-lain",
+  dividen: "Lain-lain",
+  cuan: "Lain-lain",
+  untung: "Lain-lain",
+  refund: "Lain-lain",
+  cashback: "Lain-lain",
+  menang: "Lain-lain",
+  honor: "Lain-lain",
+  honorarium: "Lain-lain",
+};
+
 export const BUILT_IN_KEYWORDS: Record<string, string> = {
   indomaret: "Belanja",
   alfamart: "Belanja",
@@ -136,14 +171,20 @@ export const BUILT_IN_KEYWORDS: Record<string, string> = {
   warteg: "Makanan",
   resto: "Makanan",
   restoran: "Makanan",
+  teh: "Makanan",
+  minum: "Makanan",
+  minuman: "Makanan",
+  susu: "Makanan",
+  tempe: "Makanan",
+  tahu: "Makanan",
+  telur: "Makanan",
+  roti: "Makanan",
   kopi: "Nongkrong",
   cafe: "Nongkrong",
   kafe: "Nongkrong",
   ojol: "Transportasi",
   gojek: "Transportasi",
   grab: "Transportasi",
-  gopay: "Transportasi",
-  "go pay": "Transportasi",
   bensin: "Transportasi",
   parkir: "Transportasi",
   tol: "Transportasi",
@@ -163,10 +204,4 @@ export const BUILT_IN_KEYWORDS: Record<string, string> = {
   nonton: "Hiburan",
   bioskop: "Hiburan",
   game: "Hiburan",
-  gaji: "Gaji",
-  gajian: "Gaji",
-  freelance: "Freelance",
-  bonus: "Gaji",
-  "dapat transferan": "Gaji",
-  "terima transfer": "Gaji",
 };

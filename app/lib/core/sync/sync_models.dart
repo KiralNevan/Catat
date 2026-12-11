@@ -193,6 +193,46 @@ class ReferenceData {
   final List<RemoteWallet> wallets;
 }
 
+class RemoteWalletTransfer {
+  const RemoteWalletTransfer({
+    required this.id,
+    required this.fromWalletId,
+    required this.toWalletId,
+    required this.amount,
+    required this.occurredAt,
+    required this.createdAt,
+    required this.updatedAt,
+    this.note,
+    this.deletedAt,
+  });
+
+  final String id;
+  final String fromWalletId;
+  final String toWalletId;
+  final int amount;
+  final String? note;
+  final DateTime occurredAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+
+  factory RemoteWalletTransfer.fromMap(Map<String, dynamic> map) {
+    return RemoteWalletTransfer(
+      id: map['id'] as String,
+      fromWalletId: map['from_wallet_id'] as String,
+      toWalletId: map['to_wallet_id'] as String,
+      amount: (map['amount'] as num).toInt(),
+      note: map['note'] as String?,
+      occurredAt: DateTime.parse(map['occurred_at'] as String),
+      createdAt: DateTime.parse(map['created_at'] as String),
+      updatedAt: DateTime.parse(map['updated_at'] as String),
+      deletedAt: map['deleted_at'] == null
+          ? null
+          : DateTime.parse(map['deleted_at'] as String),
+    );
+  }
+}
+
 class RemoteWalletEdit {
   const RemoteWalletEdit({
     required this.id,
@@ -213,11 +253,15 @@ class RemoteCategoryEdit {
   const RemoteCategoryEdit({
     required this.id,
     required this.name,
+    this.kind = 'expense',
+    this.sortOrder = 0,
     this.deletedAt,
   });
 
   final String id;
   final String name;
+  final String kind;
+  final int sortOrder;
   final DateTime? deletedAt;
 }
 

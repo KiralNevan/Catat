@@ -36,14 +36,26 @@ class SyncEngine {
   Stream<SyncStatus> get status => _statusController.stream;
   SyncStatus get lastStatus => _lastStatus;
 
-  Future<void> sync() async {
+  Future<void>? _syncInFlight;
+
+  Future<void> sync() {
+    final running = _syncInFlight;
+    if (running != null) return running;
+    final future = _sync().whenComplete(() => _syncInFlight = null);
+    _syncInFlight = future;
+    return future;
+  }
+
+  Future<void> _sync() async {
     try {
       await pushPending();
       await pushEdits();
       await pushMerchantRules();
       await pushCategoryEdits();
       await pushWalletEdits();
+      await pushWalletTransfers();
       await pullChanges();
+      await pullWalletTransfers();
       await pullReferenceData();
       await pullMerchantRules();
     } catch (error) {
@@ -288,6 +300,8 @@ class SyncEngine {
                 (row) => RemoteCategoryEdit(
                   id: row.id,
                   name: row.name,
+                  kind: row.kind,
+                  sortOrder: row.sortOrder,
                   deletedAt: row.deletedAt,
                 ),
               )
@@ -327,6 +341,70 @@ class SyncEngine {
       _emit(SyncStatus.idle);
     } catch (error) {
       if (kDebugMode) debugPrint('pushWalletEdits failed: $error');
+      _emit(SyncStatus.error);
+    }
+  }
+
+  Future<void> pushWalletTransfers() async {
+    if (!await _isOnline()) return;
+
+    _emit(SyncStatus.syncing);
+    try {
+      final rows = await db.walletTransferDao.pending();
+      if (rows.isNotEmpty) {
+        final pushed = await api.pushWalletTransfers(
+          rows
+              .map(
+                (row) => RemoteWalletTransfer(
+                  id: row.id,
+                  fromWalletId: row.fromWalletId,
+                  toWalletId: row.toWalletId,
+                  amount: row.amount,
+                  note: row.note,
+                  occurredAt: row.occurredAt,
+                  createdAt: row.createdAt,
+                  updatedAt: row.updatedAt,
+                  deletedAt: row.deletedAt,
+                ),
+              )
+              .toList(),
+        );
+        await db.walletTransferDao.markSynced(pushed.toList());
+      }
+      _emit(SyncStatus.idle);
+    } catch (error) {
+      if (kDebugMode) debugPrint('pushWalletTransfers failed: $error');
+      _emit(SyncStatus.error);
+    }
+  }
+
+  Future<void> pullWalletTransfers() async {
+    if (!await _isOnline()) return;
+
+    try {
+      final rows = await api.pullWalletTransfers();
+      if (rows.isNotEmpty) {
+        await db.walletTransferDao.applyServerRows(
+          rows
+              .map(
+                (row) => WalletTransfersCompanion.insert(
+                  id: row.id,
+                  fromWalletId: row.fromWalletId,
+                  toWalletId: row.toWalletId,
+                  amount: row.amount,
+                  note: Value(row.note),
+                  occurredAt: row.occurredAt,
+                  createdAt: row.createdAt,
+                  updatedAt: row.updatedAt,
+                  deletedAt: Value(row.deletedAt),
+                  syncStatus: const Value('synced'),
+                ),
+              )
+              .toList(),
+        );
+      }
+    } catch (error) {
+      if (kDebugMode) debugPrint('pullWalletTransfers failed: $error');
       _emit(SyncStatus.error);
     }
   }

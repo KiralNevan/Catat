@@ -116,6 +116,35 @@ Deno.test("buildItems fallback saat LLM null", () => {
   assertEquals(result.items[0].amount, 18000);
   assertEquals(result.items[0].status, "needs_review");
   assertEquals(result.warnings.includes("llm_unavailable"), true);
+  assertEquals(result.items[0].note, "kopi");
+});
+
+Deno.test("buildItems membersihkan nominal dari note LLM", () => {
+  const result = buildItems({
+    text: "kopi 30rb",
+    segments: ["kopi 30rb"],
+    amounts: [{ value: 30000, start: 0, end: 8, raw: "30rb" }],
+    llm: llm([item({ note: "Kopi 30rb" })]),
+    categories,
+    wallets,
+    now,
+  });
+
+  assertEquals(result.items[0].note, "Kopi");
+});
+
+Deno.test("buildItems membersihkan nominal dan dompet dari note", () => {
+  const result = buildItems({
+    text: "bakso malang 15000 bca",
+    segments: ["bakso malang 15000 bca"],
+    amounts: [{ value: 15000, start: 13, end: 18, raw: "15000" }],
+    llm: llm([item({ note: "Bakso Malang 15000 BCA" })]),
+    categories,
+    wallets,
+    now,
+  });
+
+  assertEquals(result.items[0].note, "Bakso Malang");
 });
 
 Deno.test("buildItems tidak mengubah nominal dari prompt injection", () => {

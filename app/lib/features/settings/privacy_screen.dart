@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/analytics/analytics.dart';
 import '../../core/auth/bootstrap_controller.dart';
 import '../../core/auth/llm_consent.dart';
 import '../../core/auth/llm_consent_provider.dart';
+import '../../core/config/branding.dart';
 import '../../core/sync/sync_providers.dart';
 import '../../core/theme/spacing.dart';
+import '../../core/widgets/brand.dart';
 
 class PrivacyScreen extends ConsumerStatefulWidget {
   const PrivacyScreen({super.key});
@@ -55,6 +58,25 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Aja jagain privasimu',
+                      style: theme.textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text('Kamu yang pegang kendali data kamu.', style: muted),
+                  ],
+                ),
+              ),
+              const AjaMascot(pose: AjaPose.thinking, height: 96),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             secondary: const Icon(Icons.auto_awesome_outlined),
@@ -119,6 +141,25 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
             ),
             icon: const Icon(Icons.delete_forever_outlined),
             label: const Text('Hapus akun dan semua data'),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          TextButton.icon(
+            onPressed: () async {
+              final uri = Uri.parse(Branding.privacyUrl);
+              final launched = await launchUrl(
+                uri,
+                mode: LaunchMode.externalApplication,
+              );
+              if (!launched && context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Kebijakan privasi belum bisa dibuka.'),
+                  ),
+                );
+              }
+            },
+            icon: const Icon(Icons.open_in_new_rounded),
+            label: const Text('Buka kebijakan privasi'),
           ),
           const SizedBox(height: AppSpacing.lg),
           Text(

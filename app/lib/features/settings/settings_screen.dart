@@ -5,10 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../core/auth/auth_providers.dart';
 import '../../core/auth/bootstrap_controller.dart';
 import '../../core/config/branding.dart';
+import '../../core/theme/appearance.dart';
+import '../../core/theme/glass.dart';
 import '../../core/theme/spacing.dart';
 import '../../core/widgets/widget_service.dart';
 import '../notifications/reminder_service.dart';
-import '../onboarding/upgrade_account_sheet.dart';
 import 'privacy_tiles.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -18,98 +19,60 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(bootstrapProvider).value;
     final profile = data?.profile;
-    final isAnonymous = data?.session.isAnonymous ?? true;
+    final appearance =
+        ref.watch(appearanceProvider).value ?? AppAppearance.light;
     final theme = Theme.of(context);
 
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      children: [
-        Text('Profil', style: theme.textTheme.headlineMedium),
-        const SizedBox(height: AppSpacing.md),
-        Card(
-          margin: EdgeInsets.zero,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: BorderSide(color: theme.colorScheme.outlineVariant),
+    return Scaffold(
+      appBar: AppBar(title: const Text('Pengaturan')),
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        children: [
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.record_voice_over_outlined),
+            title: const Text('Nada bicara'),
+            subtitle: Text(profile?.tone.label ?? 'Memuat…'),
           ),
-          child: ListTile(
-            contentPadding: const EdgeInsets.all(AppSpacing.lg),
-            leading: CircleAvatar(
-              backgroundColor: theme.colorScheme.primaryContainer,
-              child: Icon(
-                isAnonymous
-                    ? Icons.person_outline
-                    : Icons.verified_user_outlined,
-                color: theme.colorScheme.onPrimaryContainer,
-              ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.palette_outlined),
+            title: const Text('Tampilan'),
+            subtitle: Text(appearance.label),
+            onTap: () => context.push('/appearance'),
+          ),
+          const Divider(),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.lock_outline),
+            title: const Text('Kunci aplikasi'),
+            subtitle: const Text('PIN dan biometrik'),
+            onTap: () => context.push('/security'),
+          ),
+          const PrivacyTile(),
+          const _GlassEffectsTile(),
+          const _WidgetPrivacyTile(),
+          const _ReminderTile(),
+          const Divider(),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.logout, color: theme.colorScheme.error),
+            title: Text(
+              'Keluar',
+              style: TextStyle(color: theme.colorScheme.error),
             ),
-            title: Text(isAnonymous ? 'Akun anonim' : 'Akun tertaut'),
-            subtitle: Text(
-              isAnonymous
-                  ? 'Tautkan supaya data aman kalau ganti HP.'
-                  : 'Data bisa dipakai di perangkat lain setelah masuk.',
-            ),
-            trailing: isAnonymous
-                ? TextButton(
-                    onPressed: () => showUpgradeAccountSheet(context),
-                    child: const Text('Tautkan'),
-                  )
-                : null,
+            onTap: () => _confirmSignOut(context, ref),
           ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.record_voice_over_outlined),
-          title: const Text('Nada bicara'),
-          subtitle: Text(profile?.tone.label ?? 'Memuat…'),
-        ),
-        const Divider(),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.category_outlined),
-          title: const Text('Kategori'),
-          subtitle: const Text('Ubah nama atau hapus kategori'),
-          onTap: () => context.push('/categories'),
-        ),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.account_balance_wallet_outlined),
-          title: const Text('Dompet'),
-          subtitle: const Text('Kelola dompet dan saldo awal'),
-          onTap: () => context.push('/wallets'),
-        ),
-        const Divider(),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.lock_outline),
-          title: const Text('Kunci aplikasi'),
-          subtitle: const Text('PIN dan biometrik'),
-          onTap: () => context.push('/security'),
-        ),
-        const PrivacyTile(),
-        const _WidgetPrivacyTile(),
-        const _ReminderTile(),
-        const Divider(),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(Icons.logout, color: theme.colorScheme.error),
-          title: Text(
-            'Keluar',
-            style: TextStyle(color: theme.colorScheme.error),
+          const DeleteAccountTile(),
+          const Divider(),
+          const ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.info_outline),
+            title: Text('Tentang'),
+            subtitle: Text('${Branding.appName} • versi 1.0'),
           ),
-          onTap: () => _confirmSignOut(context, ref),
-        ),
-        const DeleteAccountTile(),
-        const Divider(),
-        const ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(Icons.info_outline),
-          title: Text('Tentang'),
-          subtitle: Text('${Branding.appName} • fondasi klien'),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -136,6 +99,26 @@ class SettingsScreen extends ConsumerWidget {
     if (confirmed == true && context.mounted) {
       await ref.read(bootstrapProvider.notifier).signOut();
     }
+  }
+}
+
+class _GlassEffectsTile extends ConsumerWidget {
+  const _GlassEffectsTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final enabled = ref.watch(glassEffectsProvider).value ?? true;
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      secondary: const Icon(Icons.blur_on_outlined),
+      title: const Text('Efek kaca'),
+      subtitle: const Text(
+        'Matikan kalau HP terasa lambat. Tampilan tetap lembut.',
+      ),
+      value: enabled,
+      onChanged: (value) =>
+          ref.read(glassEffectsProvider.notifier).setEnabled(value),
+    );
   }
 }
 

@@ -29,14 +29,14 @@ class CatatWidgetProvider : HomeWidgetProvider() {
                 val captureIntent = HomeWidgetLaunchIntent.getActivity(
                     context,
                     MainActivity::class.java,
-                    Uri.parse("catat://capture"),
+                    Uri.parse("bilangaja://capture"),
                 )
                 setOnClickPendingIntent(R.id.widget_container, captureIntent)
 
                 val voiceIntent = HomeWidgetLaunchIntent.getActivity(
                     context,
                     MainActivity::class.java,
-                    Uri.parse("catat://capture?mode=voice"),
+                    Uri.parse("bilangaja://capture?mode=voice"),
                 )
                 setOnClickPendingIntent(R.id.widget_mic, voiceIntent)
             }

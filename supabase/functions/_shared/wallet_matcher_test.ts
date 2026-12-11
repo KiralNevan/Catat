@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { matchWallet } from "./wallet_matcher.ts";
+import { matchWallet, stripWalletMentions } from "./wallet_matcher.ts";
 
 const wallets = [
   { id: "tunai", name: "Tunai" },
@@ -32,4 +32,19 @@ Deno.test("matchWallet mengabaikan dompet terhapus", () => {
     ]),
     null,
   );
+});
+
+Deno.test("stripWalletMentions membersihkan nama dan alias dompet", () => {
+  assertEquals(
+    stripWalletMentions("bakso malang bca", wallets),
+    "bakso malang",
+  );
+  assertEquals(stripWalletMentions("tempe gopay", wallets), "tempe");
+  assertEquals(stripWalletMentions("kopi tunai", wallets), "kopi");
+  assertEquals(
+    stripWalletMentions("tisu pakai blue by BCA", wallets),
+    "tisu pakai blue",
+  );
+  assertEquals(stripWalletMentions("bayar pakai gopay", wallets), "bayar");
+  assertEquals(stripWalletMentions("makan siang", wallets), "makan siang");
 });

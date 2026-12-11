@@ -1,7 +1,21 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Keystore rilis sengaja disimpan di luar repo (~/.bilangaja).
+val releaseKeyFile = file(
+    System.getenv("BILANGAJA_KEY_PROPERTIES")
+        ?: "${System.getProperty("user.home")}/.bilangaja/key.properties",
+)
+val releaseKeyProps = Properties()
+val hasReleaseKey = releaseKeyFile.exists()
+if (hasReleaseKey) {
+    releaseKeyProps.load(FileInputStream(releaseKeyFile))
 }
 
 android {
@@ -20,15 +34,14 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "id.kiral.catat"
+        applicationId = "com.bilangaja.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        resValue("string", "app_name", "Catat Dev")
+        resValue("string", "app_name", "BilangAja Dev")
     }
 
     flavorDimensions += "env"
@@ -38,25 +51,38 @@ android {
             dimension = "env"
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
-            resValue("string", "app_name", "Catat Dev")
+            resValue("string", "app_name", "BilangAja Dev")
         }
         create("staging") {
             dimension = "env"
             applicationIdSuffix = ".staging"
             versionNameSuffix = "-staging"
-            resValue("string", "app_name", "Catat Staging")
+            resValue("string", "app_name", "BilangAja Staging")
         }
         create("prod") {
             dimension = "env"
-            resValue("string", "app_name", "Catat")
+            resValue("string", "app_name", "BilangAja")
+        }
+    }
+
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                keyAlias = releaseKeyProps["keyAlias"] as String
+                keyPassword = releaseKeyProps["keyPassword"] as String
+                storeFile = file(releaseKeyProps["storeFile"] as String)
+                storePassword = releaseKeyProps["storePassword"] as String
+            }
         }
     }
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Tanpa keystore, build lokal memakai debug. Jangan unggah ke Play
+            // sebelum memastikan build ditandatangani dengan key rilis.
+            signingConfig = signingConfigs.getByName(
+                if (hasReleaseKey) "release" else "debug",
+            )
         }
     }
 }

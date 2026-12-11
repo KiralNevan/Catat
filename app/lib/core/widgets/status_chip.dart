@@ -11,27 +11,28 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final (label, background, foreground) = switch (status) {
       TransactionStatus.pending => (
-          'Memproses…',
-          scheme.surfaceContainerHighest,
-          scheme.onSurfaceVariant,
-        ),
+        'Memproses…',
+        scheme.surfaceContainerHighest,
+        scheme.onSurfaceVariant,
+      ),
       TransactionStatus.confirmed => (
-          'Tersimpan',
-          AppColors.success.withValues(alpha: 0.12),
-          AppColors.success,
-        ),
+        'Tersimpan',
+        AppColors.mint.withValues(alpha: dark ? 0.18 : 0.20),
+        dark ? AppColors.mint : AppColors.mintDeep,
+      ),
       TransactionStatus.needsReview => (
-          'Perlu dicek',
-          AppColors.warning.withValues(alpha: 0.14),
-          AppColors.warning,
-        ),
+        'Perlu dicek',
+        AppColors.peach.withValues(alpha: dark ? 0.18 : 0.20),
+        dark ? AppColors.peach : AppColors.peachDeep,
+      ),
       TransactionStatus.failed => (
-          'Gagal, coba lagi',
-          scheme.errorContainer,
-          scheme.onErrorContainer,
-        ),
+        'Gagal, coba lagi',
+        scheme.errorContainer,
+        scheme.onErrorContainer,
+      ),
     };
 
     return Container(
@@ -43,9 +44,9 @@ class StatusChip extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: foreground,
-              fontWeight: FontWeight.w700,
-            ),
+          color: foreground,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

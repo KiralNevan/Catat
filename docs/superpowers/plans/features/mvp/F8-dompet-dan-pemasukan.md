@@ -105,12 +105,29 @@ git commit -m "feat: compute wallet balances locally"
 - [x] Tambahkan test: user A tidak bisa memakai `category_id` milik user B; kategori global boleh.
 - [ ] Commit: `test: enforce wallet and category ownership`.
 
+## Task F8.1: Pemindahan dana antar dompet
+
+Ditambahkan atas persetujuan pengguna 2026-12-11 (di luar PRD MVP awal).
+
+- Tabel lokal `wallet_transfers` (schema v4) + DAO; tidak masuk
+  `transactions`, sehingga tidak dihitung income/expense atau ringkasan.
+- Saldo dompet = opening + income - expense + transfer masuk - transfer
+  keluar.
+- Sheet **Pindah dana** di tab Dompet: dompet asal, tujuan, nominal,
+  catatan opsional; validasi dompet berbeda dan nominal > 0.
+- Sync: `wallet_transfers` di-push/di-pull; RLS pemilik; trigger memvalidasi
+  dompet asal/tujuan milik user yang sama.
+- Daftar “Pemindahan terakhir” di layar Dompet.
+- Test: DAO/saldo, controller, pgTAP RLS dua akun.
+- Validasi UI perangkat menyusul setelah layar HP dibuka.
+
 ## DoD F8
 
 - [x] Dompet awal ada dan bisa diubah.
 - [x] Transaksi tanpa dompet masuk default.
 - [x] Saldo benar dan offline.
 - [x] Referensi lintas user ditolak database.
+- [x] Pemindahan dana antar dompet tidak mengubah income/expense.
 
 ---
 

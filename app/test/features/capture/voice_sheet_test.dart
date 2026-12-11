@@ -46,7 +46,7 @@ void main() {
     expect(find.text('Mendengarkan…'), findsOneWidget);
     expect(find.text('ojol 18 ribu'), findsOneWidget);
 
-    await tester.tap(find.text('Gunakan teks'));
+    await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
 
     expect(result, 'ojol 18 ribu');
@@ -65,9 +65,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(
-          home: Scaffold(body: VoiceSheet()),
-        ),
+        child: const MaterialApp(home: Scaffold(body: VoiceSheet())),
       ),
     );
     await tester.pumpAndSettle();

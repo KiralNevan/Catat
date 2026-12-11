@@ -9,7 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/fakes.dart';
 
 void main() {
-  testWidgets('profil menampilkan status anonim dan tombol keluar', (tester) async {
+  testWidgets('pengaturan tidak lagi memuat akun, dompet, atau kategori', (
+    tester,
+  ) async {
     final auth = FakeAuthService(
       session: const AuthSession(userId: 'fake-user', isAnonymous: true),
     );
@@ -28,14 +30,15 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(
-          home: Scaffold(body: SettingsScreen()),
-        ),
+        child: const MaterialApp(home: SettingsScreen()),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Akun anonim'), findsOneWidget);
+    expect(find.text('Pengaturan'), findsOneWidget);
+    expect(find.text('Akun anonim'), findsNothing);
+    expect(find.text('Dompet'), findsNothing);
+    expect(find.text('Kategori'), findsNothing);
     await tester.scrollUntilVisible(find.text('Keluar'), 300);
     expect(find.text('Keluar'), findsOneWidget);
 

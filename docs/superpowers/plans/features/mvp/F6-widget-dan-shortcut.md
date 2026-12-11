@@ -14,7 +14,9 @@
 > **Urutan kerja:** FE dulu (task yang menyentuh `app/`, pakai mock/fake), lalu BE (migrasi/Edge Function di `supabase/`), lalu Validasi + DoD. Jangan mulai BE sebelum FE bisa dipakai dengan data mock.
 > **Gate:** jangan lanjut ke fitur berikutnya sebelum semua checkbox di TODO fitur dan checklist verifikasi selesai.
 
-**Depends on:** F1, F15 (kunci aplikasi).`n`n> Catatan implementasi: `WidgetService` ada di `core/widgets` agar capture/delete bisa memanggilnya. Widget total disimpan dengan key `widget_total`, dan app lock selalu memaksa total kosong.
+**Depends on:** F1, F15 (kunci aplikasi).
+
+> Catatan implementasi: `WidgetService` ada di `core/widgets` agar capture/delete bisa memanggilnya. Widget total disimpan dengan key `widget_total`, dan app lock selalu memaksa total kosong. Sejak rebranding, scheme deep link adalah `bilangaja://` dan widget memakai label bilangaja.
 
 **Estimasi:** 2.5 dev-days.
 
@@ -28,11 +30,11 @@
 
 - [x] **Step 1: Tulis test**
 
-Test: URI `catat://capture?mode=voice` membuka layar Catat dan langsung memulai mic; `catat://capture` membuka keyboard; URI tidak dikenal diabaikan.
+Test: URI `bilangaja://capture?mode=voice` membuka layar Catat dan langsung memulai mic; `bilangaja://capture` membuka keyboard; URI tidak dikenal diabaikan.
 
 - [x] **Step 2: Implementasi**
 
-Daftarkan scheme `catat` di AndroidManifest. `app_links` menangani cold start dan warm start. Router melakukan redirect setelah auth/onboarding selesai.
+Daftarkan scheme `bilangaja` di AndroidManifest. `app_links` menangani cold start dan warm start. Router melakukan redirect setelah auth/onboarding selesai.
 
 - [x] **Step 3: Commit**
 
@@ -53,11 +55,11 @@ git commit -m "feat: add capture deep links"
 
 - [x] **Step 1: Implementasi widget**
 
-Widget berisi teks "Catat…" dan tombol mic. Tap teks membuka deep link capture; tap mic membuka `mode=voice`. Widget tidak menampilkan nominal default. Update widget saat total hari ini berubah hanya jika setting privasi mengizinkan.
+Widget berisi teks "bilangaja" dan tombol mic. Tap teks membuka deep link capture; tap mic membuka `mode=voice`. Widget tidak menampilkan nominal default. Update widget saat total hari ini berubah hanya jika setting privasi mengizinkan.
 
 - [x] **Step 2: Sinkronkan data widget**
 
-`WidgetService.updateTodayTotal(int? total)` dipanggil setelah capture/delete; jika `total == null`, widget hanya menampilkan "Catat…". Simpan preferensi `widget_show_total` di secure storage.
+`WidgetService.updateTodayTotal(int? total)` dipanggil setelah capture/delete; jika `total == null`, widget hanya menampilkan "bilangaja". Simpan preferensi `widget_show_total` di secure storage.
 
 - [x] **Step 3: Tulis test service**
 

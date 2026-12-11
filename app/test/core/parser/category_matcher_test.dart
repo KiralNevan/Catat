@@ -33,6 +33,8 @@ void main() {
     category('transport', 'Transportasi'),
     category('nongkrong', 'Nongkrong'),
     category('gaji', 'Gaji', kind: 'income'),
+    category('lain-income', 'Lain-lain', kind: 'income'),
+    category('lain-expense', 'Lain-lain'),
   ];
 
   test('normalisasi huruf, tanda baca, dan spasi', () {
@@ -83,6 +85,12 @@ void main() {
     expect(matchCategory('kopi sore', const [], categories), 'nongkrong');
   });
 
+  test('minuman dan makanan tidak jatuh ke transportasi', () {
+    expect(matchCategory('es teh manis hangat', const [], categories), 'makan');
+    expect(matchCategory('tempe 1000 gopay', const [], categories), 'makan');
+    expect(matchCategory('top up gopay 50000', const [], categories), isNull);
+  });
+
   test('kata pemasukan menghasilkan kategori income', () {
     final match = matchCategoryDetailed('gaji bulan ini', const [], categories);
     expect(match?.categoryId, 'gaji');
@@ -95,6 +103,20 @@ void main() {
     );
     expect(transfer?.categoryId, 'gaji');
     expect(transfer?.kind, 'income');
+  });
+
+  test('jual barang atau saham masuk pemasukan Lain-lain', () {
+    final sale = matchCategoryDetailed(
+      'jual saham untuk 10 juta',
+      const [],
+      categories,
+    );
+    expect(sale?.categoryId, 'lain-income');
+    expect(sale?.kind, 'income');
+
+    final motor = matchCategoryDetailed('jual motor 5jt', const [], categories);
+    expect(motor?.categoryId, 'lain-income');
+    expect(motor?.kind, 'income');
   });
 
   test('rule ke kategori yang tidak ada diabaikan', () {

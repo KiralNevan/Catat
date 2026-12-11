@@ -48,7 +48,7 @@ class BootstrapController extends AsyncNotifier<BootstrapData> {
 
     final session =
         await auth.currentSession() ?? await auth.signInAnonymously();
-    final profile = await profiles.ensureProfile(session.userId);
+    final profile = await _loadProfile(profiles, session.userId);
     final onboardingDone = await store.onboardingDone();
     final reminderHour = await store.reminderHour();
     final localTone = await store.localTone();
@@ -73,6 +73,26 @@ class BootstrapController extends AsyncNotifier<BootstrapData> {
       reminderHour: reminderHour,
       llmConsent: llmConsent,
     );
+  }
+
+  /// Jangan biarkan cold start menggantung kalau server lambat. Profil
+  /// default aman: plan free, timezone Jakarta, tone lokal menimpa nanti.
+  Future<UserProfile> _loadProfile(
+    ProfileRepository profiles,
+    String userId,
+  ) async {
+    try {
+      return await profiles
+          .ensureProfile(userId)
+          .timeout(const Duration(seconds: 2));
+    } catch (_) {
+      return UserProfile(
+        id: userId,
+        plan: 'free',
+        timezone: 'Asia/Jakarta',
+        tone: ProfileTone.santai,
+      );
+    }
   }
 
   Future<void> _pushConsent(

@@ -88,7 +88,11 @@ class CaptureController extends Notifier<CaptureViewState> {
         final segment = segments.length == amounts.length
             ? segments[index]
             : text;
-        final note = segment.length > 120 ? segment.substring(0, 120) : segment;
+        final cleaned = stripWalletMentions(noteFromText(segment), wallets);
+        final noteSource = cleaned.isEmpty ? segment : cleaned;
+        final note = noteSource.length > 120
+            ? noteSource.substring(0, 120)
+            : noteSource;
         final match = matchCategoryDetailed(segment, rules, categories);
         final walletId = matchWallet(segment, wallets) ?? defaultWallet?.id;
         rows.add(
@@ -114,8 +118,10 @@ class CaptureController extends Notifier<CaptureViewState> {
       await database.transactionDao.insertAll(rows);
       unawaited(ref.read(widgetServiceProvider).refreshToday());
       unawaited(ref.read(reminderServiceProvider).onCapture(now));
+      // Simpan lokal dulu supaya UI langsung responsif. Sinkronisasi/AI
+      // berjalan di belakang; kartu berubah saat hasil server datang.
       if (allowLlm) {
-        await sync.pushPending();
+        unawaited(sync.pushPending());
       } else {
         unawaited(sync.pushEdits());
       }

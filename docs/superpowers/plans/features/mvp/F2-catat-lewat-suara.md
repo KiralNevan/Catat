@@ -75,7 +75,7 @@ Test: tekan mic → sheet terbuka; transkrip partial tampil; lepas → teks masu
 
 - [ ] **Step 2: Implementasi**
 
-Tap mic: sheet terbuka dan langsung mendengarkan. Transkrip tampil live dan bisa diedit; tombol "Gunakan teks" mengisi field Catat (tidak langsung kirim). Tombol batal membuang transkrip. Tampilkan level suara sederhana dan status "Mendengarkan…". Jika app di-background, `cancel`.
+Tap mic: sheet terbuka dan langsung mendengarkan. Transkrip tampil live dan bisa diedit; tombol **Simpan** langsung menyimpan catatan (tidak perlu menekan Simpan lagi di layar Catat). Tombol batal membuang transkrip. Tampilkan level suara sederhana dan status "Mendengarkan…". Jika app di-background, `cancel`.
 
 - [ ] **Step 3: Verifikasi manual**
 

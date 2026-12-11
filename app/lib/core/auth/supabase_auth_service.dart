@@ -5,7 +5,7 @@ import 'auth_service.dart';
 class SupabaseAuthService implements AuthService {
   SupabaseAuthService({
     SupabaseClient? client,
-    this.redirectUrl = 'catat://login-callback',
+    this.redirectUrl = 'bilangaja://login-callback',
   }) : _client = client ?? Supabase.instance.client;
 
   final SupabaseClient _client;

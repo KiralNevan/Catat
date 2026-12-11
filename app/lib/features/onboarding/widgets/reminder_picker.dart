@@ -14,6 +14,7 @@ class ReminderPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return InputDecorator(
       decoration: const InputDecoration(
         labelText: 'Jam pengingat',
@@ -23,6 +24,8 @@ class ReminderPicker extends StatelessWidget {
         child: DropdownButton<int>(
           value: hour,
           isExpanded: true,
+          dropdownColor: scheme.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(20),
           items: [
             for (var h = 0; h < 24; h++)
               DropdownMenuItem(
@@ -49,8 +52,8 @@ class ReminderHint extends StatelessWidget {
       child: Text(
         'Pengingat hanya muncul kalau kamu belum mencatat hari itu. Tidak ada nominal di notifikasi.',
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }

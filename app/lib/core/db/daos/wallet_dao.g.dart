@@ -6,6 +6,7 @@ part of 'wallet_dao.dart';
 mixin _$WalletDaoMixin on DatabaseAccessor<AppDatabase> {
   $WalletsTable get wallets => attachedDatabase.wallets;
   $TransactionsTable get transactions => attachedDatabase.transactions;
+  $WalletTransfersTable get walletTransfers => attachedDatabase.walletTransfers;
   WalletDaoManager get managers => WalletDaoManager(this);
 }
 
@@ -16,4 +17,9 @@ class WalletDaoManager {
       $$WalletsTableTableManager(_db.attachedDatabase, _db.wallets);
   $$TransactionsTableTableManager get transactions =>
       $$TransactionsTableTableManager(_db.attachedDatabase, _db.transactions);
+  $$WalletTransfersTableTableManager get walletTransfers =>
+      $$WalletTransfersTableTableManager(
+        _db.attachedDatabase,
+        _db.walletTransfers,
+      );
 }

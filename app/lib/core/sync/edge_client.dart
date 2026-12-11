@@ -34,4 +34,8 @@ abstract class EdgeClient {
   Future<void> pushCategoryEdits(List<RemoteCategoryEdit> edits);
 
   Future<void> pushWalletEdits(List<RemoteWalletEdit> edits);
+
+  Future<Set<String>> pushWalletTransfers(List<RemoteWalletTransfer> transfers);
+
+  Future<List<RemoteWalletTransfer>> pullWalletTransfers();
 }

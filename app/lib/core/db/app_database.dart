@@ -12,12 +12,14 @@ import 'daos/pending_capture_dao.dart';
 import 'daos/sync_meta_dao.dart';
 import 'daos/transaction_dao.dart';
 import 'daos/wallet_dao.dart';
+import 'daos/wallet_transfer_dao.dart';
 import 'tables/categories.dart';
 import 'tables/merchant_rules.dart';
 import 'tables/pending_captures.dart';
 import 'tables/sync_meta.dart';
 import 'tables/sync_outbox.dart';
 import 'tables/transactions.dart';
+import 'tables/wallet_transfers.dart';
 import 'tables/wallets.dart';
 
 part 'app_database.g.dart';
@@ -31,6 +33,7 @@ part 'app_database.g.dart';
     PendingCaptures,
     SyncMeta,
     SyncOutbox,
+    WalletTransfers,
   ],
   daos: [
     TransactionDao,
@@ -40,6 +43,7 @@ part 'app_database.g.dart';
     PendingCaptureDao,
     SyncMetaDao,
     OutboxDao,
+    WalletTransferDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -48,13 +52,14 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   /// Menghapus seluruh data lokal setelah akun dihapus di server.
   /// Urutan mengikuti foreign key: anak dulu, induk belakangan.
   Future<void> wipeAllData() async {
     await batch((batch) {
       batch.deleteAll(merchantRules);
+      batch.deleteAll(walletTransfers);
       batch.deleteAll(transactions);
       batch.deleteAll(pendingCaptures);
       batch.deleteAll(syncOutbox);
@@ -77,6 +82,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 3) {
         await m.createTable(merchantRules);
         await m.addColumn(transactions, transactions.categoryCandidates);
+      }
+      if (from < 4) {
+        await m.createTable(walletTransfers);
       }
     },
     beforeOpen: (details) async {
