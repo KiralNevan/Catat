@@ -295,6 +295,7 @@ void main() {
     final row = await db.transactionDao.byId('t1');
     expect(row!.kind, 'income');
     expect(row.categoryId, 'cat-3');
+    expect(edge.pushedEdits.single.kind, 'income');
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 10));
