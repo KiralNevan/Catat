@@ -87,7 +87,7 @@ HP Infinix X678B, build debug terbaru, mode gelap.
   Sekarang ringkasan terakhir di-cache per bulan: saat data baru dimuat,
   angka lama langsung tampil tanpa spinner. Screenshot 250 ms setelah tap
   sudah menunjukkan konten lengkap.
-- `flutter analyze` bersih; **208 tests passed**.
+- `flutter analyze` bersih; **209 tests passed**.
 
 ## Audit Lanjutan (2026-12-11)
 
@@ -102,14 +102,12 @@ ringkasan, dan aset.
 | Cold start menunggu `ensureProfile` ke server | Bisa menggantung di splash saat server lambat/mati | Timeout 2 dtk + profil default aman (`free`, `Asia/Jakarta`); tone lokal tetap dipakai |
 | `sync()` bisa jalan bersamaan dari shell, pull-to-refresh, dan capture | DB/network berebut, kerja ganda | Guard `_syncInFlight`; pemanggil kedua menunggu future yang sama |
 
-**Hasil ukur awal:** cold start debug `am start -W` **~3,0 dtk**
-(3 percobaan: 3073/3023/3022 ms). Angka ini termasuk build debug yang
-belum memakai lazy list dan timeout profil.
-
-**Build profile siap:** `app-dev-profile.apk` (103 MB, AOT, icon/font
-tree-shaken). Build ini belum sempat diukur di HP karena perangkat
-terputus; setelah tersambung, ukur cold start dan scroll dengan APK yang
-sama untuk membandingkan dengan debug.
+**Catatan pengukuran:** percobaan `am start -W` terakhir memberi
+**~3,0 dtk**, tetapi layar HP sedang terkunci sehingga angka itu belum
+valid sebagai cold start UI. Baseline valid sebelumnya adalah
+**1,18–1,49 dtk** (lihat bagian atas). Build profile AOT
+(`app-dev-profile.apk`, 103 MB) sudah terpasang; ukur ulang setelah layar
+dibuka untuk membandingkan dengan debug.
 
 **Rekomendasi berikutnya (belum dikerjakan):**
 - Ukur dan pakai build **profile/release** sebagai baseline rilis.
