@@ -190,10 +190,12 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
     required DateTime occurredAt,
     required String? note,
     required DateTime now,
+    String? kind,
   }) {
     return (update(transactions)..where((t) => t.id.equals(id))).write(
       TransactionsCompanion(
         amount: Value(amount),
+        kind: kind == null ? const Value.absent() : Value(kind),
         categoryId: Value(categoryId),
         walletId: Value(walletId),
         occurredAt: Value(occurredAt),

@@ -48,6 +48,13 @@ void main() {
         createdAt: now,
         updatedAt: now,
       ),
+      CategoriesCompanion.insert(
+        id: 'cat-3',
+        name: 'Gaji',
+        kind: const Value('income'),
+        createdAt: now,
+        updatedAt: now,
+      ),
     ]);
     await db.walletDao.upsertAll([
       WalletsCompanion.insert(
@@ -235,12 +242,59 @@ void main() {
     final dropdowns = tester
         .widgetList<DropdownButton<String>>(find.byType(DropdownButton<String>))
         .toList();
-    expect(dropdowns, hasLength(2));
+    expect(dropdowns, hasLength(3));
     final scheme = Theme.of(
       tester.element(find.text('Ubah transaksi')),
     ).colorScheme;
-    expect(dropdowns[0].dropdownColor, scheme.surfaceContainerHigh);
-    expect(dropdowns[1].dropdownColor, scheme.surfaceContainerHigh);
+    for (final dropdown in dropdowns) {
+      expect(dropdown.dropdownColor, scheme.surfaceContainerHigh);
+    }
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 10));
+  });
+
+  testWidgets('jenis bisa diubah dari pengeluaran ke pemasukan', (
+    tester,
+  ) async {
+    await insertTx(id: 't1', note: 'makan siang');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          syncEngineProvider.overrideWithValue(sync),
+          analyticsProvider.overrideWithValue(analytics),
+          clockProvider.overrideWithValue(() => now),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(body: TransactionHistoryList()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('makan siang'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('transaction-kind')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pemasukan').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('transaction-category-income')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gaji').last);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Simpan'));
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    final row = await db.transactionDao.byId('t1');
+    expect(row!.kind, 'income');
+    expect(row.categoryId, 'cat-3');
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 10));

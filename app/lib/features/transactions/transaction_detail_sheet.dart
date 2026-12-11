@@ -48,6 +48,7 @@ class _TransactionDetailSheetState
   late final TextEditingController _amount;
   late final TextEditingController _note;
   late DateTime _date;
+  late String _kind;
   String? _categoryId;
   String? _walletId;
   String? _error;
@@ -61,6 +62,7 @@ class _TransactionDetailSheetState
     );
     _note = TextEditingController(text: widget.transaction.note ?? '');
     _date = widget.transaction.occurredAt.toLocal();
+    _kind = widget.transaction.kind;
     _categoryId = widget.transaction.categoryId;
     _walletId = widget.transaction.walletId;
   }
@@ -133,6 +135,7 @@ class _TransactionDetailSheetState
         occurredAt: _date.toUtc(),
         note: note.isEmpty ? null : note,
         now: now,
+        kind: _kind,
       );
       await analytics.capture('capture_edited');
       if (categoryChanged) {
@@ -195,7 +198,7 @@ class _TransactionDetailSheetState
     final wallets =
         ref.watch(walletsProvider).asData?.value ?? const <Wallet>[];
     final visibleCategories = categories
-        .where((category) => category.kind == widget.transaction.kind)
+        .where((category) => category.kind == _kind)
         .toList();
 
     final categoryValue =
@@ -251,6 +254,38 @@ class _TransactionDetailSheetState
               ),
               const SizedBox(height: AppSpacing.md),
               DropdownButtonFormField<String>(
+                key: const ValueKey('transaction-kind'),
+                initialValue: _kind,
+                dropdownColor: scheme.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(20),
+                decoration: const InputDecoration(labelText: 'Jenis'),
+                items: const [
+                  DropdownMenuItem(
+                    value: 'expense',
+                    child: Text('Pengeluaran'),
+                  ),
+                  DropdownMenuItem(value: 'income', child: Text('Pemasukan')),
+                ],
+                onChanged: _saving
+                    ? null
+                    : (value) {
+                        if (value == null || value == _kind) return;
+                        final nextCategories = categories.where(
+                          (category) => category.kind == value,
+                        );
+                        setState(() {
+                          _kind = value;
+                          if (!nextCategories.any(
+                            (category) => category.id == _categoryId,
+                          )) {
+                            _categoryId = null;
+                          }
+                        });
+                      },
+              ),
+              const SizedBox(height: AppSpacing.md),
+              DropdownButtonFormField<String>(
+                key: ValueKey('transaction-category-$_kind'),
                 initialValue: categoryValue,
                 dropdownColor: scheme.surfaceContainerHigh,
                 borderRadius: BorderRadius.circular(20),
