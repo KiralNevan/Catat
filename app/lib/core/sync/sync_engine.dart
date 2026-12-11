@@ -36,7 +36,17 @@ class SyncEngine {
   Stream<SyncStatus> get status => _statusController.stream;
   SyncStatus get lastStatus => _lastStatus;
 
-  Future<void> sync() async {
+  Future<void>? _syncInFlight;
+
+  Future<void> sync() {
+    final running = _syncInFlight;
+    if (running != null) return running;
+    final future = _sync().whenComplete(() => _syncInFlight = null);
+    _syncInFlight = future;
+    return future;
+  }
+
+  Future<void> _sync() async {
     try {
       await pushPending();
       await pushEdits();
