@@ -84,6 +84,16 @@ class LocalEdgeClient implements EdgeClient {
   @override
   Future<void> pushWalletEdits(List<RemoteWalletEdit> edits) async {}
 
+  @override
+  Future<Set<String>> pushWalletTransfers(
+    List<RemoteWalletTransfer> transfers,
+  ) async {
+    return transfers.map((transfer) => transfer.id).toSet();
+  }
+
+  @override
+  Future<List<RemoteWalletTransfer>> pullWalletTransfers() async => const [];
+
   static final DateTime _stamp = DateTime.utc(2026, 1, 1);
 
   static final List<RemoteCategory> _localCategories = [

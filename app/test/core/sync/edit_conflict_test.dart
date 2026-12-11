@@ -240,6 +240,16 @@ class SharedServerClient implements EdgeClient {
 
   @override
   Future<void> pushWalletEdits(List<RemoteWalletEdit> edits) async {}
+
+  @override
+  Future<Set<String>> pushWalletTransfers(
+    List<RemoteWalletTransfer> transfers,
+  ) async {
+    return transfers.map((transfer) => transfer.id).toSet();
+  }
+
+  @override
+  Future<List<RemoteWalletTransfer>> pullWalletTransfers() async => const [];
 }
 
 class FakeConnectivity implements ConnectivityService {

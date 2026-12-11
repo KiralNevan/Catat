@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/db/app_database.dart';
 import '../../core/db/daos/wallet_dao.dart';
 import '../../core/theme/spacing.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/money_text.dart';
 import 'wallet_controller.dart';
+import 'wallet_transfer_controller.dart';
+import 'wallet_transfer_sheet.dart';
 
 class WalletListScreen extends ConsumerWidget {
   const WalletListScreen({super.key});
@@ -13,9 +16,19 @@ class WalletListScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final balances = ref.watch(walletBalancesProvider);
+    final transfers = ref.watch(walletTransfersProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Dompet')),
+      appBar: AppBar(
+        title: const Text('Dompet'),
+        actions: [
+          IconButton(
+            onPressed: () => showWalletTransferSheet(context),
+            icon: const Icon(Icons.swap_horiz),
+            tooltip: 'Pindah dana',
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _add(context, ref),
         icon: const Icon(Icons.add),
@@ -33,9 +46,14 @@ class WalletListScreen extends ConsumerWidget {
               message: 'Tambahkan dompet untuk memisahkan sumber dana.',
             );
           }
+          final transferRows = transfers.asData?.value ?? const [];
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
+              if (transferRows.isNotEmpty) ...[
+                _TransferHistory(transfers: transferRows, wallets: items),
+                const SizedBox(height: AppSpacing.md),
+              ],
               for (final wallet in items) _WalletTile(wallet: wallet),
               const SizedBox(height: 80),
             ],
@@ -60,6 +78,56 @@ class WalletListScreen extends ConsumerWidget {
         context,
       ).showSnackBar(SnackBar(content: Text(error.message)));
     }
+  }
+}
+
+class _TransferHistory extends StatelessWidget {
+  const _TransferHistory({required this.transfers, required this.wallets});
+
+  final List<WalletTransfer> transfers;
+  final List<WalletBalance> wallets;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final names = {for (final wallet in wallets) wallet.id: wallet.name};
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Pemindahan terakhir', style: theme.textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.sm),
+            for (final transfer in transfers.take(3))
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${names[transfer.fromWalletId] ?? 'Dompet'} → '
+                        '${names[transfer.toWalletId] ?? 'Dompet'}',
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ),
+                    MoneyText(
+                      transfer.amount,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

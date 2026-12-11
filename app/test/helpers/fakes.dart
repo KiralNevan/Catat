@@ -244,6 +244,8 @@ class TestEdgeClient implements EdgeClient {
   List<RemoteMerchantRule> rules = [];
   List<RemoteCategoryEdit> pushedCategories = [];
   List<RemoteWalletEdit> pushedWallets = [];
+  List<RemoteWalletTransfer> pushedTransfers = [];
+  List<RemoteWalletTransfer> pullTransfers = [];
   ReferenceData referenceData = const ReferenceData();
   int parseCalls = 0;
   String? lastSource;
@@ -291,6 +293,19 @@ class TestEdgeClient implements EdgeClient {
   @override
   Future<void> pushWalletEdits(List<RemoteWalletEdit> edits) async {
     pushedWallets.addAll(edits);
+  }
+
+  @override
+  Future<Set<String>> pushWalletTransfers(
+    List<RemoteWalletTransfer> transfers,
+  ) async {
+    pushedTransfers.addAll(transfers);
+    return transfers.map((transfer) => transfer.id).toSet();
+  }
+
+  @override
+  Future<List<RemoteWalletTransfer>> pullWalletTransfers() async {
+    return pullTransfers;
   }
 }
 
