@@ -87,7 +87,37 @@ HP Infinix X678B, build debug terbaru, mode gelap.
   Sekarang ringkasan terakhir di-cache per bulan: saat data baru dimuat,
   angka lama langsung tampil tanpa spinner. Screenshot 250 ms setelah tap
   sudah menunjukkan konten lengkap.
-- `flutter analyze` bersih; **207 tests passed**.
+- `flutter analyze` bersih; **208 tests passed**.
+
+## Audit Lanjutan (2026-12-11)
+
+Fokus: apa yang masih membuat aplikasi terasa lambat setelah fix simpan,
+ringkasan, dan aset.
+
+| Temuan | Dampak | Tindakan |
+|---|---|---|
+| APK yang diuji adalah **debug/JIT** | Paling besar; debug bisa 2–5× lebih lambat dari release | Siapkan build **profile/release** untuk uji rasa |
+| Riwayat transaksi memakai `ListView(children: ...)` | Semua kartu (sampai 500) dibangun walau belum terlihat | Ganti ke `ListView.builder` + item datar; hanya viewport yang dibangun |
+| `BackdropFilter` di kartu Catat dan hero Ringkasan | Rasterisasi blur saat scroll/frame | Blur dimatikan di kartu Catat, hero Ringkasan, profil, kategori, top expense |
+| Cold start menunggu `ensureProfile` ke server | Bisa menggantung di splash saat server lambat/mati | Timeout 2 dtk + profil default aman (`free`, `Asia/Jakarta`); tone lokal tetap dipakai |
+| `sync()` bisa jalan bersamaan dari shell, pull-to-refresh, dan capture | DB/network berebut, kerja ganda | Guard `_syncInFlight`; pemanggil kedua menunggu future yang sama |
+
+**Hasil ukur awal:** cold start debug `am start -W` **~3,0 dtk**
+(3 percobaan: 3073/3023/3022 ms). Angka ini termasuk build debug yang
+belum memakai lazy list dan timeout profil.
+
+**Build profile siap:** `app-dev-profile.apk` (103 MB, AOT, icon/font
+tree-shaken). Build ini belum sempat diukur di HP karena perangkat
+terputus; setelah tersambung, ukur cold start dan scroll dengan APK yang
+sama untuk membandingkan dengan debug.
+
+**Rekomendasi berikutnya (belum dikerjakan):**
+- Ukur dan pakai build **profile/release** sebagai baseline rilis.
+- Index SQLite untuk `transactions(occurred_at)` dan `client_id` bila data
+  sudah puluhan ribu.
+- Sync inkremental/deferred agar full sync tidak berbarengan dengan frame
+  pertama.
+- Pagination riwayat (mis. 50 per halaman) bila data sudah sangat banyak.
 
 ## Sisa
 
