@@ -1,7 +1,7 @@
 # Verifikasi Pemindahan Dana Antar Dompet
 
 **Tanggal:** 2026-12-11
-**Status:** Implementasi + test otomatis selesai; uji UI perangkat pending.
+**Status:** ✅ Selesai — test otomatis + uji UI perangkat lulus.
 
 ## Cakupan
 
@@ -36,9 +36,23 @@ Test baru:
 - `009_wallet_transfers_test.sql`: user A bisa transfer, user B tidak
   melihat/memakai dompet A.
 
+## Uji Perangkat (2026-12-11)
+
+- Tab Dompet → **Pindah dana** terbuka di build profile.
+- Transfer uji **Rp1.000** dari **E-wallet → Rekening bank**:
+  - E-wallet `-Rp900.000` → `-Rp901.000`
+  - Rekening bank `Rp3.500.000` → `Rp3.501.000`
+  - **Pemindahan terakhir** menampilkan `E-wallet → Rekening bank Rp1.000`
+  - baris lokal `sync_status=synced`
+- Ringkasan tidak terpengaruh: masuk `Rp3.500.000`, keluar `Rp900.000`,
+  sisa `+Rp2.600.000`.
+- Cold start profile terukur **1,27–1,55 dtk** (3 percobaan, layar terbuka).
+- Catatan: transfer uji Rp1.000 masih tersimpan karena belum ada UI hapus.
+
 ## Sisa
 
-- Uji UI di HP belum dilakukan karena layar perangkat terkunci.
 - Belum ada edit/hapus transfer atau pemilih tanggal; transfer memakai waktu
   sekarang.
+- Transfer lewat kalimat suara/teks belum didukung; saat ini lewat tombol
+  Dompet.
 

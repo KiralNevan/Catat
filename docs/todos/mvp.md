@@ -413,17 +413,19 @@ Fondasi dikerjakan sekali di awal. Frontend dan backend fondasi boleh berjalan b
 
 ### F8.1 — Pemindahan dana antar dompet (tambahan disetujui 2026-12-11)
 
-**Status:** 🟨 Implementasi selesai; validasi UI perangkat pending.
+**Status:** ✅ Selesai (2026-12-11)
 
 - [x] F8.1.1 Tabel lokal `wallet_transfers` + migrasi schema v4 + DAO.
 - [x] F8.1.2 Saldo dompet menghitung transfer masuk/keluar.
 - [x] F8.1.3 Sheet **Pindah dana** di tab Dompet + validasi.
 - [x] F8.1.4 Sync push/pull transfer + RLS/trigger kepemilikan dompet.
 - [x] F8.1.5 Test saldo, controller, dan pgTAP dua akun.
-- [ ] F8.1.6 Uji UI di HP (buka kunci layar diperlukan).
+- [x] F8.1.6 Uji UI di HP: transfer Rp1.000 E-wallet → Rekening bank,
+      saldo berubah, riwayat tampil, Ringkasan tidak terpengaruh.
 
-**Bukti otomatis:** 211 Flutter tests, 68 Deno tests, 77 pgTAP tests;
-`supabase db advisors` bersih.
+**Bukti otomatis:** 212 Flutter tests, 68 Deno tests, 77 pgTAP tests;
+`supabase db advisors` bersih. Cold start profile **1,27–1,55 dtk**.
+Detail: `docs/test-reports/wallet-transfer.md`.
 
 ---
 

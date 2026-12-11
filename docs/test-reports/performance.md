@@ -102,12 +102,15 @@ ringkasan, dan aset.
 | Cold start menunggu `ensureProfile` ke server | Bisa menggantung di splash saat server lambat/mati | Timeout 2 dtk + profil default aman (`free`, `Asia/Jakarta`); tone lokal tetap dipakai |
 | `sync()` bisa jalan bersamaan dari shell, pull-to-refresh, dan capture | DB/network berebut, kerja ganda | Guard `_syncInFlight`; pemanggil kedua menunggu future yang sama |
 
-**Catatan pengukuran:** percobaan `am start -W` terakhir memberi
-**~3,0 dtk**, tetapi layar HP sedang terkunci sehingga angka itu belum
-valid sebagai cold start UI. Baseline valid sebelumnya adalah
-**1,18–1,49 dtk** (lihat bagian atas). Build profile AOT
-(`app-dev-profile.apk`, 103 MB) sudah terpasang; ukur ulang setelah layar
-dibuka untuk membandingkan dengan debug.
+**Hasil build profile AOT (layar terbuka):** cold start **1,27–1,55 dtk**
+(TotalTime 1266/1307/1547 ms; 3 percobaan). Build debug sebelumnya sempat
+memberi ~3,0 dtk, tetapi angka itu diukur saat layar terkunci sehingga
+tidak dipakai sebagai baseline.
+
+**Penting:** build profile incremental pernah memakai snapshot Dart lama
+(UI transfer tidak muncul meski sumber sudah berubah). Setelah
+`flutter clean` + build ulang, fitur muncul. Untuk build rilis, selalu
+lakukan clean build agar snapshot tidak stale.
 
 **Rekomendasi berikutnya (belum dikerjakan):**
 - Ukur dan pakai build **profile/release** sebagai baseline rilis.
