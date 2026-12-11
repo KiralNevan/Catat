@@ -135,7 +135,6 @@ class SupabaseEdgeClient implements EdgeClient {
           rules
               .map(
                 (rule) => {
-                  'user_id': userId,
                   'pattern': rule.pattern,
                   'category_id': rule.categoryId,
                 },
@@ -167,7 +166,6 @@ class SupabaseEdgeClient implements EdgeClient {
         .map(
           (edit) => {
             'id': edit.id,
-            'user_id': userId,
             'name': edit.name,
             'kind': edit.kind,
             'sort_order': edit.sortOrder,
@@ -195,7 +193,6 @@ class SupabaseEdgeClient implements EdgeClient {
     for (final edit in ordered) {
       await _client.from('wallets').upsert({
         'id': edit.id,
-        'user_id': userId,
         'name': edit.name,
         'opening_balance': edit.openingBalance,
         'is_default': edit.isDefault,
@@ -214,7 +211,6 @@ class SupabaseEdgeClient implements EdgeClient {
         .map(
           (transfer) => {
             'id': transfer.id,
-            'user_id': userId,
             'from_wallet_id': transfer.fromWalletId,
             'to_wallet_id': transfer.toWalletId,
             'amount': transfer.amount,
