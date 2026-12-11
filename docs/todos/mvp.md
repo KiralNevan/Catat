@@ -5,7 +5,7 @@
 **Plan fase:** [`../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md`](../superpowers/plans/2026-12-09-pencatat-keuangan-llm-mvp.md)
 **Plan per fitur:** [`../superpowers/plans/features/README.md`](../superpowers/plans/features/README.md)
 
-**Status keseluruhan:** 🟪 Rilis MVP — semua fitur ✅; branding BilangAja ✅; UX restructure ✅; berikutnya closed testing + produksi
+**Status keseluruhan:** 🟪 Rilis MVP — semua fitur ✅; branding BilangAja ✅; UX restructure ✅; hardening + transfer ✅; berikutnya closed testing + produksi
 
 ---
 
@@ -729,6 +729,71 @@ Bilang | Ringkasan | Dompet | Kategori
   FAB Dompet/Kategori, `Jajan` tersimpan + sync.
 - Widget baru terpasang, total ikut berubah, dan tap mic membuka sheet suara.
 - Detail: `docs/test-reports/ux-restructure.md`.
+
+---
+
+## 12A. Hardening & Bugfix 2026-12-11
+
+**Status:** ✅ Selesai (otomatis + uji perangkat untuk item utama)
+**Tujuan:** mencatat pekerjaan di luar fitur MVP awal agar tidak hilang
+dari riwayat.
+
+### Branding & UX
+
+- [x] Rebranding **BilangAja** (`bilangaja.com`, maskot Aja, palet, Nunito,
+      ikon adaptif, splash, widget, notifikasi).
+- [x] UX restructure U1–U5: profil di Ringkasan, Settings murni, footer
+      4 tujuan, Dompet/Kategori punya aksi tambah.
+
+### Performa
+
+- [x] Simpan teks/suara lokal-first; tidak menunggu LLM/server.
+- [x] Cache Ringkasan per bulan + reset saat `session.userId` berubah.
+- [x] Aset branding tidak terpakai dihapus; bundle 1,88 MB → 0,83 MB;
+      `cacheWidth` maskot.
+- [x] Blur `BackdropFilter` dihapus dari kartu Catat/Ringkasan utama.
+- [x] Riwayat transaksi memakai `ListView.builder` (lazy).
+- [x] Bootstrap timeout profil 2 dtk; sync dedupe; full sync tidak dobel.
+- [x] Build profile AOT + cold start **1,27–1,55 dtk**. Catatan:
+      profile incremental pernah memakai snapshot lama; clean build
+      diperlukan.
+
+### Kategori, pemasukan, catatan
+
+- [x] Koreksi chip kategori menyimpan rule “selalu” (piscok → Makanan).
+- [x] Deteksi pemasukan `jual`/`jualan`/`dagang`/`omzet`/`dividen`/`dll.`;
+      `jual saham` → Lain-lain income.
+- [x] `gopay`/`go pay` tidak lagi dianggap Transportasi.
+- [x] Kata kunci makanan/minuman (`teh`, `susu`, `tempe`, dst.).
+- [x] Note dibersihkan dari nominal, nama dompet, dan kata sambung
+      menggantung.
+- [x] Sheet koreksi bisa mengubah **Jenis** Pengeluaran ↔ Pemasukan.
+- [x] Dropdown kategori/dompet memakai latar opaque.
+
+### Backend & sinkronisasi
+
+- [x] `pushWalletEdits` memakai `upsert` + `user_id`; dompet baru offline
+      ikut tersinkron.
+- [x] Migrasi hardening: `set_updated_at` search_path, policy kategori
+      dipisah insert/update/delete; `supabase db advisors` bersih.
+- [x] Pemindahan dana antar dompet F8.1 (tabel terpisah, saldo, sync, RLS).
+- [x] Test: **212 Flutter**, **68 Deno**, **77 pgTAP/RLS**.
+
+### Bukti & laporan
+
+- `docs/test-reports/performance.md`
+- `docs/test-reports/qa-audit.md`
+- `docs/test-reports/wallet-transfer.md`
+- `docs/test-reports/ux-restructure.md`
+- `docs/test-reports/f1.md`, `f2.md`, `f3.md`, `f4.md`, `f5.md`
+
+### Sisa sebelum rilis
+
+- [ ] Closed testing Play Console + 12 penguji/14 hari.
+- [ ] Env produksi (`app/env/prod.local.json`), Supabase cloud, LLM
+      produksi.
+- [ ] Clean build AAB release + screenshot store.
+- [ ] Regression penuh app lock/widget/deep link di build rilis.
 
 ---
 

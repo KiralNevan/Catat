@@ -109,12 +109,13 @@ Aturan: **jangan centang tanpa bukti**. Tempel command/hasil atau catatan uji ma
 
 ## 2. Checklist Rilis MVP
 
-**Prasyarat:** F0–F8, F15, F18 semua `✅ Selesai`.
+**Prasyarat:** F0–F8 (termasuk F8.1 pemindahan dana), F15, F18 semua
+`✅ Selesai`.
 
 ### 2.1 Regresi
 
 - [ ] Onboarding → capture teks → suara → edit → hapus → ringkasan.
-- [ ] Dompet, pemasukan, saldo.
+- [ ] Dompet, pemasukan, saldo, pemindahan dana antar dompet.
 - [ ] Kunci aplikasi, widget, pengingat.
 - [ ] Hapus akun + data hilang.
 - [ ] Offline → online tanpa duplikat.
