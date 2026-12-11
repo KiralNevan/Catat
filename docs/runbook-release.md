@@ -15,6 +15,14 @@ di repo; file `*.local.json`, keystore, dan key.properties berada di luar git.
 
 ## 2. Konfigurasi production
 
+0. Login Supabase CLI (wajib, sekali):
+   ```bash
+   supabase login
+   ```
+   Alternatif non-interaktif: buat Personal Access Token di dashboard
+   Supabase, lalu jalankan `supabase login --token <token>` dari terminal
+   lokal. **Jangan** menaruh token di repo, chat, atau file yang di-commit.
+   Setelah login, `supabase projects list` harus menampilkan project.
 1. Buat `app/env/prod.local.json` (di-ignore git):
    ```json
    {
@@ -28,6 +36,8 @@ di repo; file `*.local.json`, keystore, dan key.properties berada di luar git.
    ```
 2. Hubungkan CLI: `supabase link --project-ref <ref>`.
 3. Push skema: `supabase db push` (atau `supabase migration up` di staging).
+   **Jangan** `supabase db reset` di project produksi. Migrasi yang harus
+   masuk termasuk `wallet_transfers` dan default `user_id = auth.uid()`.
 4. Deploy functions:
    ```bash
    supabase functions deploy parse-transaction
