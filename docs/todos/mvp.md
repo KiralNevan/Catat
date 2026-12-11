@@ -817,8 +817,8 @@ dari riwayat.
 - [ ] R1 Regression semua fitur MVP (F0–F8, F15, F18).
 - [ ] R2 RLS audit dua akun + Supabase Security Advisor.
 - [ ] R3 Checklist keamanan PRD 9.6 tercentang.
-- [ ] R4 Performa: cold start < 2 dtk, 10.000 transaksi < 100 ms, scroll 200 kartu. *(1,18–1,49 dtk; 10k = 22 ms; simpan tidak lagi menunggu server; aset brand 1,88 MB → 0,83 MB; scroll 200 kartu pending — lihat `docs/test-reports/performance.md`)*
-- [ ] R5 Ukuran AAB wajar; build obfuscate + simbol Sentry. *(build + tanda tangan lulus; final menunggu env produksi)*
+- [ ] R4 Performa: cold start < 2 dtk, 10.000 transaksi < 100 ms, scroll 200 kartu. *(profile 1,27–1,55 dtk; 10k = 22 ms; aset brand 1,88 MB → 0,83 MB; lazy list + blur dikurangi; scroll 200 kartu pending — lihat `docs/test-reports/performance.md`)*
+- [ ] R5 Ukuran AAB wajar; build obfuscate + simbol. *(AAB produksi 67,8 MB, clean build, `jar verified`, simbol di `build/symbols`; upload Play pending)*
 - [ ] R6 Play Console: listing, privacy URL, Data safety, content rating.
 - [ ] R7 Internal testing 5+ penguji; closed testing 12+ penguji / 14 hari (sesuai kebijakan terbaru).
 - [ ] R8 Sentry/PostHog menerima event; alert biaya LLM & 5xx.
@@ -842,6 +842,19 @@ dari riwayat.
   screenshot store, dan review visual HP (adb terputus).
 - Runbook: `docs/runbook-release.md`; laporan: `docs/test-reports/mvp-release.md`.
 
-
-
-
+**Status 2026-12-11 (produksi):**
+- Supabase cloud `bilangaja` (`kscsgrhtwyfqwjasbrsi`, `ap-southeast-1`)
+  dibuat; 8 migrasi diterapkan via `db push`; `parse-transaction` dan
+  `delete-account` dideploy; secret LLM di-set; function grants
+  SECURITY DEFINER direvoke; `db lint` produksi bersih.
+- Auth produksi: anonymous + manual linking aktif, site URL
+  `https://bilangaja.com`, redirect `bilangaja://login-callback`,
+  Google provider aktif.
+- Uji produksi API: `es teh` → confirmed; `jual saham` → income
+  Lain-lain; delete-account lulus; RLS dua anon user lulus (A 4 dompet +
+  1 transfer, B 3 dompet + 0 transfer).
+- AAB produksi clean build 67,8 MB + APK 70 MB; `jar verified`
+  (CN `bilangaja.com`); `prod.local.json` memakai publishable key.
+- Sisa: rotasi legacy service_role/JWT, redirect URI Google Cloud,
+  Sentry/PostHog, upload Play Console + closed testing, regression rilis.
+- Detail: `docs/test-reports/production-setup.md`.
