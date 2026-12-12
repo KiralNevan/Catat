@@ -23,6 +23,11 @@ konfigurasi eksternal masih menunggu akun pengguna.
   - redirect `bilangaja://login-callback`,
   - Google provider aktif (client ID/secret dari env).
 - `app/env/prod.local.json` diisi URL + publishable key (gitignored).
+- Legacy `anon`/`service_role` API keys **disabled**; legacy JWT secret
+  **revoked**. Functions diubah agar memakai `SUPABASE_PUBLISHABLE_KEYS` /
+  `SUPABASE_SECRET_KEYS` (fallback legacy untuk lokal), lalu dideploy ulang.
+- Uji setelah revoke: anonymous signup, `parse-transaction`, dan
+  `delete-account` tetap lulus.
 - AAB release clean build:
   `app/build/app/outputs/bundle/prodRelease/app-prod-release.aab`
   (67,8 MB), `jarsigner` → **jar verified**, CN `bilangaja.com`.

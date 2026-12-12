@@ -855,6 +855,8 @@ dari riwayat.
   1 transfer, B 3 dompet + 0 transfer).
 - AAB produksi clean build 67,8 MB + APK 70 MB; `jar verified`
   (CN `bilangaja.com`); `prod.local.json` memakai publishable key.
+- Legacy `anon`/`service_role` disabled; legacy JWT secret revoked;
+  functions memakai env publishable/secret baru dan sudah diuji ulang.
 - Sisa: rotasi legacy service_role/JWT, redirect URI Google Cloud,
   Sentry/PostHog, upload Play Console + closed testing, regression rilis.
 - Detail: `docs/test-reports/production-setup.md`.
