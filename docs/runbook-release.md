@@ -98,6 +98,24 @@ flutter build appbundle --release --flavor prod \
 - Internal testing 5+ penguji, lalu closed testing sesuai kebijakan terbaru.
 - Staged rollout 5–10% setelah crash-free ≥ 99%.
 
+## 4A. Distribusi gratis (tanpa Play Console)
+
+Gunakan bila Play Console $25 ditunda:
+
+```bash
+gh release create v0.1.0-beta.N \
+  app/build/app/outputs/flutter-apk/app-prod-release.apk \
+  --prerelease --title "BilangAja Beta 0.1.N" \
+  --notes-file <catatan-rilis>
+```
+
+- APK harus release-signed dan memakai `env/prod.local.json`.
+- Sertakan checksum SHA-256.
+- Jelaskan bahwa ini sideload, bukan Play Store, dan update tidak otomatis.
+- Bila nanti pindah ke Play App Signing, tester mungkin perlu
+  uninstall/reinstall.
+- Catat di `docs/test-reports/beta-release.md`.
+
 ## 5. Monitoring
 
 - Sentry: crash/ANR; simbol dari `build/symbols`.
