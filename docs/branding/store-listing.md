@@ -21,7 +21,7 @@ tidak dipakai karena melebihi batas Google Play.
 >
 > - Catat lewat teks atau suara
 > - Ringkasan bulanan dan kategori
-> - Dompet, pemasukan, dan saldo
+> - Dompet, pemasukan, saldo, dan pindah dana antar dompet
 > - Kunci aplikasi dan widget
 > - Data tersimpan lokal; bisa dihapus kapan saja
 >
@@ -30,8 +30,9 @@ tidak dipakai karena melebihi batas Google Play.
 ## Aset
 
 - Ikon 512×512: `docs/branding/icon-1024.png` (turunkan ke 512).
-- Screenshot ponsel: `docs/branding/previews/device_*.png`.
-- Feature graphic: belum dibuat.
+- Screenshot ponsel 1080×1920: `docs/branding/play/screenshot-1.png` s.d.
+  `screenshot-3.png`.
+- Feature graphic 1024×500: `docs/branding/play/feature-graphic.png`.
 - Privacy policy: https://kiralnevan.github.io/Catat/privacy-policy.html
 
 ## Catatan
