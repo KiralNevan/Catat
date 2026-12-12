@@ -5,9 +5,23 @@ import {
 } from "npm:@supabase/supabase-js@2";
 import { HttpError } from "./http.ts";
 
+function namedKey(pluralEnv: string, legacyEnv: string): string | null {
+  const raw = Deno.env.get(pluralEnv);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as Record<string, string>;
+      const key = parsed["default"];
+      if (key) return key;
+    } catch {
+      // Fall through ke env legacy.
+    }
+  }
+  return Deno.env.get(legacyEnv) ?? null;
+}
+
 export function adminClient(): SupabaseClient {
   const url = Deno.env.get("SUPABASE_URL");
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const key = namedKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !key) {
     throw new HttpError(500, "internal", "Supabase env belum lengkap.");
   }
@@ -23,7 +37,7 @@ export async function requireUser(
   if (!authorization) throw new HttpError(401, "unauthorized");
 
   const url = Deno.env.get("SUPABASE_URL");
-  const key = Deno.env.get("SUPABASE_ANON_KEY");
+  const key = namedKey("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY");
   if (!url || !key) {
     throw new HttpError(500, "internal", "Supabase env belum lengkap.");
   }
