@@ -857,6 +857,9 @@ dari riwayat.
   (CN `bilangaja.com`); `prod.local.json` memakai publishable key.
 - Legacy `anon`/`service_role` disabled; legacy JWT secret revoked;
   functions memakai env publishable/secret baru dan sudah diuji ulang.
-- Sisa: rotasi legacy service_role/JWT, redirect URI Google Cloud,
-  Sentry/PostHog, upload Play Console + closed testing, regression rilis.
-- Detail: `docs/test-reports/production-setup.md`.
+- Sisa: redirect URI Google Cloud, Sentry/PostHog, Play Console + closed
+  testing, regression rilis.
+- **Distribusi beta gratis:** GitHub pre-release `v0.1.0-beta.1` (APK +
+  checksum) dibuat 2026-12-12; Play Console $25 ditunda. Detail:
+  `docs/test-reports/beta-release.md`.
+- Detail produksi: `docs/test-reports/production-setup.md`.
