@@ -12,11 +12,16 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../helpers/fakes.dart';
 
 void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('id_ID');
+  });
+
   final now = DateTime.utc(2026, 12, 10, 12);
   late AppDatabase db;
   late TestEdgeClient edge;
