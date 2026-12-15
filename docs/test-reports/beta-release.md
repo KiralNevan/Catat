@@ -13,7 +13,7 @@
 - Certificate SHA-256:
   `8dd438518b7b33c76b88205104c6b5f710b5bc5dd75fbf2ebf94a8e2bc881191`
 - File SHA-256:
-  `3b8d5f459fa54e853cd29ca41b38266be2ed165ca0e6c05ef4a0367a7a044c6f`
+  `d6c456fe14d42bd624c4bd2f4a956c1f58e4d91f86310986dca5f44414a8a66e`
 
 ## Konteks
 
@@ -29,6 +29,15 @@
 2. Izinkan install dari sumber tidak dikenal.
 3. Uninstall versi BilangAja lain bila tanda tangannya berbeda.
 4. Install dan buka.
+
+## Insiden build
+
+- Build release incremental sempat memakai snapshot Dart/AOT lama: aplikasi
+  stuck di splash / “Gagal menyiapkan akun”, sementara build debug dan
+  profile dengan backend yang sama berhasil.
+- `flutter clean` + build ulang release memperbaiki; APK baru diuji di HP
+  sampai layar onboarding dan menggantikan asset release.
+- **Selalu `flutter clean` sebelum build AAB/APK rilis.**
 
 ## Batasan
 
