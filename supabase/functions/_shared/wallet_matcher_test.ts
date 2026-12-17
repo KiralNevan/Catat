@@ -1,4 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
+import { matchCategory } from "./category_matcher.ts";
 import { matchWallet, stripWalletMentions } from "./wallet_matcher.ts";
 
 const wallets = [
@@ -18,6 +19,15 @@ Deno.test("matchWallet mengenali alias populer", () => {
   assertEquals(matchWallet("ovo 10rb", wallets), "ewallet");
   assertEquals(matchWallet("bca 50rb", wallets), "bank");
   assertEquals(matchWallet("cash 5rb", wallets), "tunai");
+});
+
+Deno.test("matchWallet mengenali alias tambahan", () => {
+  assertEquals(matchWallet("bayar pakai linkaja 10rb", wallets), "ewallet");
+  assertEquals(matchWallet("transfer bsi 50rb", wallets), "bank");
+  assertEquals(matchWallet("pakai jago 20rb", wallets), "bank");
+  assertEquals(matchWallet("seabank 100rb", wallets), "bank");
+  assertEquals(matchWallet("jenius 25rb", wallets), "bank");
+  assertEquals(matchWallet("bca digital 30rb", wallets), "bank");
 });
 
 Deno.test("matchWallet tidak menebak dari merchant", () => {
@@ -47,4 +57,16 @@ Deno.test("stripWalletMentions membersihkan nama dan alias dompet", () => {
   );
   assertEquals(stripWalletMentions("bayar pakai gopay", wallets), "bayar");
   assertEquals(stripWalletMentions("makan siang", wallets), "makan siang");
+});
+
+Deno.test("kategori dicocokkan setelah sinyal dompet dibuang", () => {
+  const categories = [
+    { id: "makan", name: "Makanan", kind: "expense" },
+    { id: "transport", name: "Transportasi", kind: "expense" },
+  ];
+  const cleaned = stripWalletMentions(
+    "es teh manis hangat 5000 gopay",
+    wallets,
+  );
+  assertEquals(matchCategory(cleaned, [], categories), "makan");
 });

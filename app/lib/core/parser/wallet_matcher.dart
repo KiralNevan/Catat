@@ -8,14 +8,26 @@ const _walletAliases = <String, String>{
   'dana': 'E-wallet',
   'shopeepay': 'E-wallet',
   'shopee pay': 'E-wallet',
+  'linkaja': 'E-wallet',
+  'link aja': 'E-wallet',
   'tunai': 'Tunai',
   'cash': 'Tunai',
   'rekening': 'Rekening bank',
   'bank': 'Rekening bank',
   'bca': 'Rekening bank',
+  'bca digital': 'Rekening bank',
   'bri': 'Rekening bank',
   'bni': 'Rekening bank',
   'mandiri': 'Rekening bank',
+  'bsi': 'Rekening bank',
+  'jago': 'Rekening bank',
+  'bank jago': 'Rekening bank',
+  'seabank': 'Rekening bank',
+  'sea bank': 'Rekening bank',
+  'jenius': 'Rekening bank',
+  'permata': 'Rekening bank',
+  'cimb': 'Rekening bank',
+  'danamon': 'Rekening bank',
 };
 
 /// Mencocokkan nama dompet atau alias umum. Tidak menebak dari merchant.
@@ -24,17 +36,25 @@ String? matchWallet(String text, List<Wallet> wallets) {
   if (normalized.isEmpty) return null;
   final haystack = ' $normalized ';
 
-  for (final wallet in wallets) {
+  final orderedWallets = [...wallets]
+    ..sort(
+      (a, b) => normalizeCategoryText(
+        b.name,
+      ).length.compareTo(normalizeCategoryText(a.name).length),
+    );
+  for (final wallet in orderedWallets) {
     if (wallet.deletedAt != null) continue;
     final name = normalizeCategoryText(wallet.name);
     if (name.isEmpty) continue;
     if (haystack.contains(' $name ')) return wallet.id;
   }
 
-  for (final entry in _walletAliases.entries) {
+  final aliases = _walletAliases.entries.toList()
+    ..sort((a, b) => b.key.length.compareTo(a.key.length));
+  for (final entry in aliases) {
     if (!haystack.contains(' ${entry.key} ')) continue;
     final target = entry.value.toLowerCase();
-    for (final wallet in wallets) {
+    for (final wallet in orderedWallets) {
       if (wallet.deletedAt != null) continue;
       if (wallet.name.toLowerCase() == target) return wallet.id;
     }

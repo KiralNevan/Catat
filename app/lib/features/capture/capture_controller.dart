@@ -93,7 +93,8 @@ class CaptureController extends Notifier<CaptureViewState> {
         final note = noteSource.length > 120
             ? noteSource.substring(0, 120)
             : noteSource;
-        final match = matchCategoryDetailed(segment, rules, categories);
+        final categoryText = stripWalletMentions(segment, wallets);
+        final match = matchCategoryDetailed(categoryText, rules, categories);
         final walletId = matchWallet(segment, wallets) ?? defaultWallet?.id;
         rows.add(
           TransactionsCompanion.insert(
