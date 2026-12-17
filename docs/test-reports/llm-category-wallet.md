@@ -51,20 +51,52 @@ Hasil:
 | Kategori salah oleh matcher | 0 |
 | Perlu LLM | 16 (13,0%) |
 
-**Catatan:** akurasi LLM live (16 kasus yang belum resolve + seluruh
-dataset) belum diukur di run ini; script evaluasi live manual/nightly
-menyusul di Fase 2–3 agar tidak memanggil LLM asli di CI.
+## Fase 2 — Prompt `parse-v3`
+
+Perubahan:
+
+- `PARSE_PROMPT_VERSION = "parse-v3"` (`_shared/prompt.ts`).
+- Aturan eksplisit: dompet adalah metode bayar, bukan kategori; alias dompet
+  diabaikan saat memilih kategori; makanan/minuman sehari-hari → Makanan;
+  sinyal pemasukan → income; tanpa sinyal dompet `wallet_id=null` (server
+  memilih default); note tanpa nominal/dompet; jangan mengarang UUID.
+- Enam contoh few-shot berbasis nama kategori/dompet (tanpa UUID palsu):
+  es teh + gopay, bakso + BCA, jual saham, gaji + BCA, tempe + gopay,
+  dan kasus ambigu.
+- Payload user diringkas lewat `buildParseLlmPayload`: hanya `now`, `text`,
+  kategori `{id,name,kind}`, dompet `{id,name}`; `sessionId` dan field
+  internal lain tidak dikirim ke model.
+- Test baru: `prompt_test.ts` dan test payload di `llm_test.ts`.
+
+### Evaluasi LLM live (produksi)
+
+Script: `scripts/eval-category-wallet-live.ts` (manual, bukan CI; user uji
+anonim dibuat dan dihapus; rotasi user otomatis saat kuota LLM free 429).
+Dataset 123 kasus, `llm_unavailable=0`, gagal HTTP 0.
+
+| Metrik | `parse-v2` (sebelum) | `parse-v3` (sesudah) |
+|---|---|---|
+| Akurasi kategori | 123/123 (100%) | 123/123 (100%) |
+| Akurasi dompet | 123/123 (100%) | 123/123 (100%) |
+| Akurasi kind | 123/123 (100%) | 123/123 (100%) |
+| Latensi p50 | 328 ms | 261 ms |
+| Latensi p95 | 4.780 ms | 4.226 ms |
+| Latensi max | 6.984 ms | 7.546 ms |
+
+Catatan: akurasi sudah mencapai ceiling pada dataset ini, sehingga nilai
+utama `parse-v3` adalah aturan eksplisit + payload lebih kecil; p50/p95
+tidak memburuk (p95 turun ~11,6%). Dompet tanpa sinyal dianggap dompet
+default pada evaluasi live.
 
 ## Test
 
 - Flutter: **215 tests passed** (analyze bersih).
-- Deno: **70 tests passed** (fmt/lint bersih).
-- Test baru: `wallet_matcher_test.dart`, `wallet_matcher_test.ts`,
-  `capture_controller_test.dart` (dompet tidak mengubah kategori).
+- Deno: **72 tests passed** (fmt/lint bersih).
+- Test baru: alias/longest-wallet, dompet tidak mengubah kategori,
+  `prompt_test.ts`, payload ringkas di `llm_test.ts`.
 
 ## Sisa
 
-- Fase 2: prompt `parse-v3` + few-shot.
 - Fase 3: efisiensi retry/timeout + metrik `category_source`/`wallet_source`.
 - Fase 4 opsional: belajar rule dompet dari koreksi.
-- Evaluasi LLM live manual/nightly.
+- Dataset perlu ditambah kasus nyata dari beta agar akurasi tidak overfit.

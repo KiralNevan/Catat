@@ -799,15 +799,16 @@ dari riwayat.
 
 ## 12B. Peningkatan LLM Kategori & Dompet
 
-**Status:** 🟨 Fase 0–1 selesai (2026-12-17); Fase 2–4 belum
+**Status:** 🟨 Fase 0–2 selesai (2026-12-17); Fase 3–4 belum
 **Plan:** [F3-F8 peningkatan LLM](../superpowers/plans/features/mvp/F3-F8-peningkatan-llm-kategori-dompet.md)
 
 - [x] E0 Dataset evaluasi kategori/dompet + baseline akurasi/latensi.
   *(123 kasus; deterministik 87,0% resolve, 100% benar, 16 kasus perlu LLM)*
 - [x] E1 Matcher deterministik: kategori dicocokkan tanpa sinyal dompet,
       alias dompet diperluas, audit tabrakan kamus.
-- [ ] E2 Prompt `parse-v3`: aturan dompet bukan kategori, contoh makanan/
+- [x] E2 Prompt `parse-v3`: aturan dompet bukan kategori, contoh makanan/
       minuman/income, daftar kategori/dompet ringkas.
+  *(live eval 123/123 kategori/dompet/kind; p95 4.780 → 4.226 ms)*
 - [ ] E3 Efisiensi: retry selektif, timeout terukur, metrik non-PII
       (category_source/wallet_source).
 - [ ] E4 Opsional: belajar rule dompet dari koreksi user.
@@ -820,7 +821,9 @@ tanpa regresi RLS/prompt injection.
 - `deno run --allow-read scripts/eval-category-wallet.ts` — 123 kasus,
   kategori 107/123 (87,0%) resolve, 107/107 benar, dompet 121/121 benar,
   16 kasus (13,0%) perlu LLM.
-- Flutter **215 tests**, Deno **70 tests** lulus; analyze/fmt/lint bersih.
+- Flutter **215 tests**, Deno **72 tests** lulus; analyze/fmt/lint bersih.
+- Live produksi `parse-v3`: 123/123 akurasi kategori, dompet, kind;
+  `llm_unavailable=0`; p50 261 ms, p95 4.226 ms (v2: 328/4.780 ms).
 - Detail: `docs/test-reports/llm-category-wallet.md`.
 
 ---

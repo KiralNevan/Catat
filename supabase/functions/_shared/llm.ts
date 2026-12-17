@@ -9,6 +9,20 @@ export type ParseLlmInput = {
   sessionId?: string;
 };
 
+/** Payload minimal untuk model: tanpa sessionId/field internal lain. */
+export function buildParseLlmPayload(input: ParseLlmInput): string {
+  return JSON.stringify({
+    now: input.now,
+    text: input.text,
+    categories: input.categories.map(({ id, name, kind }) => ({
+      id,
+      name,
+      kind,
+    })),
+    wallets: input.wallets.map(({ id, name }) => ({ id, name })),
+  });
+}
+
 export type LlmInvocation = {
   result: LlmParseResult;
   model: string;
@@ -50,7 +64,7 @@ export async function callParseLlmWithUsage(
     response_format: { type: "json_object" },
     messages: [
       { role: "system", content: PARSE_SYSTEM_PROMPT },
-      { role: "user", content: JSON.stringify(input) },
+      { role: "user", content: buildParseLlmPayload(input) },
     ],
   };
 
