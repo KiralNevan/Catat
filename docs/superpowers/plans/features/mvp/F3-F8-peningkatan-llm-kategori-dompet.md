@@ -1,6 +1,6 @@
 # Plan Peningkatan LLM — Kategori & Dompet
 
-**Status:** 🟨 Fase 0–1 selesai (2026-12-17); Fase 2–4 belum
+**Status:** 🟨 Fase 0–2 selesai (2026-12-17); Fase 3–4 belum
 **Scope:** F3 (kategori otomatis) + F8 (dompet & pemasukan)
 **Tujuan:** menaikkan akurasi kategori/dompet, mengurangi panggilan LLM yang
 tidak perlu, dan menjaga latensi tetap rendah tanpa melanggar aturan
@@ -87,24 +87,24 @@ dipaksa oleh kata dompet.
 
 ## Fase 2 — Prompt v3 + contoh (few-shot terbatas)
 
-- [ ] Naikkan `PARSE_PROMPT_VERSION` ke `parse-v3`.
-- [ ] Aturan eksplisit di system prompt:
+- [x] Naikkan `PARSE_PROMPT_VERSION` ke `parse-v3`.
+- [x] Aturan eksplisit di system prompt:
   - dompet adalah metode bayar, **bukan** kategori;
   - abaikan token dompet saat memilih kategori;
   - makanan/minuman → kategori Makanan (atau kategori user yang cocok);
   - `jual`, `gaji`, `dividen`, `refund`, `cashback`, `omzet` → income;
   - jangan mengarang ID; hanya dari daftar; ragu → null + confidence rendah;
   - note tanpa nominal dan tanpa nama dompet.
-- [ ] Tambahkan 4–6 contoh ringkas di prompt:
+- [x] Tambahkan 4–6 contoh ringkas di prompt:
   - `es teh manis hangat 5000 gopay` → Makanan + E-wallet,
   - `bakso malang 15000 bca` → Makanan + Rekening bank,
   - `jual saham untuk 10 juta` → income Lain-lain,
   - `gaji 5jt` → income Gaji + dompet default/null sesuai daftar,
   - `tempe 1000 gopay` → Makanan + E-wallet,
   - satu contoh ambigu yang mengembalikan category_id null.
-- [ ] Ringkas daftar kategori/dompet di user payload (nama + id + kind;
+- [x] Ringkas daftar kategori/dompet di user payload (nama + id + kind;
   alias dompet bila ada) agar token tidak membengkak.
-- [ ] Pertahankan output schema ketat; validasi Zod tetap menolak ID di luar
+- [x] Pertahankan output schema ketat; validasi Zod tetap menolak ID di luar
   daftar.
 
 **Acceptance:** evaluasi Fase 0 menunjukkan kenaikan akurasi kategori/dompet
