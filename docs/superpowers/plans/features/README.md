@@ -22,6 +22,7 @@ Urutan eksekusi: F0 → F1 → F2 → F4 → F3 → F5 → F8 → F15 → F6 →
 | F3 Kategori otomatis | [F3](mvp/F3-kategori-otomatis.md) | F1, F4 |
 | F5 Ringkasan bulanan | [F5](mvp/F5-ringkasan-bulanan.md) | F4 |
 | F8 Dompet dan pemasukan | [F8](mvp/F8-dompet-dan-pemasukan.md) | F1, F4 |
+| F3/F8 Peningkatan LLM kategori & dompet | [F3-F8](mvp/F3-F8-peningkatan-llm-kategori-dompet.md) | F3, F8 |
 | F15 Kunci aplikasi | [F15](mvp/F15-kunci-aplikasi.md) | F0 |
 | F6 Widget dan shortcut | [F6](mvp/F6-widget-dan-shortcut.md) | F1, F15 |
 | F7 Pengingat harian | [F7](mvp/F7-pengingat-harian.md) | F1 |

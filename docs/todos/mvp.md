@@ -797,6 +797,26 @@ dari riwayat.
 
 ---
 
+## 12B. Peningkatan LLM Kategori & Dompet (Planned)
+
+**Status:** 📝 Planned — belum dikerjakan
+**Plan:** [F3-F8 peningkatan LLM](../superpowers/plans/features/mvp/F3-F8-peningkatan-llm-kategori-dompet.md)
+
+- [ ] E0 Dataset evaluasi kategori/dompet + baseline akurasi/latensi.
+- [ ] E1 Matcher deterministik: kategori dicocokkan tanpa sinyal dompet,
+      alias dompet diperluas, audit tabrakan kamus.
+- [ ] E2 Prompt `parse-v3`: aturan dompet bukan kategori, contoh makanan/
+      minuman/income, daftar kategori/dompet ringkas.
+- [ ] E3 Efisiensi: retry selektif, timeout terukur, metrik non-PII
+      (category_source/wallet_source).
+- [ ] E4 Opsional: belajar rule dompet dari koreksi user.
+- [ ] E5 Evaluasi akhir + laporan `docs/test-reports/llm-category-wallet.md`.
+
+**Target:** akurasi kategori ≥90%, dompet ≥95%, LLM call rate turun ≥30%,
+tanpa regresi RLS/prompt injection.
+
+---
+
 ## 13. Rilis MVP
 
 **Status:** 🟪 Berjalan (rebranding + hardening)
