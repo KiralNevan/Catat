@@ -1,0 +1,742 @@
+{
+  "cases": [
+    {
+      "text": "es teh manis hangat 5000 gopay",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "kopi 18rb tunai",
+      "kind": "expense",
+      "category": "Nongkrong",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "nasi goreng 15000 bca",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "bakso malang 15000 bca",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "mie ayam 12000 tunai",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "sate ayam 20000 gopay",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "warteg 15000 tunai",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "resto padang 45000 bca",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "restoran sushi 120000 bca",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "tempe 1000 gopay",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "tahu 2000 tunai",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "telur 15000 bca",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "roti 8000 ovo",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "susu 12000 gopay",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "minum 5000 tunai",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "minuman dingin 7000 cash",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "indomaret 25000 bca",
+      "kind": "expense",
+      "category": "Belanja",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "alfamart 18000 tunai",
+      "kind": "expense",
+      "category": "Belanja",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "alfamidi 22000 gopay",
+      "kind": "expense",
+      "category": "Belanja",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "supermarket 150000 bca",
+      "kind": "expense",
+      "category": "Belanja",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "minimarket 30000 tunai",
+      "kind": "expense",
+      "category": "Belanja",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "belanja bulanan 300000 shopee pay",
+      "kind": "expense",
+      "category": "Belanja",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "belanja bsi 25000",
+      "kind": "expense",
+      "category": "Belanja",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "ojol ke kampus 18000 gopay",
+      "kind": "expense",
+      "category": "Transportasi",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "gojek 15000 ovo",
+      "kind": "expense",
+      "category": "Transportasi",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "grab 22000 gopay",
+      "kind": "expense",
+      "category": "Transportasi",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "bensin 20000 cash",
+      "kind": "expense",
+      "category": "Transportasi",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "parkir 5000 tunai",
+      "kind": "expense",
+      "category": "Transportasi",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "tol 35000 bca",
+      "kind": "expense",
+      "category": "Transportasi",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "bus 10000 tunai",
+      "kind": "expense",
+      "category": "Transportasi",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "kereta 25000 bca",
+      "kind": "expense",
+      "category": "Transportasi",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "listrik 200000 bca",
+      "kind": "expense",
+      "category": "Tagihan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "internet 300000 bca",
+      "kind": "expense",
+      "category": "Tagihan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "pulsa 50000 ovo",
+      "kind": "expense",
+      "category": "Tagihan",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "token listrik 100000 bca",
+      "kind": "expense",
+      "category": "Tagihan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "obat batuk 20000 tunai",
+      "kind": "expense",
+      "category": "Kesehatan",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "dokter 150000 bca",
+      "kind": "expense",
+      "category": "Kesehatan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "apotek 45000 tunai",
+      "kind": "expense",
+      "category": "Kesehatan",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "buku tulis 10000 tunai",
+      "kind": "expense",
+      "category": "Pendidikan",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "kursus bahasa 500000 bca",
+      "kind": "expense",
+      "category": "Pendidikan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "sekolah 200000 bca",
+      "kind": "expense",
+      "category": "Pendidikan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "kuliah 500000 bca",
+      "kind": "expense",
+      "category": "Pendidikan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "nonton bioskop 50000 gopay",
+      "kind": "expense",
+      "category": "Hiburan",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "bioskop 50000 tunai",
+      "kind": "expense",
+      "category": "Hiburan",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "game 100000 dana",
+      "kind": "expense",
+      "category": "Hiburan",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "cafe 45000 bca",
+      "kind": "expense",
+      "category": "Nongkrong",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "kafe 35000 gopay",
+      "kind": "expense",
+      "category": "Nongkrong",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "kopi 22000 dana",
+      "kind": "expense",
+      "category": "Nongkrong",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "bayar listrik 150000 bca digital",
+      "kind": "expense",
+      "category": "Tagihan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "isi pulsa 25000 linkaja",
+      "kind": "expense",
+      "category": "Tagihan",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "makan siang 25000 jenius",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "parkir 3000 seabank",
+      "kind": "expense",
+      "category": "Transportasi",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "bensin 25000 bank jago",
+      "kind": "expense",
+      "category": "Transportasi",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "obat 15000 jago",
+      "kind": "expense",
+      "category": "Kesehatan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "buku 40000 permata",
+      "kind": "expense",
+      "category": "Pendidikan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "nonton 60000 cimb",
+      "kind": "expense",
+      "category": "Hiburan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "kopi 18000 danamon",
+      "kind": "expense",
+      "category": "Nongkrong",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "ayam geprek 18000 gopay",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "sate 20000 ovo",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "nasi uduk 15000 cash",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "mie goreng 12000 bri",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "bakso 15000 bni",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "indomaret 12000 mandiri",
+      "kind": "expense",
+      "category": "Belanja",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "bensin 15000 bca",
+      "kind": "expense",
+      "category": "Transportasi",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "listrik 100000 gopay",
+      "kind": "expense",
+      "category": "Tagihan",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "es teh 5000 bank bca",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "gaji bulanan 4jt bank bca",
+      "kind": "income",
+      "category": "Gaji",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "gaji 5jt bca",
+      "kind": "income",
+      "category": "Gaji",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "gajian 3jt bca",
+      "kind": "income",
+      "category": "Gaji",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "bonus proyek 2jt bca",
+      "kind": "income",
+      "category": "Gaji",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "freelance desain 1jt gopay",
+      "kind": "income",
+      "category": "Freelance",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "dapat transferan 200rb bca",
+      "kind": "income",
+      "category": "Gaji",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "terima transfer 300rb bca",
+      "kind": "income",
+      "category": "Gaji",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "jual saham 10jt bca",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "jual motor 5jt tunai",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "jualan online 500rb gopay",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "omzet warung 500rb tunai",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "komisi 150rb gopay",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "dividen 500rb gopay",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "cuan kripto 2jt gopay",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "untung jualan 1jt bca",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "refund 100rb bca",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "cashback 15rb gopay",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "menang lomba 500rb bca",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "honor mengajar 300rb tunai",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "honorarium narasumber 1jt bca",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "jual saham 10jt",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": null
+    },
+    {
+      "text": "gaji 5jt",
+      "kind": "income",
+      "category": "Gaji",
+      "wallet": null
+    },
+    {
+      "text": "cashback 20rb ovo",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "jual sepeda 1jt tunai",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "dividen saham 300rb bca",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "komisi penjualan 200rb gopay",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "omzet toko 700rb tunai",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "bonus tahunan 5jt bca",
+      "kind": "income",
+      "category": "Gaji",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "honor 250rb ovo",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "menang giveaway 100rb dana",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "jual saham 10jt gopay",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "jual saham 10jt bank bca",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "piscok 7000 bca",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "piscok 7000 gopay",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "seblak 15000 gopay",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "cilok 5000 tunai",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "es kelapa 8000 gopay",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "gorengan 10000 tunai",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "bakwan 5000 cash",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "taksi online 30000 gopay",
+      "kind": "expense",
+      "category": "Transportasi",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "netflix 54000 bca",
+      "kind": "expense",
+      "category": "Hiburan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "spotify 55000 gopay",
+      "kind": "expense",
+      "category": "Hiburan",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "laundry 30000 tunai",
+      "kind": "expense",
+      "category": "Lain-lain",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "potong rambut 40000 cash",
+      "kind": "expense",
+      "category": "Lain-lain",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "sumbangan 50000 bca",
+      "kind": "expense",
+      "category": "Lain-lain",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "beli kado 100000 gopay",
+      "kind": "expense",
+      "category": "Belanja",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "uang saku 500rb tunai",
+      "kind": "income",
+      "category": "Uang saku",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "profit usaha 1jt bca",
+      "kind": "income",
+      "category": "Lain-lain",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "makan siang 25rb dana",
+      "kind": "expense",
+      "category": "Makanan",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "parkir 2rb cash",
+      "kind": "expense",
+      "category": "Transportasi",
+      "wallet": "Tunai"
+    },
+    {
+      "text": "obat 10rb bsi",
+      "kind": "expense",
+      "category": "Kesehatan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "buku 20rb seabank",
+      "kind": "expense",
+      "category": "Pendidikan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "kopi 15rb link aja",
+      "kind": "expense",
+      "category": "Nongkrong",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "bensin 20rb bca digital",
+      "kind": "expense",
+      "category": "Transportasi",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "listrik 250rb bank mandiri",
+      "kind": "expense",
+      "category": "Tagihan",
+      "wallet": "Rekening bank"
+    },
+    {
+      "text": "pulsa 20rb shopeepay",
+      "kind": "expense",
+      "category": "Tagihan",
+      "wallet": "E-wallet"
+    },
+    {
+      "text": "game 50rb go pay",
+      "kind": "expense",
+      "category": "Hiburan",
+      "wallet": "E-wallet"
+    }
+  ]
+}
