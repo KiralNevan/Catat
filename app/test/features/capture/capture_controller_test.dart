@@ -119,6 +119,63 @@ void main() {
     expect(rows.single.note, 'bakso malang');
   });
 
+  test('dompet tidak mengubah kategori makanan', () async {
+    await db.categoryDao.upsertAll([
+      CategoriesCompanion.insert(
+        id: 'makanan',
+        name: 'Makanan',
+        createdAt: now,
+        updatedAt: now,
+        syncStatus: const Value('synced'),
+      ),
+      CategoriesCompanion.insert(
+        id: 'transport',
+        name: 'Transportasi',
+        createdAt: now,
+        updatedAt: now,
+        syncStatus: const Value('synced'),
+      ),
+    ]);
+    await db.walletDao.upsertAll([
+      WalletsCompanion.insert(
+        id: 'tunai',
+        name: 'Tunai',
+        isDefault: const Value(true),
+        createdAt: now,
+        updatedAt: now,
+        syncStatus: const Value('synced'),
+      ),
+      WalletsCompanion.insert(
+        id: 'ewallet',
+        name: 'E-wallet',
+        createdAt: now,
+        updatedAt: now,
+        syncStatus: const Value('synced'),
+      ),
+      WalletsCompanion.insert(
+        id: 'bank',
+        name: 'Rekening bank',
+        createdAt: now,
+        updatedAt: now,
+        syncStatus: const Value('synced'),
+      ),
+    ]);
+    connectivity.online = false;
+    final container = makeContainer();
+    addTearDown(container.dispose);
+
+    final ok = await container
+        .read(captureControllerProvider.notifier)
+        .submit('es teh manis hangat 5000 gopay');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(ok, isTrue);
+    final row = (await db.transactionDao.recent()).single;
+    expect(row.categoryId, 'makanan');
+    expect(row.walletId, 'ewallet');
+    expect(row.note, 'es teh manis hangat');
+  });
+
   test('jual saham dikenali sebagai pemasukan Lain-lain', () async {
     await db.categoryDao.upsertAll([
       CategoriesCompanion.insert(

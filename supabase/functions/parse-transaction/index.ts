@@ -10,7 +10,7 @@ import {
   matchCategoryDetailed,
   suggestCategoryCandidates,
 } from "../_shared/category_matcher.ts";
-import { matchWallet } from "../_shared/wallet_matcher.ts";
+import { matchWallet, stripWalletMentions } from "../_shared/wallet_matcher.ts";
 import { callParseLlmWithUsage, type LlmInvocation } from "../_shared/llm.ts";
 import { toLlmRequestRecord } from "../_shared/llm_log.ts";
 import { extractAmounts, splitCaptureSegments } from "../_shared/parser.ts";
@@ -106,14 +106,18 @@ Deno.serve(async (req) => {
     if (ruleError) throw new HttpError(500, "internal");
 
     const segments = splitCaptureSegments(body.text);
+    const walletMatches = segments.map((segment) =>
+      matchWallet(segment, walletRows)
+    );
     const matches = segments.map((segment) =>
-      matchCategoryDetailed(segment, ruleRows ?? [], categoryRows)
+      matchCategoryDetailed(
+        stripWalletMentions(segment, walletRows),
+        ruleRows ?? [],
+        categoryRows,
+      )
     );
     const forcedCategoryIds = amounts.map((_, index) =>
       matches[index]?.categoryId ?? null
-    );
-    const walletMatches = segments.map((segment) =>
-      matchWallet(segment, walletRows)
     );
     const forcedWalletIds = amounts.map((_, index) =>
       walletMatches[index] ?? null

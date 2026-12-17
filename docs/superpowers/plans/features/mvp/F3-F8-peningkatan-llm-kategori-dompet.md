@@ -1,6 +1,6 @@
 # Plan Peningkatan LLM — Kategori & Dompet
 
-**Status:** 📝 Planned (belum diimplementasikan)
+**Status:** 🟨 Fase 0–1 selesai (2026-12-17); Fase 2–4 belum
 **Scope:** F3 (kategori otomatis) + F8 (dompet & pemasukan)
 **Tujuan:** menaikkan akurasi kategori/dompet, mengurangi panggilan LLM yang
 tidak perlu, dan menjaga latensi tetap rendah tanpa melanggar aturan
@@ -39,7 +39,7 @@ Semua metrik diukur pada dataset evaluasi yang sama sebelum/sesudah perubahan.
 
 ## Fase 0 — Dataset evaluasi & baseline
 
-- [ ] Buat `shared/eval/category_wallet_cases.json` berisi ≥ 100 kasus:
+- [x] Buat `shared/eval/category_wallet_cases.json` berisi ≥ 100 kasus:
   - makanan/minuman (es teh, kopi, bakso, tempe, susu, jajan),
   - transportasi (ojol, bensin, parkir, kereta),
   - belanja/tagihan/hiburan/kesehatan/pendidikan,
@@ -49,38 +49,38 @@ Semua metrik diukur pada dataset evaluasi yang sama sebelum/sesudah perubahan.
   - multi-item, teks ambigu, typo/singkatan, dan prompt injection,
   - kasus negatif: kata dompet tidak boleh mengubah kategori
     (contoh: `es teh manis hangat 5000 gopay` → Makanan + E-wallet).
-- [ ] Setiap kasus berisi expected: `kind`, `category_name`, `wallet_name`
+- [x] Setiap kasus berisi expected: `kind`, `category_name`, `wallet_name`
   (boleh null).
-- [ ] Buat script evaluasi `scripts/eval-category-wallet.ts`:
+- [x] Buat script evaluasi `scripts/eval-category-wallet.ts`:
   - menjalankan matcher lokal + (opsional) edge function,
   - mencetak akurasi per kategori/dompet/kind, LLM call rate, p50/p95 latensi,
   - **tidak** dipanggil di CI yang memakai LLM asli; CI hanya memakai fixture
     deterministik.
-- [ ] Catat baseline di `docs/test-reports/llm-category-wallet.md`.
+- [x] Catat baseline di `docs/test-reports/llm-category-wallet.md`.
 
 **Acceptance:** baseline angka akurasi, call rate, dan latensi tercatat.
 
 ## Fase 1 — Perbaikan matcher deterministik (cepat & gratis)
 
-- [ ] Kategori dicocokkan pada teks **tanpa sinyal dompet**:
+- [x] Kategori dicocokkan pada teks **tanpa sinyal dompet**:
   - hitung dompet dari teks asli,
   - buat `categoryText = stripWalletMentions(text, wallets)`,
   - jalankan `matchCategoryDetailed` pada `categoryText`.
   - Test: `gopay` tidak memengaruhi kategori; `bca` tidak memengaruhi kategori.
-- [ ] Normalisasi alias dompet:
+- [x] Normalisasi alias dompet:
   - `go-pay`/`go pay`, `shopee pay`/`shopeepay`, `bca digital`, `bank bca`,
     `bsi`, `jago`, `seabank`, `jenius`, `linkaja`, `ovo`, `dana`, `gopay`,
     `tunai`, `cash`, `rekening`, `bank`.
-- [ ] Pencocokan nama dompet custom memakai token terpanjang (longest match)
+- [x] Pencocokan nama dompet custom memakai token terpanjang (longest match)
   agar `Bank BCA` tidak kalah oleh `bank`.
-- [ ] Audit kamus kategori untuk tabrakan kata:
+- [x] Audit kamus kategori untuk tabrakan kata:
   - kata dompet tidak boleh ada di kamus kategori,
   - kata makanan/minuman/income yang sering salah ditambahkan + test regresi.
-- [ ] Urutan keputusan:
+- [x] Urutan keputusan:
   1. merchant rule user,
   2. kamus bawaan setelah wallet-stripped text,
   3. LLM hanya jika masih belum yakin.
-- [ ] Test parser/matcher Dart + Deno untuk setiap kasus baru.
+- [x] Test parser/matcher Dart + Deno untuk setiap kasus baru.
 
 **Acceptance:** semua test deterministik lulus; tidak ada kategori yang
 dipaksa oleh kata dompet.

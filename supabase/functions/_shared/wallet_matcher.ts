@@ -13,14 +13,26 @@ const WALLET_ALIASES: Record<string, string> = {
   dana: "E-wallet",
   shopeepay: "E-wallet",
   "shopee pay": "E-wallet",
+  linkaja: "E-wallet",
+  "link aja": "E-wallet",
   tunai: "Tunai",
   cash: "Tunai",
   rekening: "Rekening bank",
   bank: "Rekening bank",
   bca: "Rekening bank",
+  "bca digital": "Rekening bank",
   bri: "Rekening bank",
   bni: "Rekening bank",
   mandiri: "Rekening bank",
+  bsi: "Rekening bank",
+  jago: "Rekening bank",
+  "bank jago": "Rekening bank",
+  seabank: "Rekening bank",
+  "sea bank": "Rekening bank",
+  jenius: "Rekening bank",
+  permata: "Rekening bank",
+  cimb: "Rekening bank",
+  danamon: "Rekening bank",
 };
 
 export function matchWallet(
@@ -31,16 +43,22 @@ export function matchWallet(
   if (normalized.length === 0) return null;
   const haystack = ` ${normalized} `;
 
-  for (const wallet of wallets) {
+  const orderedWallets = [...wallets].sort((a, b) =>
+    normalizeCategoryText(b.name).length - normalizeCategoryText(a.name).length
+  );
+  for (const wallet of orderedWallets) {
     if (wallet.deleted_at !== null && wallet.deleted_at !== undefined) continue;
     const name = normalizeCategoryText(wallet.name);
     if (name.length === 0) continue;
     if (haystack.includes(` ${name} `)) return wallet.id;
   }
 
-  for (const [alias, target] of Object.entries(WALLET_ALIASES)) {
+  const aliases = Object.entries(WALLET_ALIASES).sort((a, b) =>
+    b[0].length - a[0].length
+  );
+  for (const [alias, target] of aliases) {
     if (!haystack.includes(` ${alias} `)) continue;
-    const wallet = wallets.find((item) =>
+    const wallet = orderedWallets.find((item) =>
       (item.deleted_at === null || item.deleted_at === undefined) &&
       item.name.toLowerCase() === target.toLowerCase()
     );

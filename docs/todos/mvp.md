@@ -710,7 +710,7 @@ Bilang | Ringkasan | Dompet | Kategori
 - [x] U5.2 Terang/gelap dan Appearance (Terang/Gelap/Ikut sistem) tetap benar
       di shell baru.
 - [x] U5.3 Regression F4 (edit transaksi), F5 (ringkasan), F8 (dompet), F18
-      (hapus akun), app lock, widget, dan deep link. *(212 test otomatis;
+      (hapus akun), app lock, widget, dan deep link. *(215 test otomatis;
       regression penuh di HP masuk R1)*
 - [x] U5.4 Uji perangkat dan catat hasil di `docs/test-reports/ux-restructure.md`.
 
@@ -724,7 +724,7 @@ Bilang | Ringkasan | Dompet | Kategori
 
 **Bukti (2026-12-10):**
 - `flutter analyze` — No issues found.
-- `flutter test` — 212 tests passed.
+- `flutter test` — 215 tests passed.
 - Perangkat X678B: kartu profil di Ringkasan, Settings terpisah, footer 4 tab,
   FAB Dompet/Kategori, `Jajan` tersimpan + sync.
 - Widget baru terpasang, total ikut berubah, dan tap mic membuka sheet suara.
@@ -797,13 +797,14 @@ dari riwayat.
 
 ---
 
-## 12B. Peningkatan LLM Kategori & Dompet (Planned)
+## 12B. Peningkatan LLM Kategori & Dompet
 
-**Status:** 📝 Planned — belum dikerjakan
+**Status:** 🟨 Fase 0–1 selesai (2026-12-17); Fase 2–4 belum
 **Plan:** [F3-F8 peningkatan LLM](../superpowers/plans/features/mvp/F3-F8-peningkatan-llm-kategori-dompet.md)
 
-- [ ] E0 Dataset evaluasi kategori/dompet + baseline akurasi/latensi.
-- [ ] E1 Matcher deterministik: kategori dicocokkan tanpa sinyal dompet,
+- [x] E0 Dataset evaluasi kategori/dompet + baseline akurasi/latensi.
+  *(123 kasus; deterministik 87,0% resolve, 100% benar, 16 kasus perlu LLM)*
+- [x] E1 Matcher deterministik: kategori dicocokkan tanpa sinyal dompet,
       alias dompet diperluas, audit tabrakan kamus.
 - [ ] E2 Prompt `parse-v3`: aturan dompet bukan kategori, contoh makanan/
       minuman/income, daftar kategori/dompet ringkas.
@@ -814,6 +815,13 @@ dari riwayat.
 
 **Target:** akurasi kategori ≥90%, dompet ≥95%, LLM call rate turun ≥30%,
 tanpa regresi RLS/prompt injection.
+
+**Bukti Fase 0–1:**
+- `deno run --allow-read scripts/eval-category-wallet.ts` — 123 kasus,
+  kategori 107/123 (87,0%) resolve, 107/107 benar, dompet 121/121 benar,
+  16 kasus (13,0%) perlu LLM.
+- Flutter **215 tests**, Deno **70 tests** lulus; analyze/fmt/lint bersih.
+- Detail: `docs/test-reports/llm-category-wallet.md`.
 
 ---
 
@@ -883,3 +891,4 @@ tanpa regresi RLS/prompt injection.
   checksum) dibuat 2026-12-12; Play Console $25 ditunda. Detail:
   `docs/test-reports/beta-release.md`.
 - Detail produksi: `docs/test-reports/production-setup.md`.
+

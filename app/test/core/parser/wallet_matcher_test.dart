@@ -37,6 +37,20 @@ void main() {
     expect(matchWallet('cash 5rb', wallets), 'tunai');
   });
 
+  test('mengenali alias dompet tambahan', () {
+    expect(matchWallet('bayar pakai linkaja 10rb', wallets), 'ewallet');
+    expect(matchWallet('transfer bsi 50rb', wallets), 'bank');
+    expect(matchWallet('pakai jago 20rb', wallets), 'bank');
+    expect(matchWallet('seabank 100rb', wallets), 'bank');
+    expect(matchWallet('jenius 25rb', wallets), 'bank');
+    expect(matchWallet('bca digital 30rb', wallets), 'bank');
+  });
+
+  test('nama dompet terpanjang menang', () {
+    final custom = [wallet('bank', 'Bank'), wallet('bank-bca', 'Bank BCA')];
+    expect(matchWallet('bayar pakai bank bca 50rb', custom), 'bank-bca');
+  });
+
   test('tidak menebak dompet dari merchant', () {
     expect(matchWallet('indomaret 25rb', wallets), isNull);
     expect(matchWallet('makan siang 25rb', wallets), isNull);
