@@ -100,6 +100,6 @@ Pilihan Gelap tetap gelap walaupun HP sedang mode terang.
 ## Catatan rilis
 
 - Store listing, screenshot, dan feature graphic belum dibuat.
-- Kebijakan privasi: https://kiralnevan.github.io/Catat/privacy-policy.html
+- Kebijakan privasi: https://kiralnevan.github.io/bilangaja/privacy-policy.html
 - Review hukum UU PDP dan penyedia AI produksi masih pending.
 - iOS belum dikonfigurasi untuk deep link/auth; menyusul V1.2.

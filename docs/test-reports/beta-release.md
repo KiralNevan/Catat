@@ -2,7 +2,7 @@
 
 **Tanggal:** 2026-12-12
 **Tag:** `v0.1.0-beta.1`
-**URL:** https://github.com/KiralNevan/Catat/releases/tag/v0.1.0-beta.1
+**URL:** https://github.com/KiralNevan/bilangaja/releases/tag/v0.1.0-beta.1
 
 ## Artefak
 
@@ -47,3 +47,7 @@
 - Uji install APK production di perangkat belum dilakukan karena adb
   terputus; verifikasi yang sudah ada: signature `apksigner`, checksum,
   dan endpoint produksi (auth/parse/delete) lulus.
+- Repo di-rename dari `Catat` ke `bilangaja` (2026-12-18). URL privacy policy
+  baru: https://kiralnevan.github.io/bilangaja/privacy-policy.html. APK
+  beta.1 yang sudah terunduh masih menunjuk URL lama yang kini 404; build
+  beta berikutnya wajib memakai `branding.dart` terbaru dan clean build.

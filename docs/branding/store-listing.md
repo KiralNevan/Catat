@@ -33,7 +33,7 @@ tidak dipakai karena melebihi batas Google Play.
 - Screenshot ponsel 1080×1920: `docs/branding/play/screenshot-1.png` s.d.
   `screenshot-3.png`.
 - Feature graphic 1024×500: `docs/branding/play/feature-graphic.png`.
-- Privacy policy: https://kiralnevan.github.io/Catat/privacy-policy.html
+- Privacy policy: https://kiralnevan.github.io/bilangaja/privacy-policy.html
 
 ## Catatan
 

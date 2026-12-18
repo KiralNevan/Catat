@@ -583,7 +583,7 @@ Detail: `docs/test-reports/wallet-transfer.md`.
 **Status:** ✅ Selesai
 **Depends on:** F0, F1
 **Plan:** [F18](../superpowers/plans/features/mvp/F18-hapus-akun-dan-privasi.md)
-> Catatan: akun anonim dikecualikan dari re-auth 10 menit karena tidak punya kredensial; akun tertaut wajib sesi baru. Kebijakan privasi: https://kiralnevan.github.io/Catat/privacy-policy.html
+> Catatan: akun anonim dikecualikan dari re-auth 10 menit karena tidak punya kredensial; akun tertaut wajib sesi baru. Kebijakan privasi: https://kiralnevan.github.io/bilangaja/privacy-policy.html
 
 ### FE — Privacy & delete
 
@@ -598,7 +598,7 @@ Detail: `docs/test-reports/wallet-transfer.md`.
 - [x] F18B.1 Edge Function `delete-account`: JWT, re-auth < 10 menit, body `confirm`.
 - [x] F18B.2 Hapus file Storage user + `auth.admin.deleteUser`; cascade semua tabel.
 - [x] F18B.3 Test: user lain tidak terhapus; data user hilang; file hilang.
-- [x] F18B.4 Kebijakan privasi publik + URL; sebut penyedia LLM dan retensi. *(https://kiralnevan.github.io/Catat/privacy-policy.html)*
+- [x] F18B.4 Kebijakan privasi publik + URL; sebut penyedia LLM dan retensi. *(https://kiralnevan.github.io/bilangaja/privacy-policy.html)*
 - [x] F18B.5 Pastikan `service_role` hanya di function.
 
 ### Validasi — F18

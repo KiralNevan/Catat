@@ -87,7 +87,7 @@ flutter build appbundle --release --flavor prod \
   deskripsi, screenshot, feature graphic, ikon 512×512
   (`docs/branding/icon-1024.png`). Domain utama bilangaja.com, cadangan
   bilangaja.id. Detail: `docs/branding/store-listing.md`.
-- Privacy policy: https://kiralnevan.github.io/Catat/privacy-policy.html
+- Privacy policy: https://kiralnevan.github.io/bilangaja/privacy-policy.html
 - Data safety:
   - Data keuangan (nominal, catatan) dikumpulkan, terenkripsi saat transit,
     bisa dihapus.

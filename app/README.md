@@ -1,17 +1,28 @@
-# catat
+# BilangAja — Aplikasi Android (codename `catat`)
 
-A new Flutter project.
+Aplikasi Flutter untuk **BilangAja** (`bilangaja.com`), pencatat keuangan
+offline-first yang menerima teks dan suara. Application ID rilis
+`com.bilangaja.app`; flavor dev/staging memakai suffix `.dev`/`.staging`.
 
-## Getting Started
+## Menjalankan
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter analyze
+flutter test
+```
 
-A few resources to get you started if this is your first Flutter project:
+Konfigurasi build memakai file di `env/` (`dev.json`, `staging.json`,
+`prod.json`; file `*.local.json` berisi kunci lokal dan tidak di-commit):
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+flutter run --flavor dev --dart-define-from-file=env/dev.local.json
+flutter build apk --release --flavor prod \
+  --obfuscate --split-debug-info=build/symbols \
+  --dart-define-from-file=env/prod.local.json
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Build rilis wajib clean build (`flutter clean` dulu) agar snapshot AOT tidak
+basi. Lihat [README utama](../README.md) dan
+[runbook rilis](../docs/runbook-release.md).
