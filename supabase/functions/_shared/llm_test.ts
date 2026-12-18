@@ -1,5 +1,10 @@
 import { assertEquals, assertRejects } from "jsr:@std/assert@1";
-import { callParseLlmWithUsage, LlmError } from "./llm.ts";
+import {
+  callParseLlmWithUsage,
+  DEFAULT_LLM_TIMEOUT_MS,
+  LlmError,
+  resolveLlmTimeoutMs,
+} from "./llm.ts";
 
 const originalFetch = globalThis.fetch;
 
@@ -109,7 +114,107 @@ Deno.test("callParseLlmWithUsage melempar error HTTP 5xx", async () => {
   }
 });
 
-Deno.test("callParseLlmWithUsage mengirim payload ringkas parse-v3", async () => {
+const baseInput = {
+  text: "makan 25rb",
+  now: "2026-12-09T12:00:00+07:00",
+  categories: [],
+  wallets: [],
+};
+
+Deno.test("callParseLlmWithUsage tidak retry HTTP 4xx", async () => {
+  Deno.env.set("LLM_API_KEY", "test-key");
+  let calls = 0;
+  globalThis.fetch = () => {
+    calls++;
+    return Promise.resolve(mockResponse({ error: "bad" }, false, 400));
+  };
+
+  try {
+    const error = await assertRejects(
+      () => callParseLlmWithUsage(baseInput),
+      LlmError,
+    );
+    assertEquals(calls, 1);
+    assertEquals((error as LlmError).code, "llm_http_400");
+    assertEquals((error as LlmError).status, 400);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+Deno.test("callParseLlmWithUsage retry sekali untuk HTTP 5xx", async () => {
+  Deno.env.set("LLM_API_KEY", "test-key");
+  let calls = 0;
+  globalThis.fetch = () => {
+    calls++;
+    return Promise.resolve(mockResponse({ error: "down" }, false, 503));
+  };
+
+  try {
+    const error = await assertRejects(
+      () => callParseLlmWithUsage(baseInput),
+      LlmError,
+    );
+    assertEquals(calls, 2);
+    assertEquals((error as LlmError).code, "llm_http_503");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+Deno.test("callParseLlmWithUsage retry sekali untuk timeout", async () => {
+  Deno.env.set("LLM_API_KEY", "test-key");
+  let calls = 0;
+  globalThis.fetch = () => {
+    calls++;
+    return Promise.reject(
+      new DOMException("The operation timed out.", "TimeoutError"),
+    );
+  };
+
+  try {
+    const error = await assertRejects(
+      () => callParseLlmWithUsage(baseInput),
+      LlmError,
+    );
+    assertEquals(calls, 2);
+    assertEquals((error as LlmError).code, "llm_timeout");
+    assertEquals(typeof (error as LlmError).latencyMs, "number");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+Deno.test("callParseLlmWithUsage tidak retry respons schema invalid", async () => {
+  Deno.env.set("LLM_API_KEY", "test-key");
+  let calls = 0;
+  globalThis.fetch = () => {
+    calls++;
+    return Promise.resolve(mockResponse({ items: "bukan-array" }));
+  };
+
+  try {
+    const error = await assertRejects(
+      () => callParseLlmWithUsage(baseInput),
+      LlmError,
+    );
+    assertEquals(calls, 1);
+    assertEquals((error as LlmError).code, "llm_invalid_response");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+Deno.test("resolveLlmTimeoutMs default 6 detik dan memvalidasi env", () => {
+  assertEquals(DEFAULT_LLM_TIMEOUT_MS, 6000);
+  assertEquals(resolveLlmTimeoutMs(undefined), 6000);
+  assertEquals(resolveLlmTimeoutMs("4500"), 4500);
+  assertEquals(resolveLlmTimeoutMs("abc"), 6000);
+  assertEquals(resolveLlmTimeoutMs("100"), 6000);
+  assertEquals(resolveLlmTimeoutMs("999999"), 6000);
+});
+
+Deno.test("callParseLlmWithUsage mengirim payload ringkas parse-v4", async () => {
   Deno.env.set("LLM_API_KEY", "test-key");
   Deno.env.set("LLM_BASE_URL", "https://llm.test/v1");
   Deno.env.set("LLM_MODEL", "test-model");
@@ -170,7 +275,7 @@ Deno.test("callParseLlmWithUsage mengirim payload ringkas parse-v3", async () =>
     }]);
     assertEquals(wallets, [{ id: walletId, name: "E-wallet" }]);
     assertEquals(requestBody!.temperature, 0);
-    assertEquals(result.promptVersion, "parse-v3");
+    assertEquals(result.promptVersion, "parse-v4");
   } finally {
     globalThis.fetch = originalFetch;
   }

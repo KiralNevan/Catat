@@ -11,8 +11,16 @@ import {
   suggestCategoryCandidates,
 } from "../_shared/category_matcher.ts";
 import { matchWallet, stripWalletMentions } from "../_shared/wallet_matcher.ts";
-import { callParseLlmWithUsage, type LlmInvocation } from "../_shared/llm.ts";
-import { toLlmRequestRecord } from "../_shared/llm_log.ts";
+import {
+  callParseLlmWithUsage,
+  LlmError,
+  type LlmInvocation,
+} from "../_shared/llm.ts";
+import {
+  summarizeParseSources,
+  toLlmFailureRecord,
+  toLlmRequestRecord,
+} from "../_shared/llm_log.ts";
 import { extractAmounts, splitCaptureSegments } from "../_shared/parser.ts";
 import { PARSE_PROMPT_VERSION } from "../_shared/prompt.ts";
 import { consumeQuota, limitFor } from "../_shared/quota.ts";
@@ -131,12 +139,15 @@ Deno.serve(async (req) => {
     let llm: LlmParseResult | null = null;
     let invocation: LlmInvocation | null = null;
     let llmAttempted = false;
+    let llmErrorCode: string | null = null;
+    let llmFailureLatencyMs = 0;
 
     if (!allMatched && llmAllowed) {
       const allowed = await consumeQuota(admin, user.id, limitFor(user));
       if (!allowed) throw new HttpError(429, "quota_exceeded");
 
       llmAttempted = true;
+      const llmStartedAt = Date.now();
       try {
         invocation = await callParseLlmWithUsage({
           text: body.text,
@@ -147,9 +158,15 @@ Deno.serve(async (req) => {
         });
         llm = invocation.result;
       } catch (error) {
+        llmErrorCode = error instanceof LlmError
+          ? error.code
+          : "llm_unavailable";
+        llmFailureLatencyMs = error instanceof LlmError && error.latencyMs > 0
+          ? error.latencyMs
+          : Date.now() - llmStartedAt;
         console.error("llm_failed", {
           requestId,
-          code: error instanceof Error ? error.message : "unknown",
+          code: llmErrorCode,
         });
       }
     }
@@ -197,22 +214,34 @@ Deno.serve(async (req) => {
       saved = existing ?? [];
     }
 
+    const sources = summarizeParseSources({
+      llm,
+      forcedCategoryIds,
+      forcedWalletIds,
+    });
+
     try {
       if (invocation) {
         await admin.from("llm_requests").insert(
-          toLlmRequestRecord(user.id, "parse-transaction", invocation, true),
+          toLlmRequestRecord(user.id, "parse-transaction", invocation, true, {
+            categorySource: sources.categorySource,
+            walletSource: sources.walletSource,
+            errorCode: null,
+          }),
         );
       } else if (llmAttempted) {
-        await admin.from("llm_requests").insert({
-          user_id: user.id,
-          fn: "parse-transaction",
-          prompt_version: PARSE_PROMPT_VERSION,
-          model: Deno.env.get("LLM_MODEL") ?? "unknown",
-          input_tokens: null,
-          output_tokens: null,
-          latency_ms: 0,
-          ok: false,
-        });
+        await admin.from("llm_requests").insert(
+          toLlmFailureRecord({
+            userId: user.id,
+            fn: "parse-transaction",
+            promptVersion: PARSE_PROMPT_VERSION,
+            model: Deno.env.get("LLM_MODEL") ?? "unknown",
+            latencyMs: llmFailureLatencyMs,
+            errorCode: llmErrorCode ?? "llm_unavailable",
+            categorySource: sources.categorySource,
+            walletSource: sources.walletSource,
+          }),
+        );
       }
     } catch (error) {
       console.error("llm_log_failed", {

@@ -1,6 +1,9 @@
 import { type LlmParseResult, LlmParseSchema } from "./schema.ts";
 import { PARSE_PROMPT_VERSION, PARSE_SYSTEM_PROMPT } from "./prompt.ts";
 
+export const DEFAULT_LLM_TIMEOUT_MS = 6000;
+export const MAX_LLM_ATTEMPTS = 2;
+
 export type ParseLlmInput = {
   text: string;
   now: string;
@@ -33,13 +36,43 @@ export type LlmInvocation = {
 };
 
 export class LlmError extends Error {
+  latencyMs = 0;
+
   constructor(
     public readonly code: string,
+    public readonly status?: number,
     message = code,
   ) {
     super(message);
     this.name = "LlmError";
   }
+}
+
+export function resolveLlmTimeoutMs(
+  raw: string | undefined = Deno.env.get("LLM_TIMEOUT_MS"),
+): number {
+  if (!raw) return DEFAULT_LLM_TIMEOUT_MS;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < 500 || parsed > 30000) {
+    return DEFAULT_LLM_TIMEOUT_MS;
+  }
+  return Math.floor(parsed);
+}
+
+/** Retry hanya untuk timeout dan HTTP 5xx; 4xx dan respons invalid tidak. */
+export function isRetryableLlmError(error: unknown): boolean {
+  if (!(error instanceof LlmError)) return false;
+  if (error.code === "llm_timeout") return true;
+  return error.status !== undefined && error.status >= 500;
+}
+
+function normalizeLlmError(error: unknown): LlmError {
+  if (error instanceof LlmError) return error;
+  const name = error instanceof Error ? error.name : "";
+  if (name === "TimeoutError" || name === "AbortError") {
+    return new LlmError("llm_timeout");
+  }
+  return new LlmError("llm_unavailable");
 }
 
 export async function callParseLlm(
@@ -57,6 +90,7 @@ export async function callParseLlmWithUsage(
   const model = Deno.env.get("LLM_MODEL") ?? "gpt-4o-mini";
   if (!apiKey) throw new LlmError("llm_not_configured");
 
+  const timeoutMs = resolveLlmTimeoutMs();
   const started = Date.now();
   const body = {
     model,
@@ -68,8 +102,8 @@ export async function callParseLlmWithUsage(
     ],
   };
 
-  let lastError: unknown;
-  for (let attempt = 0; attempt < 2; attempt++) {
+  let lastError = new LlmError("llm_unavailable");
+  for (let attempt = 0; attempt < MAX_LLM_ATTEMPTS; attempt++) {
     try {
       const headers: Record<string, string> = {
         "content-type": "application/json",
@@ -85,36 +119,58 @@ export async function callParseLlmWithUsage(
           method: "POST",
           headers,
           body: JSON.stringify(body),
-          signal: AbortSignal.timeout(8000),
+          signal: AbortSignal.timeout(timeoutMs),
         },
       );
 
       if (!response.ok) {
-        throw new LlmError(`llm_http_${response.status}`);
+        throw new LlmError(
+          `llm_http_${response.status}`,
+          response.status,
+        );
       }
 
-      const json = await response.json();
-      const content = json?.choices?.[0]?.message?.content;
+      let json: unknown;
+      try {
+        json = await response.json();
+      } catch {
+        throw new LlmError("llm_invalid_response");
+      }
+      const content = (json as {
+        choices?: Array<{ message?: { content?: unknown } }>;
+      })?.choices?.[0]?.message?.content;
       if (typeof content !== "string") {
         throw new LlmError("llm_empty_response");
       }
 
+      let parsedContent: unknown;
+      try {
+        parsedContent = JSON.parse(content);
+      } catch {
+        throw new LlmError("llm_invalid_response");
+      }
+      const parsed = LlmParseSchema.safeParse(parsedContent);
+      if (!parsed.success) {
+        throw new LlmError("llm_invalid_response");
+      }
+
+      const usage = json as {
+        usage?: { prompt_tokens?: number; completion_tokens?: number };
+      };
       return {
-        result: LlmParseSchema.parse(JSON.parse(content)),
+        result: parsed.data,
         model,
         promptVersion: PARSE_PROMPT_VERSION,
-        inputTokens: json?.usage?.prompt_tokens ?? null,
-        outputTokens: json?.usage?.completion_tokens ?? null,
+        inputTokens: usage?.usage?.prompt_tokens ?? null,
+        outputTokens: usage?.usage?.completion_tokens ?? null,
         latencyMs: Date.now() - started,
       };
     } catch (error) {
-      lastError = error;
-      if (error instanceof LlmError && error.code.startsWith("llm_http_4")) {
-        break;
-      }
+      lastError = normalizeLlmError(error);
+      lastError.latencyMs = Date.now() - started;
+      if (!isRetryableLlmError(lastError)) break;
     }
   }
 
-  if (lastError instanceof LlmError) throw lastError;
-  throw new LlmError("llm_unavailable");
+  throw lastError;
 }

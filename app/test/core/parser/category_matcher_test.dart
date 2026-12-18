@@ -32,7 +32,12 @@ void main() {
     category('belanja', 'Belanja'),
     category('transport', 'Transportasi'),
     category('nongkrong', 'Nongkrong'),
+    category('hiburan', 'Hiburan'),
+    category('tagihan', 'Tagihan'),
+    category('kesehatan', 'Kesehatan'),
+    category('pendidikan', 'Pendidikan'),
     category('gaji', 'Gaji', kind: 'income'),
+    category('uang-saku', 'Uang saku', kind: 'income'),
     category('lain-income', 'Lain-lain', kind: 'income'),
     category('lain-expense', 'Lain-lain'),
   ];
@@ -89,6 +94,41 @@ void main() {
     expect(matchCategory('es teh manis hangat', const [], categories), 'makan');
     expect(matchCategory('tempe 1000 gopay', const [], categories), 'makan');
     expect(matchCategory('top up gopay 50000', const [], categories), isNull);
+  });
+
+  test('kata sehari-hari yang umum dikenali deterministik', () {
+    expect(
+      matchCategory('gorengan 10000 tunai', const [], categories),
+      'makan',
+    );
+    expect(
+      matchCategory('taksi online 30rb', const [], categories),
+      'transport',
+    );
+    expect(matchCategory('netflix 54rb', const [], categories), 'hiburan');
+    expect(matchCategory('laundry 30rb', const [], categories), 'lain-expense');
+    expect(matchCategory('bpjs bulan ini', const [], categories), 'tagihan');
+    expect(matchCategory('vitamin 50rb', const [], categories), 'kesehatan');
+    expect(matchCategory('spp sekolah', const [], categories), 'pendidikan');
+    expect(matchCategory('beli kado 100rb', const [], categories), 'belanja');
+  });
+
+  test('frase pemasukan menang atas kata biasa', () {
+    final allowance = matchCategoryDetailed(
+      'uang saku 500rb',
+      const [],
+      categories,
+    );
+    expect(allowance?.categoryId, 'uang-saku');
+    expect(allowance?.kind, 'income');
+
+    final profit = matchCategoryDetailed(
+      'profit usaha 1jt',
+      const [],
+      categories,
+    );
+    expect(profit?.categoryId, 'lain-income');
+    expect(profit?.kind, 'income');
   });
 
   test('kata pemasukan menghasilkan kategori income', () {
