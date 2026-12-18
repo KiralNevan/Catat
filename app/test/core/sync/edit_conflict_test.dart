@@ -236,6 +236,12 @@ class SharedServerClient implements EdgeClient {
   Future<List<RemoteMerchantRule>> pullMerchantRules() async => const [];
 
   @override
+  Future<void> pushWalletRules(List<RemoteWalletRule> rules) async {}
+
+  @override
+  Future<List<RemoteWalletRule>> pullWalletRules() async => const [];
+
+  @override
   Future<void> pushCategoryEdits(List<RemoteCategoryEdit> edits) async {}
 
   @override

@@ -78,6 +78,8 @@ void main() {
     int itemIndex = 0,
     int amount = 25000,
     String? note,
+    String? rawText,
+    String? walletId,
   }) {
     return db.transactionDao.insertTransaction(
       TransactionsCompanion.insert(
@@ -86,6 +88,8 @@ void main() {
         itemIndex: Value(itemIndex),
         amount: amount,
         note: Value(note ?? 'makan siang'),
+        rawText: Value(rawText),
+        walletId: Value(walletId),
         occurredAt: now,
         createdAt: now.subtract(const Duration(minutes: 5)),
         updatedAt: now.subtract(const Duration(minutes: 2)),
@@ -297,6 +301,68 @@ void main() {
     expect(row.categoryId, 'cat-3');
     expect(edge.pushedEdits.single.kind, 'income');
 
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 10));
+  });
+
+  testWidgets('koreksi dompet menawarkan dan menyimpan selalu', (tester) async {
+    await db.walletDao.upsertAll([
+      WalletsCompanion.insert(
+        id: 'wallet-2',
+        name: 'Rekening bank',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    ]);
+    await insertTx(
+      id: 't1',
+      note: 'blue',
+      rawText: 'blue 20rb',
+      walletId: 'wallet-1',
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          syncEngineProvider.overrideWithValue(sync),
+          analyticsProvider.overrideWithValue(analytics),
+          clockProvider.overrideWithValue(() => now),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(body: TransactionHistoryList()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('blue'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('transaction-wallet')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rekening bank').last);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Simpan'));
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Selalu untuk "blue"?'), findsOneWidget);
+    await tester.tap(find.text('Ya, selalu'));
+    await tester.pumpAndSettle();
+
+    final rule = await db.walletRuleDao.byPattern('blue');
+    expect(rule, isNotNull);
+    expect(rule!.walletId, 'wallet-2');
+    expect(edge.pushedWalletRules.single.pattern, 'blue');
+    expect(analytics.events.containsKey('wallet_changed'), isTrue);
+    expect(analytics.events.containsKey('wallet_rule_saved'), isTrue);
+
+    final saved = await db.transactionDao.byId('t1');
+    expect(saved!.walletId, 'wallet-2');
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 10));
   });

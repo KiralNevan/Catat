@@ -176,6 +176,44 @@ void main() {
     expect(row.note, 'es teh manis hangat');
   });
 
+  test('wallet rule belajar dipakai pada capture berikutnya', () async {
+    await db.walletDao.upsertAll([
+      WalletsCompanion.insert(
+        id: 'tunai',
+        name: 'Tunai',
+        isDefault: const Value(true),
+        createdAt: now,
+        updatedAt: now,
+        syncStatus: const Value('synced'),
+      ),
+      WalletsCompanion.insert(
+        id: 'bank',
+        name: 'Rekening bank',
+        createdAt: now,
+        updatedAt: now,
+        syncStatus: const Value('synced'),
+      ),
+    ]);
+    await db.walletRuleDao.upsertLocal(
+      pattern: 'blue',
+      walletId: 'bank',
+      now: now,
+    );
+    connectivity.online = false;
+    final container = makeContainer();
+    addTearDown(container.dispose);
+
+    final ok = await container
+        .read(captureControllerProvider.notifier)
+        .submit('kopi blue 20000');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(ok, isTrue);
+    final row = (await db.transactionDao.recent()).single;
+    expect(row.walletId, 'bank');
+    expect(row.note, 'kopi');
+  });
+
   test('jual saham dikenali sebagai pemasukan Lain-lain', () async {
     await db.categoryDao.upsertAll([
       CategoriesCompanion.insert(

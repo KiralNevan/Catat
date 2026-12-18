@@ -6,6 +6,11 @@ export type WalletRowForMatcher = {
   deleted_at?: string | null;
 };
 
+export type WalletRuleRow = {
+  pattern: string;
+  wallet_id: string;
+};
+
 const WALLET_ALIASES: Record<string, string> = {
   gopay: "E-wallet",
   "go pay": "E-wallet",
@@ -38,10 +43,29 @@ const WALLET_ALIASES: Record<string, string> = {
 export function matchWallet(
   text: string,
   wallets: WalletRowForMatcher[],
+  rules: WalletRuleRow[] = [],
 ): string | null {
   const normalized = normalizeCategoryText(text);
   if (normalized.length === 0) return null;
   const haystack = ` ${normalized} `;
+  const activeWalletIds = new Set(
+    wallets
+      .filter((wallet) =>
+        wallet.deleted_at === null || wallet.deleted_at === undefined
+      )
+      .map((wallet) => wallet.id),
+  );
+
+  const orderedRules = [...rules].sort((a, b) =>
+    normalizeCategoryText(b.pattern).length -
+    normalizeCategoryText(a.pattern).length
+  );
+  for (const rule of orderedRules) {
+    if (!activeWalletIds.has(rule.wallet_id)) continue;
+    const pattern = normalizeCategoryText(rule.pattern);
+    if (pattern.length === 0) continue;
+    if (haystack.includes(` ${pattern} `)) return rule.wallet_id;
+  }
 
   const orderedWallets = [...wallets].sort((a, b) =>
     normalizeCategoryText(b.name).length - normalizeCategoryText(a.name).length
@@ -72,9 +96,21 @@ export function matchWallet(
 export function stripWalletMentions(
   text: string,
   wallets: WalletRowForMatcher[],
+  rules: WalletRuleRow[] = [],
 ): string {
+  const activeWalletIds = new Set(
+    wallets
+      .filter((wallet) =>
+        wallet.deleted_at === null || wallet.deleted_at === undefined
+      )
+      .map((wallet) => wallet.id),
+  );
   const patterns = new Set<string>([
     ...Object.keys(WALLET_ALIASES),
+    ...rules
+      .filter((rule) => activeWalletIds.has(rule.wallet_id))
+      .map((rule) => rule.pattern.trim())
+      .filter((pattern) => pattern.length > 0),
     ...wallets
       .filter((wallet) =>
         (wallet.deleted_at === null || wallet.deleted_at === undefined) &&

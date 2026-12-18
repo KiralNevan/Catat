@@ -158,6 +158,33 @@ class SupabaseEdgeClient implements EdgeClient {
   }
 
   @override
+  Future<void> pushWalletRules(List<RemoteWalletRule> rules) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null || rules.isEmpty) return;
+    await _client
+        .from('wallet_rules')
+        .upsert(
+          rules
+              .map(
+                (rule) => {'pattern': rule.pattern, 'wallet_id': rule.walletId},
+              )
+              .toList(),
+          onConflict: 'user_id,pattern',
+        );
+  }
+
+  @override
+  Future<List<RemoteWalletRule>> pullWalletRules() async {
+    final rows = await _client.from('wallet_rules').select('pattern,wallet_id');
+    return (rows as List<dynamic>)
+        .map(
+          (row) =>
+              RemoteWalletRule.fromMap(Map<String, dynamic>.from(row as Map)),
+        )
+        .toList();
+  }
+
+  @override
   Future<void> pushCategoryEdits(List<RemoteCategoryEdit> edits) async {
     if (edits.isEmpty) return;
     final userId = _client.auth.currentUser?.id;

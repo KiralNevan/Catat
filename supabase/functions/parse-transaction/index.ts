@@ -10,7 +10,11 @@ import {
   matchCategoryDetailed,
   suggestCategoryCandidates,
 } from "../_shared/category_matcher.ts";
-import { matchWallet, stripWalletMentions } from "../_shared/wallet_matcher.ts";
+import {
+  matchWallet,
+  stripWalletMentions,
+  type WalletRuleRow,
+} from "../_shared/wallet_matcher.ts";
 import {
   callParseLlmWithUsage,
   LlmError,
@@ -113,13 +117,20 @@ Deno.serve(async (req) => {
       .eq("user_id", user.id);
     if (ruleError) throw new HttpError(500, "internal");
 
+    const { data: walletRuleData, error: walletRuleError } = await admin
+      .from("wallet_rules")
+      .select("pattern,wallet_id")
+      .eq("user_id", user.id);
+    if (walletRuleError) throw new HttpError(500, "internal");
+    const walletRuleRows = (walletRuleData ?? []) as WalletRuleRow[];
+
     const segments = splitCaptureSegments(body.text);
     const walletMatches = segments.map((segment) =>
-      matchWallet(segment, walletRows)
+      matchWallet(segment, walletRows, walletRuleRows)
     );
     const matches = segments.map((segment) =>
       matchCategoryDetailed(
-        stripWalletMentions(segment, walletRows),
+        stripWalletMentions(segment, walletRows, walletRuleRows),
         ruleRows ?? [],
         categoryRows,
       )
@@ -182,6 +193,7 @@ Deno.serve(async (req) => {
       source: body.source,
       forcedCategoryIds,
       forcedWalletIds,
+      walletRules: walletRuleRows,
       defaultWalletId,
     });
 

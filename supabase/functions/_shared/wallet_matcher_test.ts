@@ -59,6 +59,35 @@ Deno.test("stripWalletMentions membersihkan nama dan alias dompet", () => {
   assertEquals(stripWalletMentions("makan siang", wallets), "makan siang");
 });
 
+Deno.test("matchWallet memakai rule user sebelum alias bawaan", () => {
+  const rules = [{ pattern: "blue", wallet_id: "bank" }];
+  assertEquals(
+    matchWallet("kopi blue 20000", wallets, rules),
+    "bank",
+  );
+  assertEquals(
+    stripWalletMentions("kopi blue 20000", wallets, rules),
+    "kopi 20000",
+  );
+  const override = [{ pattern: "gopay", wallet_id: "tunai" }];
+  assertEquals(
+    matchWallet("pakai gopay makan 25rb", wallets, override),
+    "tunai",
+  );
+});
+
+Deno.test("matchWallet mengabaikan rule yang dompetnya sudah dihapus", () => {
+  const rules = [{ pattern: "blue", wallet_id: "bank" }];
+  const deleted = wallets.map((wallet) =>
+    wallet.id === "bank" ? { ...wallet, deleted_at: "2026-01-01" } : wallet
+  );
+  assertEquals(matchWallet("kopi blue 20000", deleted, rules), null);
+  assertEquals(
+    stripWalletMentions("kopi blue 20000", deleted, rules),
+    "kopi blue 20000",
+  );
+});
+
 Deno.test("kategori dicocokkan setelah sinyal dompet dibuang", () => {
   const categories = [
     { id: "makan", name: "Makanan", kind: "expense" },

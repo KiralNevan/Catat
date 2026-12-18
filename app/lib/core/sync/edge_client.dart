@@ -31,6 +31,10 @@ abstract class EdgeClient {
 
   Future<List<RemoteMerchantRule>> pullMerchantRules();
 
+  Future<void> pushWalletRules(List<RemoteWalletRule> rules);
+
+  Future<List<RemoteWalletRule>> pullWalletRules();
+
   Future<void> pushCategoryEdits(List<RemoteCategoryEdit> edits);
 
   Future<void> pushWalletEdits(List<RemoteWalletEdit> edits);
