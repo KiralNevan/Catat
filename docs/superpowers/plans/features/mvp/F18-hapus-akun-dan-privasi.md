@@ -129,7 +129,7 @@ git commit -m "feat: add delete-account UI and local wipe"
 - [x] Setelah hapus, tidak ada baris data user di tabel mana pun dalam 24 jam.
 - [x] File Storage user terhapus.
 - [x] Persetujuan LLM eksplisit dan bisa ditolak.
-- [x] Kebijakan privasi tersedia di URL publik sebelum rilis. *(GitHub Pages: https://kiralnevan.github.io/Catat/privacy-policy.html)*
+- [x] Kebijakan privasi tersedia di URL publik sebelum rilis. *(GitHub Pages: https://kiralnevan.github.io/bilangaja/privacy-policy.html)*
 
 **Bukti otomatis (2026-12-10):**
 - `flutter analyze` — bersih.

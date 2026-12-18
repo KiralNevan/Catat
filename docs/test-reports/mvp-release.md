@@ -22,7 +22,7 @@ review visual perangkat.
 | Build APK debug | ✅ | `app-dev-debug.apk` |
 | Build AAB release | ✅ | signed release key, obfuscate + symbols |
 | Identitas paket | ✅ | `com.bilangaja.app` / `.dev` |
-| Kebijakan privasi | ✅ | https://kiralnevan.github.io/Catat/privacy-policy.html |
+| Kebijakan privasi | ✅ | https://kiralnevan.github.io/bilangaja/privacy-policy.html |
 
 ## Perangkat
 

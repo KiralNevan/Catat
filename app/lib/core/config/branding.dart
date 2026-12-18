@@ -16,5 +16,5 @@ class Branding {
   /// Judul Play Store final (27 karakter, di bawah batas 30).
   static const storeTitle = 'BilangAja: Catat Duit Suara';
   static const privacyUrl =
-      'https://kiralnevan.github.io/Catat/privacy-policy.html';
+      'https://kiralnevan.github.io/bilangaja/privacy-policy.html';
 }
