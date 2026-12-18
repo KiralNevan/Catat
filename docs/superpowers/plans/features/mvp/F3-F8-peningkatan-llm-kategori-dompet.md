@@ -1,6 +1,6 @@
 # Plan Peningkatan LLM — Kategori & Dompet
 
-**Status:** 🟨 Fase 0–2 selesai (2026-12-17); Fase 3–4 belum
+**Status:** 🟨 Fase 0–3 selesai (2026-12-18); Fase 4 opsional belum
 **Scope:** F3 (kategori otomatis) + F8 (dompet & pemasukan)
 **Tujuan:** menaikkan akurasi kategori/dompet, mengurangi panggilan LLM yang
 tidak perlu, dan menjaga latensi tetap rendah tanpa melanggar aturan
@@ -112,24 +112,35 @@ dan tidak ada penurunan signifikan pada kasus prompt injection.
 
 ## Fase 3 — Efisiensi & latensi
 
-- [ ] Kurangi panggilan LLM dengan memperluas deterministic matcher
-  (Fase 1) dan aturan “yakin → skip LLM”.
-- [ ] Batasi retry: retry hanya untuk timeout/5xx; jangan retry 4xx.
-- [ ] Evaluasi timeout 8 dtk → 6 dtk; ukur fallback rate sebelum menurunkan.
-- [ ] Ukur dampak ukuran prompt (token input) terhadap latensi; targetkan
-  prompt < 1.500 token.
-- [ ] Opsional (hanya jika aman): cache hasil per user + hash
+- [x] Kurangi panggilan LLM dengan memperluas deterministic matcher
+  (Fase 1) dan aturan “yakin → skip LLM”. *(kata umum Indonesia ditambah di
+  Dart + TS; 121/123 resolve, 2 perlu LLM = turun 87,5% dari 16)*
+- [x] Batasi retry: retry hanya untuk timeout/5xx; jangan retry 4xx.
+  *(4xx, schema invalid, dan respons invalid tidak di-retry; ada test)*
+- [x] Evaluasi timeout 8 dtk → 6 dtk; ukur fallback rate sebelum menurunkan.
+  *(default 6 dtk, bisa di-override `LLM_TIMEOUT_MS`; live eval 0 fallback,
+  15 holdout LLM 0 fallback, p95 5.121 ms < 6 dtk)*
+- [x] Ukur dampak ukuran prompt (token input) terhadap latensi; targetkan
+  prompt < 1.500 token. *(prompt dipadatkan ke `parse-v4`: 1.440–1.462 token
+  untuk 15 kategori + 3 dompet, turun dari 1.758)*
+- [x] Opsional (hanya jika aman): cache hasil per user + hash
   `normalizedText + kategori + dompet`, TTL pendek, **tanpa** berbagi data
   antar user dan tanpa menyimpan teks di log. Hapus cache saat kategori/dompet
-  berubah.
-- [ ] Tambah metadata non-PII ke `llm_requests` bila diperlukan:
+  berubah. *(keputusan: TIDAK dipakai — call rate sudah 1,6% di eval dan cache
+  menambah risiko privasi/kompleksitas tanpa manfaat terukur)*
+- [x] Tambah metadata non-PII ke `llm_requests` bila diperlukan:
   `category_source`/`wallet_source` (rule/llm/fallback/null), `prompt_version`.
-  Jangan mencatat teks, nominal, email, atau nama merchant.
-- [ ] Pastikan kegagalan LLM tetap fallback `needs_review` dan nominal dari
-  parser.
+  Jangan mencatat teks, nominal, email, atau nama merchant. *(migrasi
+  `20261218000100_llm_request_metadata.sql` menambah `category_source`,
+  `wallet_source`, `error_code`; `prompt_version` sudah ada; gagal mencatat
+  latency + error code)*
+- [x] Pastikan kegagalan LLM tetap fallback `needs_review` dan nominal dari
+  parser. *(test `buildItems fallback saat LLM null` + live eval)*
 
 **Acceptance:** p95 latensi tidak naik; LLM call rate turun; fallback rate
-tercatat.
+tercatat. *(live eval 123 kasus: p95 592 ms, 0 fallback; LLM-only probe 15
+kasus: p95 5.121 ms, 0 fallback — detail di
+`docs/test-reports/llm-category-wallet.md`)*
 
 ## Fase 4 — Belajar dari koreksi dompet (opsional, setelah Fase 1–3)
 
@@ -145,12 +156,12 @@ rilis beta tanpa persetujuan.
 
 ## Test & keamanan wajib
 
-- [ ] `shared/parser_cases.json` tetap lulus di Dart dan Deno.
-- [ ] Test prompt injection (PRD 13.4) tetap: nominal tidak berubah, ID di luar
+- [x] `shared/parser_cases.json` tetap lulus di Dart dan Deno.
+- [x] Test prompt injection (PRD 13.4) tetap: nominal tidak berubah, ID di luar
   daftar ditolak, teks tidak dieksekusi sebagai instruksi.
-- [ ] Tidak ada teks/nominal/email di log atau `llm_requests`.
-- [ ] RLS tidak berubah; tidak ada endpoint baru bila cukup PostgREST.
-- [ ] CI tidak memanggil LLM asli; evaluasi LLM dijalankan manual/nightly
+- [x] Tidak ada teks/nominal/email di log atau `llm_requests`.
+- [x] RLS tidak berubah; tidak ada endpoint baru bila cukup PostgREST.
+- [x] CI tidak memanggil LLM asli; evaluasi LLM dijalankan manual/nightly
   dengan secret lokal.
 
 ## Urutan commit yang disarankan
@@ -164,7 +175,8 @@ rilis beta tanpa persetujuan.
 
 ## Definisi selesai
 
-- [ ] Semua fase yang dipilih tercentang dan test lulus.
-- [ ] Evaluasi menunjukkan target akurasi dan call rate tercapai.
-- [ ] Tidak ada regresi pada F1/F3/F8/F4.
-- [ ] Hasil dicatat di `docs/test-reports/llm-category-wallet.md`.
+- [x] Semua fase yang dipilih tercentang dan test lulus. *(Fase 0–3; Fase 4
+  opsional belum dipilih)*
+- [x] Evaluasi menunjukkan target akurasi dan call rate tercapai.
+- [x] Tidak ada regresi pada F1/F3/F8/F4.
+- [x] Hasil dicatat di `docs/test-reports/llm-category-wallet.md`.
