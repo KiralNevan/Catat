@@ -1,8 +1,8 @@
-# Evaluasi Kategori & Dompet — Fase 0–3
+# Evaluasi Kategori & Dompet — Fase 0–4
 
-**Tanggal:** 2026-12-17 (Fase 0–2), 2026-12-18 (Fase 3)
+**Tanggal:** 2026-12-17 (Fase 0–2), 2026-12-18 (Fase 3–4)
 **Scope:** F3/F8 peningkatan LLM kategori & dompet
-**Status:** Fase 0–3 selesai; Fase 4 opsional belum.
+**Status:** Fase 0–4 selesai (seluruh fase plan).
 
 ## Dataset
 
@@ -173,20 +173,71 @@ ad-hoc sebelum retry; retry timeout 1x menyerapnya dan fallback akhir tetap 0.
 Dengan p95 LLM-only 5,1 dtk, timeout 6 dtk memberi margin sekaligus tetap
 menjaga fallback < 5%.
 
+## Fase 4 — Belajar dari koreksi dompet (2026-12-18)
+
+Perubahan:
+
+- **Sheet edit menawarkan aturan** `Selalu untuk "<pattern>"?` saat dompet
+  transaksi diubah (`wallet_learning.dart`). Jika user menekan "Ya, selalu",
+  pattern → wallet disimpan lokal, langsung di-push ke server, dan event
+  analitik non-sensitif `wallet_changed` + `wallet_rule_saved` dicatat.
+- **Tabel server `wallet_rules`** lewat migrasi
+  `20261219000100_wallet_rules.sql` (sudah di-push ke produksi):
+  `user_id` default `auth.uid()`, `pattern`, `wallet_id`, primary key
+  `(user_id, pattern)`, check format pattern 2–40 karakter, RLS policy
+  pemilik saja, dan trigger `validate_wallet_rule_refs` yang menolak dompet
+  milik user lain/terhapus. Execute trigger di-revoke dari anon/authenticated.
+- **Lokal + sync:** Drift schema v5 dengan tabel `WalletRules` + `WalletRuleDao`
+  (onUpgrade dari v4 membuat tabel; `wipeAllData` ikut menghapus). EdgeClient
+  punya `pushWalletRules`/`pullWalletRules`, `SyncEngine` push/pull rule dan
+  memastikan rule pending terkirim sebelum teks diparse server.
+- **Matcher memakai rule sebelum nama/alias bawaan** di Dart dan TS, memilih
+  pattern terpanjang, dan mengabaikan rule yang dompetnya sudah dihapus.
+  `stripWalletMentions` juga membuang pattern rule supaya note dan teks
+  kategori tidak tercemar kata dompet belajar.
+- **Test wajib:** koreksi `blue` → Rekening bank pada widget test, capture
+  lokal berikutnya memakai Rekening bank dengan note `kopi`, sync test
+  push/pull/pending-wins, matcher test rule vs alias, transaction builder
+  membersihkan pattern rule dari note.
+
+### Verifikasi produksi
+
+- Migrasi `20261219000100_wallet_rules.sql` diterapkan; `parse-transaction`
+  dideploy ulang dan membaca `wallet_rules` per user.
+- Smoke API dua akun anonim:
+  - User A insert rule `blue` → Rekening bank: HTTP 201; select hanya
+    mengembalikan rule A.
+  - User B select rule: `[]` (RLS); insert memakai dompet A ditolak HTTP 400.
+  - `parse-transaction` user A `makan blue 20000` → dompet Rekening bank,
+    note `makan`, status `confirmed`.
+  - `parse-transaction` user B `makan blue 20000` → tidak memakai dompet A,
+    note `makan blue` (rule user A tidak bocor).
+  - Kedua user uji dihapus lewat `delete-account`.
+- Regresi eval:
+  - Deterministik: 121/123 resolve, 121/121 benar, dompet 121/121, perlu LLM 2.
+  - Live produksi: 123/123 kategori/dompet/kind, HTTP gagal 0, fallback 0,
+    p50 252 ms, p95 677 ms, max 4.174 ms.
+- pgTAP: test baru `012_wallet_rules_test.sql` (7 assertion), pembaruan
+  `011_function_grants_test.sql` + `001_schema_test.sql` (18 assertion);
+  CI Database lulus.
+
 ## Test
 
-- Flutter: **217 tests passed** (analyze bersih).
-- Deno: **85 tests passed** (fmt/lint bersih).
-- Test baru Fase 3: retry 4xx/5xx/timeout/schema invalid, validasi
+- Flutter: **225 tests passed** (analyze bersih).
+- Deno: **88 tests passed** (fmt/lint bersih).
+- Test Fase 3: retry 4xx/5xx/timeout/schema invalid, validasi
   `resolveLlmTimeoutMs`, metadata `llm_log_test.ts`, kata kunci baru di
   matcher Dart + Deno, prompt < 2.200 karakter.
+- Test Fase 4: wallet rule matcher/note, sync push/pull/pending-wins,
+  capture berikutnya memakai rule `blue`, widget dialog selalu + analytics.
 - Test lama tetap lulus: alias/longest-wallet, dompet tidak mengubah kategori,
   prompt injection, fallback `needs_review` + nominal parser.
-- CI menjalankan `supabase db reset` + pgTAP; test schema diperbarui menjadi
-  17 assertion (3 kolom metadata baru).
+- CI menjalankan `supabase db reset` + pgTAP.
 
 ## Sisa
 
-- Fase 4 opsional: belajar rule dompet dari koreksi user (belum dipilih).
+- Seluruh fase plan (0–4) selesai; tidak ada fase 5 di plan ini.
 - Dataset perlu ditambah kasus nyata dari beta sebagai holdout agar tidak
   overfit; saat ini 2 kasus (`piscok`) masih memakai jalur LLM.
+- Build APK/AAB beta berikutnya perlu clean build agar schema lokal v5 dan UI
+  belajar rule dompet ikut terkirim ke penguji.

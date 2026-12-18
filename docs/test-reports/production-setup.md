@@ -8,13 +8,14 @@ konfigurasi eksternal masih menunggu akun pengguna.
 ## Yang sudah dikerjakan
 
 - Project Supabase cloud baru dibuat (bukan mencampur project `monseeva`).
-- 9 migrasi diterapkan lewat `supabase db push`:
+- 10 migrasi diterapkan lewat `supabase db push`:
   init, RLS, functions, merchant pattern, hardening, wallet transfers,
-  client-owned defaults, function grants, dan metadata `llm_requests`
-  (`20261218000100`, 2026-12-18).
+  client-owned defaults, function grants, metadata `llm_requests`
+  (`20261218000100`), dan `wallet_rules` belajar koreksi dompet
+  (`20261219000100`, 2026-12-18).
 - Edge Functions dideploy:
   - `parse-transaction` (update `parse-v4` + retry selektif/timeout 6 dtk,
-    2026-12-18),
+    lalu wallet rules Fase 4, 2026-12-18),
   - `delete-account`.
 - Secret LLM di-set dari `supabase/.env` (nama saja):
   `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`.

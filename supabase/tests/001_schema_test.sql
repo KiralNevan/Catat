@@ -2,13 +2,14 @@ begin;
 
 create extension if not exists pgtap;
 
-select plan(17);
+select plan(18);
 
 select has_table('public', 'profiles', 'profiles ada');
 select has_table('public', 'wallets', 'wallets ada');
 select has_table('public', 'categories', 'categories ada');
 select has_table('public', 'transactions', 'transactions ada');
 select has_table('public', 'merchant_rules', 'merchant_rules ada');
+select has_table('public', 'wallet_rules', 'wallet_rules ada');
 select has_table('public', 'usage_log', 'usage_log ada');
 select has_table('public', 'llm_requests', 'llm_requests ada');
 select has_column('public', 'transactions', 'created_at', 'transactions.created_at ada');

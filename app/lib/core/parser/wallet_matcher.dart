@@ -31,10 +31,32 @@ const _walletAliases = <String, String>{
 };
 
 /// Mencocokkan nama dompet atau alias umum. Tidak menebak dari merchant.
-String? matchWallet(String text, List<Wallet> wallets) {
+/// Rule hasil belajar user dipakai sebelum alias/nama bawaan.
+String? matchWallet(
+  String text,
+  List<Wallet> wallets, {
+  List<WalletRule> rules = const [],
+}) {
   final normalized = normalizeCategoryText(text);
   if (normalized.isEmpty) return null;
   final haystack = ' $normalized ';
+  final activeWalletIds = {
+    for (final wallet in wallets)
+      if (wallet.deletedAt == null) wallet.id,
+  };
+
+  final orderedRules = [...rules]
+    ..sort(
+      (a, b) => normalizeCategoryText(
+        b.pattern,
+      ).length.compareTo(normalizeCategoryText(a.pattern).length),
+    );
+  for (final rule in orderedRules) {
+    if (!activeWalletIds.contains(rule.walletId)) continue;
+    final pattern = normalizeCategoryText(rule.pattern);
+    if (pattern.isEmpty) continue;
+    if (haystack.contains(' $pattern ')) return rule.walletId;
+  }
 
   final orderedWallets = [...wallets]
     ..sort(
@@ -65,13 +87,25 @@ String? matchWallet(String text, List<Wallet> wallets) {
 
 /// Membersihkan penyebutan dompet dari judul transaksi, mis.
 /// "bakso malang bca" menjadi "bakso malang".
-String stripWalletMentions(String text, List<Wallet> wallets) {
-  final patterns = <String>{
-    ..._walletAliases.keys,
+String stripWalletMentions(
+  String text,
+  List<Wallet> wallets, {
+  List<WalletRule> rules = const [],
+}) {
+  final activeWalletIds = {
     for (final wallet in wallets)
-      if (wallet.deletedAt == null && wallet.name.trim().length > 1)
-        wallet.name.trim(),
-  }.toList()..sort((a, b) => b.length.compareTo(a.length));
+      if (wallet.deletedAt == null) wallet.id,
+  };
+  final patterns =
+      (<String>{
+          ..._walletAliases.keys,
+          for (final rule in rules)
+            if (activeWalletIds.contains(rule.walletId)) rule.pattern.trim(),
+          for (final wallet in wallets)
+            if (wallet.deletedAt == null && wallet.name.trim().length > 1)
+              wallet.name.trim(),
+        }..removeWhere((pattern) => pattern.isEmpty)).toList()
+        ..sort((a, b) => b.length.compareTo(a.length));
 
   const connector = r'(?:(?:pakai|pake|by|via|dari|di|ke|lewat)\s+)?';
   var cleaned = text;

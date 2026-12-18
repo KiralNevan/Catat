@@ -1,6 +1,6 @@
 # Plan Peningkatan LLM — Kategori & Dompet
 
-**Status:** 🟨 Fase 0–3 selesai (2026-12-18); Fase 4 opsional belum
+**Status:** ✅ Fase 0–4 selesai (2026-12-18)
 **Scope:** F3 (kategori otomatis) + F8 (dompet & pemasukan)
 **Tujuan:** menaikkan akurasi kategori/dompet, mengurangi panggilan LLM yang
 tidak perlu, dan menjaga latensi tetap rendah tanpa melanggar aturan
@@ -144,15 +144,24 @@ kasus: p95 5.121 ms, 0 fallback — detail di
 
 ## Fase 4 — Belajar dari koreksi dompet (opsional, setelah Fase 1–3)
 
-- [ ] Saat user mengubah dompet di sheet edit, tawarkan aturan
-  “Selalu untuk kata ini?” seperti kategori.
-- [ ] Simpan pattern → wallet di tabel lokal + server (atau perluas
+- [x] Saat user mengubah dompet di sheet edit, tawarkan aturan
+  “Selalu untuk kata ini?” seperti kategori. *(dialog
+  `wallet_learning.dart`; event `wallet_changed` + `wallet_rule_saved`)*
+- [x] Simpan pattern → wallet di tabel lokal + server (atau perluas
   `merchant_rules` dengan kolom/tipe), dengan RLS dan test dua akun.
-- [ ] Matcher memakai rule dompet sebelum alias bawaan.
-- [ ] Test: koreksi `blue` → Rekening bank dipakai pada capture berikutnya.
+  *(tabel `wallet_rules` server + Drift lokal schema v5; RLS own, trigger
+  `validate_wallet_rule_refs`, pgTAP `012_wallet_rules_test.sql`; migrasi
+  `20261219000100_wallet_rules.sql` sudah di-push ke produksi)*
+- [x] Matcher memakai rule dompet sebelum alias bawaan. *(Dart + TS
+  `matchWallet(..., rules)`; `stripWalletMentions` juga membuang pattern
+  rule supaya note/kategori tetap bersih)*
+- [x] Test: koreksi `blue` → Rekening bank dipakai pada capture berikutnya.
+  *(widget test koreksi dompet + capture test lokal + smoke produksi:
+  `makan blue 20000` → Rekening bank, note `makan`; user B tidak terkena)*
 
-**Catatan:** ini menambah schema/sync; jangan dikerjakan bersamaan dengan
-rilis beta tanpa persetujuan.
+**Catatan:** ini menambah schema/sync. Schema lokal naik ke versi 5; build
+beta/rilis berikutnya wajib memakai build bersih dan migration `wallet_rules`
+sudah diterapkan di produksi.
 
 ## Test & keamanan wajib
 
@@ -175,8 +184,7 @@ rilis beta tanpa persetujuan.
 
 ## Definisi selesai
 
-- [x] Semua fase yang dipilih tercentang dan test lulus. *(Fase 0–3; Fase 4
-  opsional belum dipilih)*
+- [x] Semua fase yang dipilih tercentang dan test lulus. *(Fase 0–4 selesai)*
 - [x] Evaluasi menunjukkan target akurasi dan call rate tercapai.
 - [x] Tidak ada regresi pada F1/F3/F8/F4.
 - [x] Hasil dicatat di `docs/test-reports/llm-category-wallet.md`.

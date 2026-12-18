@@ -70,6 +70,7 @@ class CaptureController extends Notifier<CaptureViewState> {
       final segments = splitCaptureSegments(text);
       final categories = await database.categoryDao.all();
       final rules = await database.merchantRuleDao.all();
+      final walletRules = await database.walletRuleDao.all();
       final wallets = await database.walletDao.all();
       final defaultWallet = await database.walletDao.defaultWallet();
 
@@ -88,14 +89,24 @@ class CaptureController extends Notifier<CaptureViewState> {
         final segment = segments.length == amounts.length
             ? segments[index]
             : text;
-        final cleaned = stripWalletMentions(noteFromText(segment), wallets);
+        final cleaned = stripWalletMentions(
+          noteFromText(segment),
+          wallets,
+          rules: walletRules,
+        );
         final noteSource = cleaned.isEmpty ? segment : cleaned;
         final note = noteSource.length > 120
             ? noteSource.substring(0, 120)
             : noteSource;
-        final categoryText = stripWalletMentions(segment, wallets);
+        final categoryText = stripWalletMentions(
+          segment,
+          wallets,
+          rules: walletRules,
+        );
         final match = matchCategoryDetailed(categoryText, rules, categories);
-        final walletId = matchWallet(segment, wallets) ?? defaultWallet?.id;
+        final walletId =
+            matchWallet(segment, wallets, rules: walletRules) ??
+            defaultWallet?.id;
         rows.add(
           TransactionsCompanion.insert(
             id: uuid.v4(),

@@ -48,9 +48,10 @@ class SyncEngine {
 
   Future<void> _sync() async {
     try {
+      await pushMerchantRules();
+      await pushWalletRules();
       await pushPending();
       await pushEdits();
-      await pushMerchantRules();
       await pushCategoryEdits();
       await pushWalletEdits();
       await pushWalletTransfers();
@@ -58,6 +59,7 @@ class SyncEngine {
       await pullWalletTransfers();
       await pullReferenceData();
       await pullMerchantRules();
+      await pullWalletRules();
     } catch (error) {
       if (kDebugMode) debugPrint('sync failed: $error');
       _emit(SyncStatus.error);
@@ -70,6 +72,10 @@ class SyncEngine {
       _emit(SyncStatus.idle);
       return;
     }
+
+    // Pastikan rule hasil belajar sudah ada di server sebelum teks diparse.
+    await pushWalletRules();
+    await pushMerchantRules();
 
     _emit(SyncStatus.syncing);
     var failed = false;
@@ -283,6 +289,60 @@ class SyncEngine {
       );
     } catch (error) {
       if (kDebugMode) debugPrint('pullMerchantRules failed: $error');
+      _emit(SyncStatus.error);
+    }
+  }
+
+  Future<void> pushWalletRules() async {
+    if (!await _isOnline()) return;
+
+    _emit(SyncStatus.syncing);
+    try {
+      final rules = await db.walletRuleDao.pending();
+      if (rules.isNotEmpty) {
+        await api.pushWalletRules(
+          rules
+              .map(
+                (rule) => RemoteWalletRule(
+                  pattern: rule.pattern,
+                  walletId: rule.walletId,
+                ),
+              )
+              .toList(),
+        );
+        await db.walletRuleDao.markSynced(
+          rules.map((rule) => rule.pattern).toList(),
+        );
+      }
+      _emit(SyncStatus.idle);
+    } catch (error) {
+      if (kDebugMode) debugPrint('pushWalletRules failed: $error');
+      _emit(SyncStatus.error);
+    }
+  }
+
+  Future<void> pullWalletRules() async {
+    if (!await _isOnline()) return;
+
+    try {
+      final rules = await api.pullWalletRules();
+      if (rules.isEmpty) return;
+      final now = _clock();
+      await db.walletRuleDao.applyServerRules(
+        rules
+            .map(
+              (rule) => WalletRulesCompanion.insert(
+                pattern: rule.pattern,
+                walletId: rule.walletId,
+                createdAt: now,
+                updatedAt: now,
+                syncStatus: const Value('synced'),
+              ),
+            )
+            .toList(),
+      );
+    } catch (error) {
+      if (kDebugMode) debugPrint('pullWalletRules failed: $error');
       _emit(SyncStatus.error);
     }
   }

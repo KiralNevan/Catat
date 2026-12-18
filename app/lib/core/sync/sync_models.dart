@@ -278,3 +278,17 @@ class RemoteMerchantRule {
     );
   }
 }
+
+class RemoteWalletRule {
+  const RemoteWalletRule({required this.pattern, required this.walletId});
+
+  final String pattern;
+  final String walletId;
+
+  factory RemoteWalletRule.fromMap(Map<String, dynamic> map) {
+    return RemoteWalletRule(
+      pattern: map['pattern'] as String,
+      walletId: map['wallet_id'] as String,
+    );
+  }
+}

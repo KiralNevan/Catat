@@ -18,6 +18,7 @@ import 'amount_input_formatter.dart';
 import 'category_learning.dart';
 import 'transaction_providers.dart';
 import 'undo_controller.dart';
+import 'wallet_learning.dart';
 
 Future<void> showTransactionDetailSheet(
   BuildContext context,
@@ -125,6 +126,7 @@ class _TransactionDetailSheetState
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final categoryChanged = _categoryId != widget.transaction.categoryId;
+    final walletChanged = _walletId != widget.transaction.walletId;
 
     try {
       await database.transactionDao.saveEdit(
@@ -141,6 +143,9 @@ class _TransactionDetailSheetState
       if (categoryChanged) {
         await analytics.capture('category_changed');
       }
+      if (walletChanged) {
+        await analytics.capture('wallet_changed');
+      }
 
       if (!mounted) return;
       setState(() => _saving = false);
@@ -151,6 +156,16 @@ class _TransactionDetailSheetState
           rawText: widget.transaction.rawText,
           note: note.isEmpty ? widget.transaction.note : note,
           categoryId: _categoryId!,
+          now: now,
+        );
+      }
+      if (mounted && walletChanged && _walletId != null) {
+        await maybeLearnWalletRule(
+          context: context,
+          ref: ref,
+          rawText: widget.transaction.rawText,
+          note: note.isEmpty ? widget.transaction.note : note,
+          walletId: _walletId!,
           now: now,
         );
       }
@@ -311,6 +326,7 @@ class _TransactionDetailSheetState
               ),
               const SizedBox(height: AppSpacing.md),
               DropdownButtonFormField<String>(
+                key: const ValueKey('transaction-wallet'),
                 initialValue: walletValue,
                 dropdownColor: scheme.surfaceContainerHigh,
                 borderRadius: BorderRadius.circular(20),

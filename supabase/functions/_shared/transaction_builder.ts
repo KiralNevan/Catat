@@ -1,6 +1,6 @@
 import type { LlmParseResult } from "./schema.ts";
 import { type ParsedAmount, stripAmounts } from "./parser.ts";
-import { stripWalletMentions } from "./wallet_matcher.ts";
+import { stripWalletMentions, type WalletRuleRow } from "./wallet_matcher.ts";
 
 export type TransactionSource = "text" | "voice";
 
@@ -39,6 +39,7 @@ export type BuildInput = {
   source?: TransactionSource;
   forcedCategoryIds?: (string | null)[];
   forcedWalletIds?: (string | null)[];
+  walletRules?: WalletRuleRow[];
   defaultWalletId?: string | null;
 };
 
@@ -106,6 +107,7 @@ export function buildItems(input: BuildInput): BuildResult {
     const cleanedNote = stripWalletMentions(
       stripAmounts(rawNote),
       input.wallets,
+      input.walletRules,
     );
     const note = (cleanedNote || rawNote).slice(0, 120);
     const occurredAt = validOccurredAt(llmItem?.occurred_at, input.now);

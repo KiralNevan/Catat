@@ -18,6 +18,16 @@ void main() {
     );
   }
 
+  WalletRule walletRule(String pattern, String walletId) {
+    return WalletRule(
+      pattern: pattern,
+      walletId: walletId,
+      createdAt: stamp,
+      updatedAt: stamp,
+      syncStatus: 'synced',
+    );
+  }
+
   final wallets = [
     wallet('tunai', 'Tunai'),
     wallet('ewallet', 'E-wallet'),
@@ -62,6 +72,30 @@ void main() {
         wallet('ewallet', 'E-wallet', deletedAt: stamp),
       ]),
       isNull,
+    );
+  });
+
+  test('rule user dipakai sebelum alias bawaan', () {
+    final rules = [walletRule('blue', 'bank')];
+    expect(matchWallet('kopi blue 20000', wallets, rules: rules), 'bank');
+    expect(
+      stripWalletMentions('kopi blue 20000', wallets, rules: rules),
+      'kopi 20000',
+    );
+    final override = [walletRule('gopay', 'tunai')];
+    expect(
+      matchWallet('pakai gopay makan 25rb', wallets, rules: override),
+      'tunai',
+    );
+  });
+
+  test('rule yang dompetnya terhapus diabaikan', () {
+    final rules = [walletRule('blue', 'bank')];
+    final deleted = [wallet('bank', 'Rekening bank', deletedAt: stamp)];
+    expect(matchWallet('kopi blue 20000', deleted, rules: rules), isNull);
+    expect(
+      stripWalletMentions('kopi blue 20000', deleted, rules: rules),
+      'kopi blue 20000',
     );
   });
 
