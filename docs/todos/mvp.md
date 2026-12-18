@@ -799,7 +799,7 @@ dari riwayat.
 
 ## 12B. Peningkatan LLM Kategori & Dompet
 
-**Status:** 🟨 Fase 0–2 selesai (2026-12-17); Fase 3–4 belum
+**Status:** 🟨 Fase 0–3 selesai (2026-12-18); Fase 4 opsional belum
 **Plan:** [F3-F8 peningkatan LLM](../superpowers/plans/features/mvp/F3-F8-peningkatan-llm-kategori-dompet.md)
 
 - [x] E0 Dataset evaluasi kategori/dompet + baseline akurasi/latensi.
@@ -809,10 +809,12 @@ dari riwayat.
 - [x] E2 Prompt `parse-v3`: aturan dompet bukan kategori, contoh makanan/
       minuman/income, daftar kategori/dompet ringkas.
   *(live eval 123/123 kategori/dompet/kind; p95 4.780 → 4.226 ms)*
-- [ ] E3 Efisiensi: retry selektif, timeout terukur, metrik non-PII
-      (category_source/wallet_source).
+- [x] E3 Efisiensi: retry selektif, timeout terukur, metrik non-PII
+      (category_source/wallet_source). *(retry hanya timeout/5xx; timeout
+      default 6 dtk dengan `LLM_TIMEOUT_MS`; prompt `parse-v4` 1.440–1.462
+      token; migrasi metadata di-push + function dideploy)*
 - [ ] E4 Opsional: belajar rule dompet dari koreksi user.
-- [ ] E5 Evaluasi akhir + laporan `docs/test-reports/llm-category-wallet.md`.
+- [x] E5 Evaluasi akhir + laporan `docs/test-reports/llm-category-wallet.md`.
 
 **Target:** akurasi kategori ≥90%, dompet ≥95%, LLM call rate turun ≥30%,
 tanpa regresi RLS/prompt injection.
@@ -821,9 +823,21 @@ tanpa regresi RLS/prompt injection.
 - `deno run --allow-read scripts/eval-category-wallet.ts` — 123 kasus,
   kategori 107/123 (87,0%) resolve, 107/107 benar, dompet 121/121 benar,
   16 kasus (13,0%) perlu LLM.
-- Flutter **215 tests**, Deno **72 tests** lulus; analyze/fmt/lint bersih.
 - Live produksi `parse-v3`: 123/123 akurasi kategori, dompet, kind;
   `llm_unavailable=0`; p50 261 ms, p95 4.226 ms (v2: 328/4.780 ms).
+
+**Bukti Fase 3 (2026-12-18):**
+- Deterministik: 121/123 (98,4%) resolve, 121/121 benar, dompet 121/121;
+  perlu LLM 2 kasus (1,6%) — turun 87,5% dari 16 kasus.
+- Prompt `parse-v4`: 2.125 karakter, 1.440–1.462 token (v3: 1.758);
+  target < 1.500 token tercapai.
+- Live produksi `parse-v4`, timeout 6 dtk: 123/123 akurasi
+  kategori/dompet/kind, gagal HTTP 0, fallback 0, p50 286 ms, p95 592 ms,
+  max 3.946 ms. Probe 15 kasus ambigu LLM-only: 15/15 confirmed, fallback 0,
+  p95 5.121 ms.
+- Migrasi `20261218000100_llm_request_metadata.sql` (category_source,
+  wallet_source, error_code) di-push; `parse-transaction` dideploy ulang.
+- Flutter **217 tests**, Deno **85 tests** lulus; analyze/fmt/lint bersih.
 - Detail: `docs/test-reports/llm-category-wallet.md`.
 
 ---

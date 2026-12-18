@@ -12,7 +12,12 @@ const categories = [
   { id: "belanja", name: "Belanja", kind: "expense" },
   { id: "transport", name: "Transportasi", kind: "expense" },
   { id: "nongkrong", name: "Nongkrong", kind: "expense" },
+  { id: "hiburan", name: "Hiburan", kind: "expense" },
+  { id: "tagihan", name: "Tagihan", kind: "expense" },
+  { id: "kesehatan", name: "Kesehatan", kind: "expense" },
+  { id: "pendidikan", name: "Pendidikan", kind: "expense" },
   { id: "gaji", name: "Gaji", kind: "income" },
+  { id: "uang-saku", name: "Uang saku", kind: "income" },
   { id: "lain-income", name: "Lain-lain", kind: "income" },
   { id: "lain-expense", name: "Lain-lain", kind: "expense" },
 ];
@@ -71,6 +76,27 @@ Deno.test("matcher tidak menganggap gopay sebagai transportasi", () => {
   assertEquals(matchCategory("es teh manis hangat", [], categories), "makan");
   assertEquals(matchCategory("tempe 1000 gopay", [], categories), "makan");
   assertEquals(matchCategory("top up gopay 50000", [], categories), null);
+});
+
+Deno.test("matcher mengenali kata sehari-hari yang umum", () => {
+  assertEquals(matchCategory("gorengan 10000 tunai", [], categories), "makan");
+  assertEquals(matchCategory("taksi online 30rb", [], categories), "transport");
+  assertEquals(matchCategory("netflix 54rb", [], categories), "hiburan");
+  assertEquals(matchCategory("laundry 30rb", [], categories), "lain-expense");
+  assertEquals(matchCategory("bpjs bulan ini", [], categories), "tagihan");
+  assertEquals(matchCategory("vitamin 50rb", [], categories), "kesehatan");
+  assertEquals(matchCategory("spp sekolah", [], categories), "pendidikan");
+  assertEquals(matchCategory("beli kado 100rb", [], categories), "belanja");
+});
+
+Deno.test("frase pemasukan menang atas kata biasa", () => {
+  const allowance = matchCategoryDetailed("uang saku 500rb", [], categories);
+  assertEquals(allowance?.categoryId, "uang-saku");
+  assertEquals(allowance?.kind, "income");
+
+  const profit = matchCategoryDetailed("profit usaha 1jt", [], categories);
+  assertEquals(profit?.categoryId, "lain-income");
+  assertEquals(profit?.kind, "income");
 });
 
 Deno.test("matcher mengenali pemasukan", () => {
