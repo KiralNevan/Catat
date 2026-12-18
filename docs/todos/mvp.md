@@ -799,7 +799,7 @@ dari riwayat.
 
 ## 12B. Peningkatan LLM Kategori & Dompet
 
-**Status:** 🟨 Fase 0–3 selesai (2026-12-18); Fase 4 opsional belum
+**Status:** ✅ Fase 0–4 selesai (2026-12-18)
 **Plan:** [F3-F8 peningkatan LLM](../superpowers/plans/features/mvp/F3-F8-peningkatan-llm-kategori-dompet.md)
 
 - [x] E0 Dataset evaluasi kategori/dompet + baseline akurasi/latensi.
@@ -813,7 +813,10 @@ dari riwayat.
       (category_source/wallet_source). *(retry hanya timeout/5xx; timeout
       default 6 dtk dengan `LLM_TIMEOUT_MS`; prompt `parse-v4` 1.440–1.462
       token; migrasi metadata di-push + function dideploy)*
-- [ ] E4 Opsional: belajar rule dompet dari koreksi user.
+- [x] E4 Opsional: belajar rule dompet dari koreksi user. *(dialog selalu
+      di sheet edit; tabel `wallet_rules` lokal+server, RLS + trigger
+      kepemilikan, sync, matcher Dart+TS mendahulukan rule; test `blue` →
+      Rekening bank; smoke produksi dua akun lulus)*
 - [x] E5 Evaluasi akhir + laporan `docs/test-reports/llm-category-wallet.md`.
 
 **Target:** akurasi kategori ≥90%, dompet ≥95%, LLM call rate turun ≥30%,
@@ -838,7 +841,21 @@ tanpa regresi RLS/prompt injection.
 - Migrasi `20261218000100_llm_request_metadata.sql` (category_source,
   wallet_source, error_code) di-push; `parse-transaction` dideploy ulang.
 - Flutter **217 tests**, Deno **85 tests** lulus; analyze/fmt/lint bersih.
-- Detail: `docs/test-reports/llm-category-wallet.md`.
+- Detail Fase 3: `docs/test-reports/llm-category-wallet.md`.
+
+**Bukti Fase 4 (2026-12-18):**
+- Migrasi `20261219000100_wallet_rules.sql` di-push ke produksi;
+  `parse-transaction` dideploy ulang. RLS dua akun + trigger
+  `validate_wallet_rule_refs` diuji pgTAP (`012_wallet_rules_test.sql`).
+- Smoke produksi: user A rule `blue` → Rekening bank (HTTP 201) dipakai
+  `makan blue 20000` (wallet bank, note `makan`); user B tidak melihat rule A
+  dan tidak terkena rule A; kedua user uji dihapus.
+- Sync lokal Drift schema v5 + `WalletRuleDao`, push/pull, pending-wins;
+  sheet edit menawarkan "Selalu untuk ...?" saat dompet dikoreksi.
+- Regresi eval: deterministik 121/123 resolve, 121/121 benar, dompet 121/121,
+  perlu LLM 2; live produksi 123/123, fallback 0, p50 252 ms, p95 677 ms.
+- Flutter **225 tests**, Deno **88 tests** lulus; analyze/fmt/lint bersih.
+- Detail Fase 4: `docs/test-reports/llm-category-wallet.md`.
 
 ---
 
